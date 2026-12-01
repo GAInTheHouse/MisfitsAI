@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/shop/blazer_everlane.jpg"
+            "image_url" => "/assets/shop/blazer_uniqlo.jpg"
           }
         ]
       },
@@ -151,7 +151,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[modern smart_casual business],
             "url" => "https://www.madewell.com/search?q=loafer",
-            "image_url" => "/assets/shop/loafer_madewell.jpg"
+            "image_url" => "/assets/shop/loafer_bass.jpg"
           }
         ]
       },
@@ -223,7 +223,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist business modern],
             "url" => "https://www.aritzia.com/us/en/search?q=effortless+pant",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "/assets/shop/pant_lululemon.jpg"
           },
           {
             "brand" => "Lululemon",
@@ -245,7 +245,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=pleated+trousers",
-            "image_url" => "/assets/shop/pant_uniqlo.jpg"
+            "image_url" => "/assets/shop/pant_lululemon.jpg"
           }
         ]
       },
@@ -270,7 +270,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic smart_casual],
             "url" => "https://www.uniqlo.com/us/en/search?q=merino+crew+neck",
-            "image_url" => "/assets/shop/top_uniqlo.jpg"
+            "image_url" => "/assets/shop/top_cos.jpg"
           },
           {
             "brand" => "Quince",
@@ -292,7 +292,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern],
             "url" => "https://www.cos.com/en_usd/search.html?q=merino+sweater",
-            "image_url" => "/assets/shop/top_cos.jpg"
+            "image_url" => "/assets/shop/top_uniqlo.jpg"
           }
         ]
       },
@@ -317,7 +317,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist modern chic],
             "url" => "https://mejuri.com/search?q=hoops",
-            "image_url" => "/assets/shop/acc_mejuri.jpg"
+            "image_url" => "/assets/shop/acc_madewell.jpg"
           },
           {
             "brand" => "Anderson's",
@@ -328,7 +328,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
-            "image_url" => "/assets/shop/acc_belt.jpg"
+            "image_url" => "/assets/shop/acc_timex.jpg"
           },
           {
             "brand" => "Madewell",
