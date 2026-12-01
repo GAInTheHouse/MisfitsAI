@@ -71,7 +71,18 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
             <% rec.options.each_with_index do |opt, idx| %>
-              <% img_src = opt["image_url"].present? && (opt["image_url"].start_with?("/assets/shop/") || !opt["image_url"].start_with?("/assets/")) ? opt["image_url"] : placeholder_src %>
+              <% raw_img = opt["image_url"].to_s
+                 img_src = if raw_img.start_with?("/assets/")
+                             begin
+                               asset_path(raw_img.sub(/\A\/assets\//, ""))
+                             rescue StandardError
+                               raw_img
+                             end
+                           elsif raw_img.present?
+                             raw_img
+                           else
+                             placeholder_src
+                           end %>
 
               <div class="rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
                 <div>
@@ -81,7 +92,7 @@
                            alt="<%= opt['name'] %>"
                            class="w-full h-full object-cover"
                            loading="lazy"
-                           onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='/assets/placeholders/outerwear.jpg'; } else { this.style.display='none'; }">
+                           onerror="if (!this.dataset.fb && '<%= j placeholder_src.to_s %>' !== '') { this.dataset.fb='1'; this.src='<%= j placeholder_src.to_s %>'; } else { this.style.display='none'; }">
                     </div>
                   <% end %>
 
