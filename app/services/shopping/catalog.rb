@@ -187,7 +187,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern chic],
             "url" => "https://www.cos.com/en_usd/search.html?q=wool+coat",
-            "image_url" => "/assets/shop/coat_cos.jpg"
+            "image_url" => "/assets/placeholders/outerwear.jpg"
           },
           {
             "brand" => "J.Crew",
@@ -198,7 +198,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy smart_casual],
             "url" => "https://www.jcrew.com/r/search/?q=trench+coat",
-            "image_url" => "/assets/shop/coat_jcrew.jpg"
+            "image_url" => "/assets/placeholders/outerwear.jpg"
           }
         ]
       },
@@ -245,7 +245,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=pleated+trousers",
-            "image_url" => "/assets/shop/pant_lululemon.jpg"
+            "image_url" => "/assets/placeholders/bottom.jpg"
           }
         ]
       },
@@ -328,7 +328,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
-            "image_url" => "/assets/shop/acc_timex.jpg"
+            "image_url" => "/assets/placeholders/accessory.jpg"
           },
           {
             "brand" => "Madewell",
