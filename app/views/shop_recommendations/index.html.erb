@@ -88,7 +88,7 @@
                 <div>
                   <% if img_src.present? %>
                     <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
-                  <%= render_category_svg.call(opt["category"].presence || rec.category) %>
+                  <%= shop_category_svg(opt["category"].presence || rec.category) %>
                 </div>
                   <% end %>
 
