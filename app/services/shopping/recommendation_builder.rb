@@ -21,6 +21,15 @@ module Shopping
           existing = existing_by_key[item[:gap_key]]
           next if existing&.purchased? || existing&.dismissed?
 
+          refresh_count = existing&.context_signals&.dig("refresh_count").to_i + 1
+          rotated_options = Array(entry[:options]).dup
+          rotated_options.rotate!(refresh_count % rotated_options.length) if rotated_options.length > 1
+
+          merged_signals = (entry[:context_signals] || {}).merge(
+            "refreshed_at" => Time.current.iso8601,
+            "refresh_count" => refresh_count
+          )
+
           rec = existing || @user.purchase_recommendations.build(gap_key: item[:gap_key])
           rec.assign_attributes(
             title: item[:title],
@@ -31,8 +40,8 @@ module Shopping
             seasonality: item[:seasonality],
             rationale: entry[:rationale],
             impact_score: entry[:impact_score],
-            options: entry[:options],
-            context_signals: entry[:context_signals],
+            options: rotated_options,
+            context_signals: merged_signals,
             status: "active"
           )
           rec.save!
