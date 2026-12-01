@@ -24,7 +24,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist classic business],
             "url" => "https://www.everlane.com/search?q=black+blazer",
-            "image_url" => "/assets/shop/blazer_zara_black.jpg"
+            "image_url" => "/assets/placeholders/blazer.png"
           },
           {
             "brand" => "Banana Republic",
@@ -35,7 +35,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://bananarepublic.gap.com/browse/search.do?searchText=black+blazer",
-            "image_url" => "/assets/shop/blazer_br.jpg"
+            "image_url" => "/assets/placeholders/blazer.png"
           },
           {
             "brand" => "Uniqlo",
@@ -46,7 +46,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=black+blazer",
-            "image_url" => "/assets/shop/blazer_uniqlo_charcoal.jpg"
+            "image_url" => "/assets/placeholders/blazer.png"
           },
           {
             "brand" => "Zara",
@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/shop/blazer_zara_black.jpg"
+            "image_url" => "/assets/placeholders/blazer.png"
           }
         ]
       },
@@ -82,7 +82,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist casual streetwear],
             "url" => "https://www.veja-store.com/en_us/search?q=campo+white",
-            "image_url" => "/assets/shop/sneaker_veja.jpg"
+            "image_url" => "/assets/placeholders/sneakers.png"
           },
           {
             "brand" => "Adidas",
@@ -93,7 +93,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[casual classic athleisure],
             "url" => "https://www.adidas.com/us/search?q=stan+smith+white",
-            "image_url" => "/assets/shop/sneaker_adidas.jpg"
+            "image_url" => "/assets/placeholders/sneakers.png"
           },
           {
             "brand" => "Thursday Boot Co.",
@@ -104,7 +104,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual],
             "url" => "https://thursdayboots.com/search?q=premier+low+top+white",
-            "image_url" => "/assets/shop/sneaker_thursday.jpg"
+            "image_url" => "/assets/placeholders/sneakers.png"
           }
         ]
       },
@@ -129,7 +129,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.colehaan.com/search?q=penny+loafer",
-            "image_url" => "/assets/shop/loafer_colehaan.jpg"
+            "image_url" => "/assets/placeholders/loafers.png"
           },
           {
             "brand" => "G.H. Bass",
@@ -140,7 +140,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy business],
             "url" => "https://www.ghbass.com/search?q=larson+loafer",
-            "image_url" => "/assets/shop/loafer_bass.jpg"
+            "image_url" => "/assets/placeholders/loafers.png"
           },
           {
             "brand" => "Madewell",
@@ -151,7 +151,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[modern smart_casual business],
             "url" => "https://www.madewell.com/search?q=loafer",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "/assets/placeholders/loafers.png"
           }
         ]
       },
@@ -176,7 +176,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.uniqlo.com/us/en/search?q=trench+coat",
-            "image_url" => "/assets/shop/coat_uniqlo.jpg"
+            "image_url" => "/assets/placeholders/coat.png"
           },
           {
             "brand" => "COS",
@@ -187,7 +187,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern chic],
             "url" => "https://www.cos.com/en_usd/search.html?q=wool+coat",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "/assets/placeholders/coat.png"
           },
           {
             "brand" => "J.Crew",
@@ -198,7 +198,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy smart_casual],
             "url" => "https://www.jcrew.com/r/search/?q=trench+coat",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "/assets/placeholders/coat.png"
           }
         ]
       },
@@ -223,7 +223,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist business modern],
             "url" => "https://www.aritzia.com/us/en/search?q=effortless+pant",
-            "image_url" => "/assets/shop/pant_lululemon.jpg"
+            "image_url" => "/assets/placeholders/trousers.png"
           },
           {
             "brand" => "Lululemon",
@@ -234,7 +234,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[smart_casual business athleisure],
             "url" => "https://shop.lululemon.com/search?Ntt=abc+trouser",
-            "image_url" => "/assets/shop/pant_lululemon.jpg"
+            "image_url" => "/assets/placeholders/trousers.png"
           },
           {
             "brand" => "Uniqlo",
@@ -245,7 +245,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=pleated+trousers",
-            "image_url" => "/assets/placeholders/bottom.jpg"
+            "image_url" => "/assets/placeholders/trousers.png"
           }
         ]
       },
@@ -270,7 +270,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic smart_casual],
             "url" => "https://www.uniqlo.com/us/en/search?q=merino+crew+neck",
-            "image_url" => "/assets/shop/top_cos.jpg"
+            "image_url" => "/assets/placeholders/sweater.png"
           },
           {
             "brand" => "Quince",
@@ -281,7 +281,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.quince.com/search?q=merino+crewneck",
-            "image_url" => "/assets/shop/top_quince.jpg"
+            "image_url" => "/assets/placeholders/sweater.png"
           },
           {
             "brand" => "COS",
@@ -292,7 +292,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern],
             "url" => "https://www.cos.com/en_usd/search.html?q=merino+sweater",
-            "image_url" => "/assets/shop/top_uniqlo.jpg"
+            "image_url" => "/assets/placeholders/sweater.png"
           }
         ]
       },
@@ -317,7 +317,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist modern chic],
             "url" => "https://mejuri.com/search?q=hoops",
-            "image_url" => "/assets/shop/acc_madewell.jpg"
+            "image_url" => "/assets/placeholders/jewelry.png"
           },
           {
             "brand" => "Anderson's",
@@ -328,7 +328,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
-            "image_url" => "/assets/placeholders/accessory.jpg"
+            "image_url" => "/assets/placeholders/jewelry.png"
           },
           {
             "brand" => "Madewell",
@@ -339,7 +339,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[casual minimalist],
             "url" => "https://www.madewell.com/search?q=gold+hoops",
-            "image_url" => "/assets/shop/acc_madewell.jpg"
+            "image_url" => "/assets/placeholders/jewelry.png"
           },
           {
             "brand" => "Timex",
@@ -350,7 +350,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[classic minimalist business],
             "url" => "https://timex.com/search?q=marlin",
-            "image_url" => "/assets/shop/acc_timex.jpg"
+            "image_url" => "/assets/placeholders/jewelry.png"
           }
         ]
       }

@@ -16,6 +16,12 @@ class ShopRecommendationsController < ApplicationController
   end
 
   def refresh
+    if current_user
+      dismissed_recs = current_user.purchase_recommendations.where(status: "dismissed")
+      dismissed_ids = dismissed_recs.pluck(:id)
+      PurchaseRecommendationEvent.where(purchase_recommendation_id: dismissed_ids).delete_all if dismissed_ids.any? && defined?(PurchaseRecommendationEvent)
+      dismissed_recs.delete_all
+    end
     Shopping::RecommendationBuilder.call(user: current_user)
     redirect_to shop_recommendations_path, notice: "Updated your wardrobe gap recommendations."
   end

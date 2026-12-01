@@ -29,7 +29,7 @@
     <div class="space-y-8">
       <% @recommendations.each do |rec| %>
         <% placeholder_src = begin
-             asset_path("placeholders/#{rec.category}.jpg")
+             begin; asset_path("placeholders/#{rec.category}.jpg"); rescue StandardError; asset_path("placeholders/#{rec.category}.png"); end
            rescue StandardError
              nil
            end %>
