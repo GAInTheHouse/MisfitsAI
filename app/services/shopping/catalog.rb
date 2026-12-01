@@ -24,7 +24,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist classic business],
             "url" => "https://www.everlane.com/search?q=black+blazer",
-            "image_url" => "/assets/shop/coat_cos.jpg"
+            "image_url" => "/assets/shop/blazer_br.jpg"
           },
           {
             "brand" => "Banana Republic",
@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/shop/coat_jcrew.jpg"
+            "image_url" => "/assets/shop/blazer_br.jpg"
           }
         ]
       },
