@@ -2,6 +2,10 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Shop to Complete Your Wardrobe</h1>
+      <% latest_refresh = @recommendations.map { |r| r.context_signals&.dig("refreshed_at") }.compact.max %>
+      <% if latest_refresh.present? %>
+        <p class="text-xs text-gray-500 mt-1">Last refreshed: <%= Time.zone.parse(latest_refresh).strftime("%I:%M:%S %p") rescue latest_refresh %></p>
+      <% end %>
       <p class="text-sm text-gray-600 mt-1">
         High-impact pieces tailored to your wardrobe gaps, style preferences, and upcoming calendar.
       </p>
