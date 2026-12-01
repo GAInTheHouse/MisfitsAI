@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -197,6 +197,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
     t.index ["top_id"], name: "index_outfit_recommendations_on_top_id"
     t.index ["week_plan_id", "date", "segment_index"], name: "index_outfit_recommendations_on_plan_date_segment", unique: true
     t.index ["week_plan_id"], name: "index_outfit_recommendations_on_week_plan_id"
+  end
+
+  create_table "purchase_recommendation_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "purchase_recommendation_id", null: false
+    t.string "event_type", null: false
+    t.integer "option_index"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_recommendation_id", "event_type"], name: "idx_pr_events_on_rec_and_type"
+    t.index ["purchase_recommendation_id"], name: "idx_on_purchase_recommendation_id_9e87b5f375"
+    t.index ["user_id", "event_type", "created_at"], name: "idx_pr_events_on_user_type_created"
+    t.index ["user_id"], name: "index_purchase_recommendation_events_on_user_id"
+  end
+
+  create_table "purchase_recommendations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "gap_key", null: false
+    t.string "title", null: false
+    t.string "category", null: false
+    t.string "sub_category"
+    t.string "color_primary"
+    t.string "formality"
+    t.string "seasonality"
+    t.text "rationale"
+    t.integer "impact_score", default: 0, null: false
+    t.string "status", default: "active", null: false
+    t.jsonb "options", default: [], null: false
+    t.jsonb "context_signals", default: {}, null: false
+    t.uuid "purchased_garment_id"
+    t.datetime "purchased_at"
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchased_garment_id"], name: "index_purchase_recommendations_on_purchased_garment_id"
+    t.index ["user_id", "gap_key"], name: "index_purchase_recommendations_on_user_id_and_gap_key"
+    t.index ["user_id", "status"], name: "index_purchase_recommendations_on_user_id_and_status"
+    t.index ["user_id"], name: "index_purchase_recommendations_on_user_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -468,6 +507,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
   add_foreign_key "outfit_recommendations", "garments", column: "shoes_id", on_delete: :nullify
   add_foreign_key "outfit_recommendations", "garments", column: "top_id", on_delete: :nullify
   add_foreign_key "outfit_recommendations", "week_plans"
+  add_foreign_key "purchase_recommendation_events", "purchase_recommendations"
+  add_foreign_key "purchase_recommendation_events", "users"
+  add_foreign_key "purchase_recommendations", "garments", column: "purchased_garment_id"
+  add_foreign_key "purchase_recommendations", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
