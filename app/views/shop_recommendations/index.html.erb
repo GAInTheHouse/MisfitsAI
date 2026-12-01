@@ -11,7 +11,7 @@
                   refresh_shop_recommendations_path,
                   method: :post,
                   form_class: "shrink-0",
-                  class: "inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-semibold shadow-sm hover:bg-gray-800 border border-gray-900 cursor-pointer" %>
+                  style: "background-color: #111827; color: #ffffff;", class: "inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm cursor-pointer" %>
   </div>
 
   <% if @recommendations.empty? %>
@@ -98,7 +98,7 @@
                                 click_shop_recommendation_path(rec, option_index: idx),
                                 target: "_blank",
                                 rel: "noopener noreferrer",
-                                class: "w-full inline-flex items-center justify-center px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800" %>
+                                style: "background-color: #111827; color: #ffffff;", class: "w-full inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-semibold" %>
                   <% end %>
                   <%= button_to "Add This to Wardrobe",
                                 purchase_shop_recommendation_path(rec, option_index: idx),
