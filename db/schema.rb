@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_213000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -390,6 +390,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_213000) do
     t.string "avatar_error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "shoe_size_system"
     t.index ["user_id"], name: "index_user_profiles_on_user_id", unique: true
   end
 

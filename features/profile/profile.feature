@@ -37,6 +37,33 @@ Feature: Profile
     Then I should see "Saved"
 
   @javascript
+  Scenario: Save a shoe size with its sizing system
+    Given I visit "/profile"
+    When I enter "10" as my shoe size in the "US" system
+    And I click "Save" in the sizes section
+    Then I should see "Saved: 10 (US)"
+    And my shoe size should be saved as "10" in the "US" system
+
+  @javascript
+  Scenario: A shoe size needs a sizing system
+    Given I visit "/profile"
+    When I enter "42" as my shoe size without a sizing system
+    And I click "Save" in the sizes section
+    Then I should see "Choose the sizing system for your shoe size"
+    And my shoe size should not be saved
+
+  @javascript
+  Scenario: Saving the same section twice keeps updating it
+    Given I visit "/profile"
+    When I enter "10" as my shoe size in the "US" system
+    And I click "Save" in the sizes section
+    Then I should see "Saved: 10 (US)"
+    When I enter "42" as my shoe size without a sizing system
+    And I click "Save" in the sizes section
+    Then I should see "Choose the sizing system for your shoe size"
+    And my shoe size should be saved as "10" in the "US" system
+
+  @javascript
   Scenario: Discard reverts changes
     Given I visit "/profile"
     When I change the "Gender" field to "Male"

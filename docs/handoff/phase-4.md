@@ -72,3 +72,15 @@ Feature flags turned on (all environments except `test` for `:onboarding`):
 - **Photo intake click-to-zoom `<dialog>`** deferred from Phase 2.
 - **`AVATAR_IMAGEN_MODEL`** is not read; avatars use `IMAGEN_MODEL`. Noted as a Phase 1 known issue.
 - **Heroku production verification**: avatar generation, outfit preview AI strategies, and GA4 integration have not been verified against real services on Heroku. Checks 7 and 8 from the Phase 2 integration checklist remain open.
+
+## Follow-up: shoe size sizing system (issue #56)
+
+### Schema changes
+- `user_profiles.shoe_size_system` (string, nullable): `US`, `UK`, `EU`, `India` or `Other`. No backfill.
+
+### Decisions made where the doc was silent
+- [DECISION] A sizing system is required whenever the shoe size or its system is set or changed. A size saved before #56 keeps a blank system: it doesn't block saving the other size fields, and Profile → Sizes asks "Which sizing system is 9 in?" until the user picks one. Removing the size also clears the system.
+- [DECISION] `Profiles::Context` gains `shoe_size_system`. Nothing reads shoe sizes yet (the engine and avatar prompts don't use them), so it's there for later features.
+
+### Fix found while testing
+- Profile sections and Body measurements re-rendered with `turbo_stream.replace("profile_<section>")`. That replaced each section's `turbo_frame_tag` with the partial's card, which has no id, so after the first save a second save in the same visit had no frame to update: the save reached the database, but the UI showed no "Saved", no new values and no errors. Both controllers now use `turbo_stream.update`, which keeps the frame. A Cucumber scenario saves the same section twice.

@@ -23,6 +23,8 @@ class ProfilesController < ApplicationController
 
   private
 
+  # Sections live in turbo frames (profiles/show). Update the frame's contents rather than replace the frame:
+  # a replace drops the frame, so a second save in the same visit had nothing left to update.
   def update_profile_section(section)
     permitted = permitted_params_for(section)
     if @profile.update(permitted)
@@ -30,7 +32,7 @@ class ProfilesController < ApplicationController
         format.turbo_stream do
           flash.now[:notice] = "Saved"
           render turbo_stream: [
-            turbo_stream.replace("profile_#{section}", partial: "profiles/#{section}", locals: { profile: @profile }),
+            turbo_stream.update("profile_#{section}", partial: "profiles/#{section}", locals: { profile: @profile }),
             turbo_stream.update("flash", partial: "shared/flash")
           ]
         end
@@ -39,7 +41,7 @@ class ProfilesController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("profile_#{section}", partial: "profiles/#{section}", locals: { profile: @profile })
+          render turbo_stream: turbo_stream.update("profile_#{section}", partial: "profiles/#{section}", locals: { profile: @profile })
         end
         format.html { render :show, status: :unprocessable_entity }
       end
@@ -53,7 +55,7 @@ class ProfilesController < ApplicationController
     when "style"
       params.require(:user_profile).permit(:skin_tone, :color_tone, favorite_colors: [], avoided_colors: [])
     when "sizes"
-      params.require(:user_profile).permit(:top_size, :bottom_size, :shoe_size)
+      params.require(:user_profile).permit(:top_size, :bottom_size, :shoe_size, :shoe_size_system)
     when "avatar_prefs"
       params.require(:user_profile).permit(:hair_style, :hair_color, :body_type)
     else

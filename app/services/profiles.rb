@@ -4,7 +4,7 @@ module Profiles
   Context = Data.define(
     :gender, :color_tone, :favorite_colors, :avoided_colors, :skin_tone,
     :hair_style, :hair_color, :body_type, :top_size, :bottom_size, :shoe_size,
-    :measurements, :avatar_attached?
+    :shoe_size_system, :measurements, :avatar_attached?
   )
 
   module_function
@@ -28,6 +28,7 @@ module Profiles
       top_size: profile&.top_size,
       bottom_size: profile&.bottom_size,
       shoe_size: profile&.shoe_size,
+      shoe_size_system: profile&.shoe_size_system,
       measurements: measurements_hash,
       avatar_attached?: profile&.avatar&.attached? || false
     )
