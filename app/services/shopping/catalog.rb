@@ -24,7 +24,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist classic business],
             "url" => "https://www.everlane.com/search?q=black+blazer",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Banana Republic",
@@ -35,7 +35,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://bananarepublic.gap.com/browse/search.do?searchText=black+blazer",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Uniqlo",
@@ -46,7 +46,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=black+blazer",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Zara",
@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -82,7 +82,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist casual streetwear],
             "url" => "https://www.veja-store.com/en_us/search?q=campo+white",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Adidas",
@@ -93,7 +93,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[casual classic athleisure],
             "url" => "https://www.adidas.com/us/search?q=stan+smith+white",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Thursday Boot Co.",
@@ -104,7 +104,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual],
             "url" => "https://thursdayboots.com/search?q=premier+low+top+white",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -129,7 +129,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.colehaan.com/search?q=penny+loafer",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "G.H. Bass",
@@ -140,7 +140,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy business],
             "url" => "https://www.ghbass.com/search?q=larson+loafer",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Madewell",
@@ -151,7 +151,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[modern smart_casual business],
             "url" => "https://www.madewell.com/search?q=loafer",
-            "image_url" => "/assets/placeholders/shoes.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -176,7 +176,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.uniqlo.com/us/en/search?q=trench+coat",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "COS",
@@ -187,7 +187,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern chic],
             "url" => "https://www.cos.com/en_usd/search.html?q=wool+coat",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "J.Crew",
@@ -198,7 +198,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy smart_casual],
             "url" => "https://www.jcrew.com/r/search/?q=trench+coat",
-            "image_url" => "/assets/placeholders/outerwear.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -223,7 +223,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist business modern],
             "url" => "https://www.aritzia.com/us/en/search?q=effortless+pant",
-            "image_url" => "/assets/placeholders/bottom.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1594633312681-425c7b8d7718?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Lululemon",
@@ -234,7 +234,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[smart_casual business athleisure],
             "url" => "https://shop.lululemon.com/search?Ntt=abc+trouser",
-            "image_url" => "/assets/placeholders/bottom.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Uniqlo",
@@ -245,7 +245,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=pleated+trousers",
-            "image_url" => "/assets/placeholders/bottom.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -270,7 +270,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic smart_casual],
             "url" => "https://www.uniqlo.com/us/en/search?q=merino+crew+neck",
-            "image_url" => "/assets/placeholders/top.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Quince",
@@ -281,7 +281,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.quince.com/search?q=merino+crewneck",
-            "image_url" => "/assets/placeholders/top.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "COS",
@@ -292,7 +292,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern],
             "url" => "https://www.cos.com/en_usd/search.html?q=merino+sweater",
-            "image_url" => "/assets/placeholders/top.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80"
           }
         ]
       },
@@ -317,7 +317,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist modern chic],
             "url" => "https://mejuri.com/search?q=hoops",
-            "image_url" => "/assets/placeholders/accessory.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Anderson's",
@@ -328,7 +328,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
-            "image_url" => "/assets/placeholders/accessory.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Madewell",
@@ -339,7 +339,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[casual minimalist],
             "url" => "https://www.madewell.com/search?q=gold+hoops",
-            "image_url" => "/assets/placeholders/accessory.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80"
           },
           {
             "brand" => "Timex",
@@ -350,7 +350,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[classic minimalist business],
             "url" => "https://timex.com/search?q=marlin",
-            "image_url" => "/assets/placeholders/accessory.jpg"
+            "image_url" => "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
           }
         ]
       }

@@ -81,7 +81,7 @@
                            alt="<%= opt['name'] %>"
                            class="w-full h-full object-cover"
                            loading="lazy"
-                           onerror="this.closest('.h-44').style.display='none'">
+                           onerror="if (!this.dataset.fallbackUsed && '<%= j placeholder_src.to_s %>') { this.dataset.fallbackUsed='1'; this.src='<%= j placeholder_src.to_s %>'; } else { this.closest('.h-44').style.display='none'; }">
                     </div>
                   <% end %>
 
