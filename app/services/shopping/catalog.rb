@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/shop/blazer_br.jpg"
+            "image_url" => "/assets/placeholders/outerwear.jpg"
           }
         ]
       },
@@ -151,7 +151,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[modern smart_casual business],
             "url" => "https://www.madewell.com/search?q=loafer",
-            "image_url" => "/assets/shop/loafer_bass.jpg"
+            "image_url" => "/assets/placeholders/shoes.jpg"
           }
         ]
       },
