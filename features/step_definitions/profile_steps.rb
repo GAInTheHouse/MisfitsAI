@@ -123,7 +123,10 @@ When("I enter {string} as my shoe size in the {string} system") do |size, system
 end
 
 When("I enter {string} as my shoe size without a sizing system") do |size|
-  within("#profile_sizes") { fill_in "Shoe size", with: size }
+  within "#profile_sizes" do
+    fill_in "Shoe size", with: size
+    select "Choose…", from: "Sizing system"
+  end
 end
 
 Then("my shoe size should be saved as {string} in the {string} system") do |size, system|

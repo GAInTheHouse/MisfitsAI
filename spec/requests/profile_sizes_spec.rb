@@ -25,6 +25,12 @@ RSpec.describe "Profile sizes (issue #56)", type: :request do
     expect(html.text).to include("Choose the sizing system for your shoe size")
   end
 
+  it "updates the section inside its frame, so the frame survives for the next save" do
+    patch_sizes(shoe_size: "10", shoe_size_system: "US")
+    expect(response.body).to include('<turbo-stream action="update" target="profile_sizes">')
+    expect(response.body).not_to include('action="replace" target="profile_sizes"')
+  end
+
   it "lists every sizing system and asks about a size saved without one" do
     user.profile.update_columns(shoe_size: "9", shoe_size_system: nil)
     get profile_path

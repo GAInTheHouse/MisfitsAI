@@ -10,7 +10,7 @@ class MeasurementsController < ApplicationController
         format.turbo_stream do
           flash.now[:notice] = "Saved"
           render turbo_stream: [
-            turbo_stream.replace("profile_measurements", partial: "profiles/measurements",
+            turbo_stream.update("profile_measurements", partial: "profiles/measurements",
                                  locals: { measurement: @measurement }),
             turbo_stream.update("flash", partial: "shared/flash")
           ]
@@ -20,7 +20,7 @@ class MeasurementsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("profile_measurements", partial: "profiles/measurements",
+          render turbo_stream: turbo_stream.update("profile_measurements", partial: "profiles/measurements",
                                                     locals: { measurement: @measurement })
         end
         format.html { render "profiles/show", status: :unprocessable_entity }
