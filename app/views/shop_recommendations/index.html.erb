@@ -81,7 +81,7 @@
                            alt="<%= opt['name'] %>"
                            class="w-full h-full object-cover"
                            loading="lazy"
-                           onerror="if (!this.dataset.fallbackDone && '<%= j placeholder_src.to_s %>' !== '') { this.dataset.fallbackDone='1'; this.src='<%= j placeholder_src.to_s %>'; } else { this.style.display='none'; }">
+                           onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='/assets/placeholders/outerwear.jpg'; } else { this.style.display='none'; }">
                     </div>
                   <% end %>
 
