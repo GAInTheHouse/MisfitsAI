@@ -71,7 +71,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
             <% rec.options.each_with_index do |opt, idx| %>
-              <% img_src = opt["image_url"].present? && !opt["image_url"].start_with?("/assets/") ? opt["image_url"] : placeholder_src %>
+              <% img_src = opt["image_url"].present? && (opt["image_url"].start_with?("/assets/shop/") || !opt["image_url"].start_with?("/assets/")) ? opt["image_url"] : placeholder_src %>
 
               <div class="rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
                 <div>
