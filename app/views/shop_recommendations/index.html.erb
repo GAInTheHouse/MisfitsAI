@@ -88,12 +88,8 @@
                 <div>
                   <% if img_src.present? %>
                     <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
-                      <img src="<%= img_src %>"
-                           alt="<%= opt['name'] %>"
-                           class="w-full h-full object-cover"
-                           loading="lazy"
-                           onerror="if (!this.dataset.fb && '<%= j placeholder_src.to_s %>' !== '') { this.dataset.fb='1'; this.src='<%= j placeholder_src.to_s %>'; } else { this.style.display='none'; }">
-                    </div>
+                  <%= render_category_svg.call(opt["category"].presence || rec.category) %>
+                </div>
                   <% end %>
 
                   <div class="p-4">
