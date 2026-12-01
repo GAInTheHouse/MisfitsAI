@@ -46,7 +46,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=black+blazer",
-            "image_url" => "/assets/shop/blazer_uniqlo.jpg"
+            "image_url" => "/assets/placeholders/outerwear.jpg"
           },
           {
             "brand" => "Zara",
