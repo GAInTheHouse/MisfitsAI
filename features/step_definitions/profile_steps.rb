@@ -113,3 +113,23 @@ Then("the {string} avoided color swatch should be highlighted before saving") do
     expect(swatch.evaluate_script("getComputedStyle(this).borderColor")).to eq("rgb(27, 27, 25)")
   end
 end
+
+# Issue #56: shoe size and its sizing system.
+When("I enter {string} as my shoe size in the {string} system") do |size, system|
+  within "#profile_sizes" do
+    fill_in "Shoe size", with: size
+    select system, from: "Sizing system"
+  end
+end
+
+When("I enter {string} as my shoe size without a sizing system") do |size|
+  within("#profile_sizes") { fill_in "Shoe size", with: size }
+end
+
+Then("my shoe size should be saved as {string} in the {string} system") do |size, system|
+  expect(@user.profile.reload).to have_attributes(shoe_size: size, shoe_size_system: system)
+end
+
+Then("my shoe size should not be saved") do
+  expect(@user.profile.reload.shoe_size).to be_nil
+end

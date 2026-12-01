@@ -34,12 +34,34 @@
       </div>
     </div>
 
+    <%# Issue #56: a shoe size only means something with its sizing system. %>
     <div class="mb-4">
-      <label class="block text-sm font-medium mb-1" for="shoe_size">Shoe size</label>
-      <input type="text" name="user_profile[shoe_size]" id="shoe_size"
-        value="<%= profile.shoe_size %>" maxlength="10"
-        class="input w-32"
-        data-action="input->shared--dirty-form#changed" />
+      <div class="flex flex-wrap gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1" for="shoe_size">Shoe size</label>
+          <input type="text" name="user_profile[shoe_size]" id="shoe_size"
+            value="<%= profile.shoe_size %>" maxlength="10"
+            class="input w-32"
+            data-action="input->shared--dirty-form#changed" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="shoe_size_system">Sizing system</label>
+          <select name="user_profile[shoe_size_system]" id="shoe_size_system" class="input w-40"
+            data-action="change->shared--dirty-form#changed">
+            <option value="" <%= "selected" if profile.shoe_size_system.blank? %>>Choose…</option>
+            <% UserProfile::SHOE_SIZE_SYSTEMS.each do |system| %>
+              <option value="<%= system %>" <%= "selected" if profile.shoe_size_system == system %>><%= system %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+      <% if profile.errors[:shoe_size_system].any? %>
+        <p class="text-sm mt-1" style="color: var(--error);"><%= profile.errors[:shoe_size_system].first %></p>
+      <% elsif profile.shoe_size_system_missing? %>
+        <p class="text-sm mt-1 text-[var(--muted)]">Which sizing system is <%= profile.shoe_size %> in? Choose one so we read your size correctly.</p>
+      <% elsif profile.shoe_size_label %>
+        <p class="text-sm mt-1 text-[var(--muted)]">Saved: <%= profile.shoe_size_label %></p>
+      <% end %>
     </div>
 
     <div data-shared--dirty-form-target="bar" hidden class="flex gap-2 pt-2">

@@ -14,4 +14,10 @@ RSpec.describe Profiles do
       expect(ctx.avatar_attached?).to be(false)
     end
   end
+
+  it "includes the shoe size system (issue #56)" do
+    user = create(:user)
+    user.profile.update!(shoe_size: "43", shoe_size_system: "EU")
+    expect(Profiles.for(user)).to have_attributes(shoe_size: "43", shoe_size_system: "EU")
+  end
 end

@@ -7,7 +7,7 @@ RSpec.describe Avatars::PromptBuilder do
     defaults = {
       gender: nil, skin_tone: nil, hair_style: nil, hair_color: nil,
       body_type: nil, color_tone: nil, favorite_colors: [], avoided_colors: [],
-      top_size: nil, bottom_size: nil, shoe_size: nil, measurements: nil,
+      top_size: nil, bottom_size: nil, shoe_size: nil, shoe_size_system: nil, measurements: nil,
       avatar_attached?: false
     }
     Profiles::Context.new(**defaults.merge(attrs))

@@ -53,7 +53,7 @@ class ProfilesController < ApplicationController
     when "style"
       params.require(:user_profile).permit(:skin_tone, :color_tone, favorite_colors: [], avoided_colors: [])
     when "sizes"
-      params.require(:user_profile).permit(:top_size, :bottom_size, :shoe_size)
+      params.require(:user_profile).permit(:top_size, :bottom_size, :shoe_size, :shoe_size_system)
     when "avatar_prefs"
       params.require(:user_profile).permit(:hair_style, :hair_color, :body_type)
     else
