@@ -20,20 +20,36 @@
     </div>
   <% else %>
     <div data-controller="shared--tabs" data-shared--tabs-index-value="<%= @selected_day %>">
-      <div role="tablist" class="flex border-b mb-6" style="border-color: var(--line);">
+      <% if @recs_by_day.size > 1 %>
+        <p class="text-xs mb-2" style="color: var(--muted);">
+          Tap a day to see that day&apos;s outfits
+        </p>
+      <% end %>
+
+      <div role="tablist"
+           aria-label="Days of the week"
+           class="flex gap-1 p-1.5 rounded-2xl border mb-6"
+           style="border-color: var(--line); background: var(--panel);">
         <% week_days.each_with_index do |day, i| %>
-          <button role="tab"
+          <% selected = (i == @selected_day) %>
+          <% has_recs = @recs_by_day[i].present? %>
+          <button type="button"
+                  role="tab"
+                  aria-selected="<%= selected %>"
                   data-shared--tabs-target="tab"
                   data-action="click->shared--tabs#select"
-                  class="flex-1 py-2 text-sm font-medium text-center transition-colors hover:text-[var(--ink)]">
-            <span class="block"><%= day.strftime("%a") %></span>
-            <span class="block text-xs" style="color: var(--muted);"><%= day.strftime("%-d") %></span>
+                  class="tab flex-1 flex-col justify-center gap-0.5 rounded-xl px-2 py-2 text-center cursor-pointer<%= " active" if selected %>">
+            <span class="block text-sm leading-tight"><%= day.strftime("%a") %></span>
+            <span class="block text-xs leading-tight" style="color: var(--muted);"><%= day.strftime("%-d") %></span>
+            <span aria-hidden="true"
+                  class="mt-0.5 h-1 w-1 rounded-full"
+                  style="background: <%= has_recs ? "var(--accent)" : "transparent" %>;"></span>
           </button>
         <% end %>
       </div>
 
       <% week_days.each_with_index do |_day, i| %>
-        <div data-shared--tabs-target="panel"<%= i != @selected_day ? ' hidden' : '' %>>
+        <div data-shared--tabs-target="panel"<%= i != @selected_day ? " hidden" : "" %>>
           <% day_recs = @recs_by_day[i] || [] %>
           <% if day_recs.any? %>
             <div class="space-y-4">
@@ -48,28 +64,31 @@
           <% end %>
         </div>
       <% end %>
-    </div>
 
-    <section class="mt-10">
-      <h2 class="text-sm font-semibold mb-3 uppercase tracking-wide" style="color: var(--muted);">Week at a glance</h2>
-      <div class="rounded-xl border divide-y" style="border-color: var(--line);">
-        <% week_days.each_with_index do |day, i| %>
-          <div class="flex gap-3 px-4 py-3 text-sm items-baseline">
-            <span class="w-14 shrink-0 font-medium"><%= day.strftime("%a %-d") %></span>
-            <% first_rec = @recs_by_day[i]&.first %>
-            <% if first_rec %>
-              <span class="w-28 shrink-0" style="color: var(--muted);">
-                <%= Planner::Prompts.event_label(first_rec.event_type) %>
-              </span>
-              <span class="truncate" style="color: var(--muted);">
-                <%= first_rec.garments_in_display_order.map(&:name).join(", ").presence || "—" %>
-              </span>
-            <% else %>
-              <span style="color: var(--muted);">—</span>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-    </section>
+      <section class="mt-10" aria-label="Week at a glance">
+        <h2 class="text-sm font-semibold mb-3 uppercase tracking-wide" style="color: var(--muted);">Week at a glance</h2>
+        <div class="rounded-xl border divide-y overflow-hidden" style="border-color: var(--line);">
+          <% week_days.each_with_index do |day, i| %>
+            <button type="button"
+                    data-action="click->shared--tabs#select"
+                    data-shared--tabs-index-param="<%= i %>"
+                    class="w-full flex gap-3 px-4 py-3 text-sm items-baseline text-left cursor-pointer transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
+              <span class="w-14 shrink-0 font-medium"><%= day.strftime("%a %-d") %></span>
+              <% first_rec = @recs_by_day[i]&.first %>
+              <% if first_rec %>
+                <span class="w-28 shrink-0" style="color: var(--muted);">
+                  <%= Planner::Prompts.event_label(first_rec.event_type) %>
+                </span>
+                <span class="truncate" style="color: var(--muted);">
+                  <%= first_rec.garments_in_display_order.map(&:name).join(", ").presence || "—" %>
+                </span>
+              <% else %>
+                <span style="color: var(--muted);">—</span>
+              <% end %>
+            </button>
+          <% end %>
+        </div>
+      </section>
+    </div>
   <% end %>
 </div>

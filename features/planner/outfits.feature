@@ -78,3 +78,17 @@ Feature: Weekly outfit recommendations
     When I visit "/outfits?day=0"
     Then I should see "Missing bottom"
     And I should see a link to "/wardrobe"
+
+@javascript
+Scenario: Switching day tabs shows that day's outfit
+  When I generate outfits for my week
+  And I visit "/outfits?day=0"
+  Then the "Mon" day tab should be selected
+  And the active outfit panel should show "White Oxford Shirt"
+  When I click the "Wed" day tab
+  Then the "Wed" day tab should be selected
+  And the active outfit panel should show "Red Midi Dress"
+  And the active outfit panel should not show "White Oxford Shirt"
+  When I click "Tue" in Week at a glance
+  Then the "Tue" day tab should be selected
+  And the active outfit panel should show "White Sneakers"
