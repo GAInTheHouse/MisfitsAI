@@ -86,11 +86,20 @@
 
               <div class="rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
                 <div>
-                  <% if img_src.present? %>
-                    <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center">
-                  <%= shop_category_svg(opt["category"].presence || rec.category) %>
-                </div>
+                  <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center relative">
+                  <% if opt["image_url"].present? && opt["image_url"].start_with?("http://", "https://") %>
+                    <img src="<%= opt["image_url"] %>"
+                         alt="<%= opt["name"] %>"
+                         loading="lazy"
+                         class="w-full h-full object-contain p-2 bg-white"
+                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden w-full h-full">
+                      <%= shop_category_svg(opt["category"].presence || rec.category) %>
+                    </div>
+                  <% else %>
+                    <%= shop_category_svg(opt["category"].presence || rec.category) %>
                   <% end %>
+                </div>
 
                   <div class="p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-gray-500"><%= opt["brand"] %></p>

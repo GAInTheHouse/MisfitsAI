@@ -24,6 +24,7 @@ module Shopping
           refresh_count = existing&.context_signals&.dig("refresh_count").to_i + 1
           rotated_options = Array(entry[:options]).dup
           rotated_options.rotate!(refresh_count % rotated_options.length) if rotated_options.length > 1
+          enriched_options = enrich_options_with_images(rotated_options, existing)
 
           merged_signals = (entry[:context_signals] || {}).merge(
             "refreshed_at" => Time.current.iso8601,
@@ -40,7 +41,7 @@ module Shopping
             seasonality: item[:seasonality],
             rationale: entry[:rationale],
             impact_score: entry[:impact_score],
-            options: rotated_options,
+            options: enriched_options,
             context_signals: merged_signals,
             status: "active"
           )
@@ -52,6 +53,26 @@ module Shopping
       end
 
       @user.purchase_recommendations.active.to_a
+    end
+
+    private
+
+    def enrich_options_with_images(options, existing)
+      existing_by_name = Array(existing&.options).each_with_object({}) do |opt, acc|
+        key = opt["name"] || opt[:name]
+        acc[key] = opt if key.present?
+      end
+
+      options.map do |opt|
+        opt_hash = opt.stringify_keys
+        fetched_url = Shopping::ProductImageFetcher.fetch(
+          brand: opt_hash["brand"],
+          name: opt_hash["name"],
+          color: opt_hash["color"]
+        )
+        fallback_url = existing_by_name[opt_hash["name"]]&.dig("image_url") || opt_hash["image_url"]
+        opt_hash.merge("image_url" => fetched_url.presence || fallback_url)
+      end
     end
   end
 end
