@@ -136,3 +136,18 @@ end
 Then("my shoe size should not be saved") do
   expect(@user.profile.reload.shoe_size).to be_nil
 end
+
+# Issue #57: metric / imperial body measurements.
+When("I choose {string} units for my measurements") do |label|
+  within("#profile_measurements") { choose label, allow_label_click: true }
+end
+
+Then("the {string} measurement should show {string}") do |label, value|
+  within("#profile_measurements") { expect(page).to have_field(label, with: value) }
+end
+
+Then("my measurements should be stored as {float} cm and {float} kg") do |cm, kg|
+  measurement = @user.reload.body_measurement
+  expect(measurement.height_cm).to eq(BigDecimal(cm.to_s))
+  expect(measurement.weight_kg).to eq(BigDecimal(kg.to_s))
+end

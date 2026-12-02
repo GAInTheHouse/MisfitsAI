@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_180002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -65,14 +65,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_180001) do
 
   create_table "body_measurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
-    t.decimal "height_cm", precision: 5, scale: 1
-    t.decimal "weight_kg", precision: 5, scale: 1
-    t.decimal "chest_cm", precision: 5, scale: 1
-    t.decimal "waist_cm", precision: 5, scale: 1
-    t.decimal "hips_cm", precision: 5, scale: 1
-    t.decimal "inseam_cm", precision: 5, scale: 1
+    t.decimal "height_cm", precision: 5, scale: 2
+    t.decimal "weight_kg", precision: 5, scale: 2
+    t.decimal "chest_cm", precision: 5, scale: 2
+    t.decimal "waist_cm", precision: 5, scale: 2
+    t.decimal "hips_cm", precision: 5, scale: 2
+    t.decimal "inseam_cm", precision: 5, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "measurement_system", default: "metric", null: false
     t.index ["user_id"], name: "index_body_measurements_on_user_id", unique: true
   end
 
