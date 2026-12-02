@@ -20,4 +20,12 @@ RSpec.describe Profiles do
     user.profile.update!(shoe_size: "43", shoe_size_system: "EU")
     expect(Profiles.for(user)).to have_attributes(shoe_size: "43", shoe_size_system: "EU")
   end
+
+  it "keeps measurements metric whatever system the user enters them in (issue #57)" do
+    user = create(:user)
+    Profiles::MeasurementForm.new(measurement: user.build_body_measurement,
+                                  params: { "measurement_system" => "imperial", "height_ft" => "5", "height_in" => "10" }).save
+    expect(Profiles.for(user.reload).measurements).to include(height_cm: BigDecimal("177.8"))
+    expect(Profiles.for(user).measurements.keys).to eq(BodyMeasurement::MEASUREMENT_FIELDS)
+  end
 end
