@@ -3,12 +3,15 @@
 require "rails_helper"
 
 RSpec.describe Shopping::ProductImageFetcher do
-  around do |example|
-    original = ENV["SERPER_API_KEY"]
-    example.run
-  ensure
-    ENV["SERPER_API_KEY"] = original
-  end
+around do |example|
+  original_key = ENV["SERPER_API_KEY"]
+  original_allow = ENV["ALLOW_SERPER_IN_TEST"]
+  ENV["ALLOW_SERPER_IN_TEST"] = "true"
+  example.run
+ensure
+  ENV["SERPER_API_KEY"] = original_key
+  ENV["ALLOW_SERPER_IN_TEST"] = original_allow
+end
 
   it "returns nil when SERPER_API_KEY is not set" do
     ENV["SERPER_API_KEY"] = nil

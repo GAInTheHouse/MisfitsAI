@@ -20,6 +20,8 @@ module Shopping
     end
 
     def fetch
+      return nil if Rails.env.test? && ENV["ALLOW_SERPER_IN_TEST"] != "true"
+
       api_key = ENV["SERPER_API_KEY"].to_s.strip
       return nil if api_key.blank? || query.blank?
 
