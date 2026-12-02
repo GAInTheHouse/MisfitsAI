@@ -42,3 +42,4 @@
 
 # RSpec example status persistence (per-machine run state).
 /spec/examples.txt
+.DS_Store

@@ -6,7 +6,7 @@
   <% end %>
 
   <%= turbo_frame_tag "profile_measurements" do %>
-    <%= render "profiles/measurements", measurement: @measurement %>
+    <%= render "profiles/measurements", form: @measurement_form %>
   <% end %>
 
   <%= turbo_frame_tag "profile_style" do %>

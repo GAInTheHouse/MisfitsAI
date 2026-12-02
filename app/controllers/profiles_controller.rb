@@ -7,7 +7,7 @@ class ProfilesController < ApplicationController
 
   def show
     @profile = current_user.profile
-    @measurement = current_user.body_measurement || BodyMeasurement.new
+    @measurement_form = Profiles::MeasurementForm.new(measurement: current_user.body_measurement || BodyMeasurement.new)
   end
 
   def update
