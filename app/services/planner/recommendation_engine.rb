@@ -40,6 +40,8 @@ module Planner
     STRUCTURED_TOP_RE = /\b(blazer|sport coat|suit jacket|suit coat|double-breasted|peacoat)\b/i
     DRESS_SHOE_RE     = /\b(heel|pump|stiletto|oxford|loafer|wingtip|brogue)s?\b/i
     OUTERWEAR_EVENTS  = %w[work_meeting casual].to_set
+    SLEEPWEAR_RE      = /\b(pj|pjs|pajama|pyjama|pajamas|pyjamas|sleepwear|nightwear|loungewear)\b/i
+    SLEEPWEAR_EVENTS  = %w[work_meeting date_night].to_set
 
     # events: anything with #date and #event_type, in order: WeekEvents (one outfit per day) or
     # Planner::Segments (issue #8, one outfit per time block; a segment's #chain overrides the formality chain).
@@ -57,6 +59,7 @@ module Planner
       @fav_words = color_word_set(@context.favorite_colors)
       @tone = @context.color_tone&.to_s&.downcase
       @forecasts = forecasts
+      @week_counts = Hash.new(0)
     end
 
     def call
@@ -89,7 +92,7 @@ module Planner
           end
         end
 
-        [ top, bottom, dress ].compact.each { used << _1.id }
+        [ top, bottom, dress ].compact.each { used << _1.id; @week_counts[_1.id] += 1 }
 
         outerwear = pick_outerwear(pool, top:, displayed:, day_index:)
         if weather
@@ -98,6 +101,7 @@ module Planner
           outerwear ||= pool.select { |g| g.category == "outerwear" }.first if temp < 60
         end
         shoes     = pick_shoes(pool, type:, chain:, label:, used:)
+        @week_counts[shoes.id] += 1 if shoes
 
         DaySuggestion.new(
           date: event.date, event_type: displayed, top:, bottom:, dress:, outerwear:, shoes:
@@ -148,6 +152,10 @@ module Planner
 
     def excluded_for_event?(g, type)
       EXCLUDED_SUBCATEGORIES[type]&.include?(sub_key(g))
+    end
+
+    def sleepwear_candidate?(g)
+      SLEEPWEAR_RE.match?(g.name.to_s) || SLEEPWEAR_RE.match?(g.sub_category.to_s)
     end
 
     def color_words(str)
@@ -224,7 +232,8 @@ module Planner
       scores = candidates.index_with { color_score(_1) }
       candidates.sort_by! do |g|
         tb = tiebreak ? tiebreak.call(g) : 0
-        [ @recently_worn.include?(g.id) ? 1 : 0, g.times_recommended, tb, -scores[g], g.id ]
+        sl = (SLEEPWEAR_EVENTS.include?(event_type) && sleepwear_candidate?(g)) ? 1 : 0
+        [ @recently_worn.include?(g.id) ? 1 : 0, sl, @week_counts[g.id], g.times_recommended, tb, -scores[g], g.id ]
       end
 
       tiers = chain.map(&:to_set) + [ :untagged ]
