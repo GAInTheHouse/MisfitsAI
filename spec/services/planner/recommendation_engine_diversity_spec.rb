@@ -25,7 +25,7 @@ RSpec.describe Planner::RecommendationEngine, "weekly diversity and sleepwear ex
   let(:grey_pj)     { garment(id: 1, name: "Grey PJ",             category: "bottom") }
   let(:black_jeans) { garment(id: 2, name: "Black Jeans",         category: "bottom", sub_category: "jeans") }
   let(:olive_tee)   { garment(id: 3, name: "Olive Green T-Shirt", category: "top",    sub_category: "t-shirt") }
-  let(:beige_bomber){ garment(id: 4, name: "Beige Bomber",        category: "outerwear") }
+  let(:beige_bomber) { garment(id: 4, name: "Beige Bomber",        category: "outerwear") }
 
   let(:closet) { [ grey_pj, black_jeans, olive_tee, beige_bomber ] }
 
@@ -40,22 +40,22 @@ RSpec.describe Planner::RecommendationEngine, "weekly diversity and sleepwear ex
 
   describe "sleepwear exclusion on formal events" do
     it "prefers jeans over PJ on a work_meeting day" do
-      result = described_class.call(garments: closet, events: week_events(["work_meeting"]), context:)
+      result = described_class.call(garments: closet, events: week_events([ "work_meeting" ]), context:)
       expect(result.first.bottom).to equal(black_jeans)
     end
 
     it "prefers jeans over PJ on a date_night day" do
-      result = described_class.call(garments: closet, events: week_events(["date_night"]), context:)
+      result = described_class.call(garments: closet, events: week_events([ "date_night" ]), context:)
       expect(result.first.bottom).to equal(black_jeans)
     end
 
     it "does not penalise PJ on a casual day" do
-      result = described_class.call(garments: [ grey_pj, olive_tee ], events: week_events(["casual"]), context:)
+      result = described_class.call(garments: [ grey_pj, olive_tee ], events: week_events([ "casual" ]), context:)
       expect(result.first.bottom).to equal(grey_pj)
     end
 
     it "falls back to PJ on work_meeting when it is the only bottom" do
-      result = described_class.call(garments: [ grey_pj, olive_tee ], events: week_events(["work_meeting"]), context:)
+      result = described_class.call(garments: [ grey_pj, olive_tee ], events: week_events([ "work_meeting" ]), context:)
       expect(result.first.bottom).not_to be_nil
     end
   end
