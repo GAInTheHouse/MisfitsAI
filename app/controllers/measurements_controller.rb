@@ -4,14 +4,16 @@ class MeasurementsController < ApplicationController
   skip_before_action :require_onboarding!
 
   def update
-    @measurement = current_user.body_measurement || current_user.build_body_measurement
-    if @measurement.update(measurement_params)
+    measurement = current_user.body_measurement || current_user.build_body_measurement
+    # Issue #57: values arrive in the chosen unit system and are stored in cm/kg.
+    @form = Profiles::MeasurementForm.new(measurement:, params: measurement_params)
+    if @form.save
       respond_to do |format|
         format.turbo_stream do
           flash.now[:notice] = "Saved"
           render turbo_stream: [
-            turbo_stream.replace("profile_measurements", partial: "profiles/measurements",
-                                 locals: { measurement: @measurement }),
+            turbo_stream.update("profile_measurements", partial: "profiles/measurements",
+                                 locals: { form: Profiles::MeasurementForm.new(measurement: @form.measurement) }),
             turbo_stream.update("flash", partial: "shared/flash")
           ]
         end
@@ -20,10 +22,14 @@ class MeasurementsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace("profile_measurements", partial: "profiles/measurements",
-                                                    locals: { measurement: @measurement })
+          render turbo_stream: turbo_stream.update("profile_measurements", partial: "profiles/measurements",
+                                                    locals: { form: @form })
         end
-        format.html { render "profiles/show", status: :unprocessable_entity }
+        format.html do
+          @profile = current_user.profile
+          @measurement_form = @form
+          render "profiles/show", status: :unprocessable_entity
+        end
       end
     end
   end
@@ -31,6 +37,6 @@ class MeasurementsController < ApplicationController
   private
 
   def measurement_params
-    params.require(:body_measurement).permit(*BodyMeasurement::MEASUREMENT_FIELDS)
+    params.require(:body_measurement).permit(:measurement_system, *Profiles::MeasurementForm::INPUT_FIELDS.values.flatten)
   end
 end

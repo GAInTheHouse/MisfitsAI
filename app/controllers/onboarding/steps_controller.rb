@@ -21,6 +21,7 @@ module Onboarding
       when 2 then handle_step_2
       when 3 then handle_step_3
       when 4 then handle_step_4
+      when 5 then handle_step_5
       else redirect_to onboarding_path
       end
     end
@@ -75,14 +76,14 @@ module Onboarding
 
       items = build_items(catalog, reviewed, custom_items)
 
-      if items.empty?
+      if items.empty? && current_user.garments.none?
         flash.now[:alert] = "Add at least one item to continue."
         @step = 3
         render_step(3)
         return
       end
 
-      Wardrobe::StarterImport.call(user: current_user, items: items)
+      Wardrobe::StarterImport.call(user: current_user, items: items) if items.any?
       plan = Planner::WeekPlanner.ensure_week!(user: current_user)
       Planner::WeekPlanner.apply_demo_week!(plan)
       Planner::WeekPlanner.generate!(user: current_user, week_plan: plan)
@@ -91,7 +92,25 @@ module Onboarding
     end
 
     def handle_step_4
-      current_user.update!(onboarding_completed_at: Time.current, onboarding_step: 4)
+      return advance_to(5) if params[:skip].present?
+
+      file = params[:selfie]
+      if file.present?
+        result = Avatars::SelfieUpload.accept(file)
+        unless result.ok
+          flash.now[:alert] = result.error
+          @step = 4
+          render_step(4)
+          return
+        end
+        Avatars::SelfieUpload.enqueue!(current_user.profile, file)
+      end
+
+      advance_to(5)
+    end
+
+    def handle_step_5
+      current_user.update!(onboarding_completed_at: Time.current, onboarding_step: 5)
       redirect_to wardrobe_path, notice: "Welcome to your wardrobe!"
     end
 

@@ -14,20 +14,49 @@ class UserProfile < ApplicationRecord
   HAIR_COLORS = %w[black dark_brown light_brown auburn blonde red grey white].freeze
   BODY_TYPES = %w[slim average broad].freeze
   AVATAR_STATUSES = %w[none pending ready failed].freeze
+  # Issue #56: the sizing system a shoe size is written in.
+  SHOE_SIZE_SYSTEMS = %w[US UK EU India Other].freeze
+
+  normalizes :shoe_size, with: ->(value) { value.strip.presence }
+  normalizes :shoe_size_system, with: ->(value) { value.strip.presence }
 
   validates :gender, inclusion: { in: GENDERS }, allow_nil: true
   validates :skin_tone, inclusion: { in: SKIN_TONES }, allow_nil: true
   validates :color_tone, inclusion: { in: COLOR_TONES }, allow_nil: true
   validates :top_size, :bottom_size, inclusion: { in: SIZES }, allow_nil: true
   validates :shoe_size, length: { maximum: 10 }, allow_nil: true
+  validates :shoe_size_system, inclusion: { in: SHOE_SIZE_SYSTEMS }, allow_nil: true
+  validate :shoe_size_system_given_with_size
   validates :hair_style, inclusion: { in: HAIR_STYLES }, allow_nil: true
   validates :hair_color, inclusion: { in: HAIR_COLORS }, allow_nil: true
   validates :body_type, inclusion: { in: BODY_TYPES }, allow_nil: true
   validates :avatar_status, inclusion: { in: AVATAR_STATUSES }
   validate :favorite_and_avoided_disjoint
   validate :birthday_format_valid
+  before_validation { self.shoe_size_system = nil if shoe_size.blank? }
+
+  # "10 (US)", or just "10" for a size saved before #56 without a system.
+  def shoe_size_label
+    return if shoe_size.blank?
+
+    shoe_size_system ? "#{shoe_size} (#{shoe_size_system})" : shoe_size
+  end
+
+  # A size saved before #56 that still needs its system.
+  def shoe_size_system_missing?
+    shoe_size.present? && shoe_size_system.blank?
+  end
 
   private
+
+  # Required whenever the size or its system is set or changed. A size saved before #56 without a system does not
+  # block saving the other size fields.
+  def shoe_size_system_given_with_size
+    return unless shoe_size_system_missing?
+    return unless new_record? || will_save_change_to_shoe_size? || will_save_change_to_shoe_size_system?
+
+    errors.add(:shoe_size_system, "Choose the sizing system for your shoe size (US, UK, EU, India or Other)")
+  end
 
   def favorite_and_avoided_disjoint
     overlap = Array(favorite_colors) & Array(avoided_colors)
