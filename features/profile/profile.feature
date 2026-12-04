@@ -96,6 +96,21 @@ Feature: Profile
     When I click "Discard"
     Then the "Gender" field should be reverted
 
+  Scenario: Save and remove a photo of my face
+    Given I visit "/profile"
+    When I upload "outfit.jpg" as a photo of my face
+    Then I should see "Added 1 photo of your face"
+    And I should have 1 saved face photo
+    When I remove a saved face photo
+    Then I should see "Removed that photo."
+    And I should have 0 saved face photos
+
+  Scenario: A file that is not an image is not kept as a face photo
+    Given I visit "/profile"
+    When I upload "document.pdf" as a photo of my face
+    Then I should see "Please upload a JPEG, PNG, WebP or HEIC image"
+    And I should have 0 saved face photos
+
   @javascript
   Scenario: Swatches highlight immediately on click before saving
     Given I visit "/profile"
