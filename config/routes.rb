@@ -63,4 +63,15 @@ Rails.application.routes.draw do
     get "metrics"  => "metrics#show"
     get "ai_usage" => "ai_usage#show"
   end
+
+  resources :shop_recommendations, only: [ :index ], path: "shop" do
+    collection do
+      post :refresh
+    end
+    member do
+      get :click
+      post :purchase
+      post :dismiss
+    end
+  end
 end
