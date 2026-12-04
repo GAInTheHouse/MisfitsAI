@@ -5,10 +5,19 @@ export default class extends Controller {
   static values = { index: { type: Number, default: 0 } }
 
   select(event) {
-    const index = this.tabTargets.indexOf(event.currentTarget)
-    if (index < 0) return
+    const tabs = this.ownTabs
+    const paramIndex = event.params?.index
+    const clickedTabIndex = tabs.indexOf(event.currentTarget)
+    const index = paramIndex !== undefined ? Number(paramIndex) : clickedTabIndex
+    if (Number.isNaN(index) || index < 0 || index >= tabs.length) return
+
     this.indexValue = index
     this.refresh()
+
+    if (clickedTabIndex < 0 && tabs[index]) {
+      tabs[index].scrollIntoView({ behavior: "smooth", block: "nearest" })
+      tabs[index].focus({ preventScroll: true })
+    }
   }
 
   indexValueChanged() {
@@ -16,12 +25,20 @@ export default class extends Controller {
   }
 
   refresh() {
-    this.tabTargets.forEach((tab, i) => {
+    this.ownTabs.forEach((tab, i) => {
       tab.classList.toggle("active", i === this.indexValue)
       tab.setAttribute("aria-selected", i === this.indexValue ? "true" : "false")
     })
-    this.panelTargets.forEach((panel, i) => {
+    this.ownPanels.forEach((panel, i) => {
       panel.hidden = i !== this.indexValue
     })
+  }
+
+  get ownTabs() {
+    return this.tabTargets.filter((el) => el.closest('[data-controller~="shared--tabs"]') === this.element)
+  }
+
+  get ownPanels() {
+    return this.panelTargets.filter((el) => el.closest('[data-controller~="shared--tabs"]') === this.element)
   }
 }
