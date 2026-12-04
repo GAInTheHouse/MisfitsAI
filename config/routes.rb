@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     post :back
   end
   resource :profile,      only: [ :show, :update ]
+  resources :face_references, only: [ :create, :destroy ]
   resource :measurements, only: [ :update ]
   patch "time_zone" => "time_zones#update"
 

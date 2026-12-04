@@ -9,6 +9,18 @@ RSpec.describe "Authorization", type: :request do
 
   before { sign_in user_b }
 
+  it "returns 404 when deleting another user's face photo" do
+    user_a.profile.face_references.attach(
+      Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+    )
+    attachment = user_a.profile.face_references.attachments.sole
+
+    delete face_reference_path(attachment)
+
+    expect(response).to have_http_status(:not_found)
+    expect(user_a.profile.reload.face_references).to be_attached
+  end
+
   it "returns 404 for another user's garment edit" do
     get edit_garment_path(garment)
     expect(response).to have_http_status(:not_found)

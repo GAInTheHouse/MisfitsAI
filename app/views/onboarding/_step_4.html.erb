@@ -1,5 +1,9 @@
 <h1 class="text-2xl font-semibold mb-2">Add a photo</h1>
-<p class="text-[var(--muted)] mb-6">Upload a selfie so we can show outfits on you. You can add one later from Profile.</p>
+<p class="text-[var(--muted)] mb-6">Upload a selfie so we can show outfits on you. You can add one later from Profile. Photos of your face are kept separately and are not deleted when the avatar is drawn.</p>
+
+<div class="w-full mb-8">
+  <%= render "profiles/face_references", profile: profile %>
+</div>
 
 <% if flash[:alert].present? %>
   <p class="text-red-600 text-sm mb-4"><%= flash[:alert] %></p>
