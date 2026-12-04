@@ -12,4 +12,23 @@
     </div>
     <%= f.submit "Analyze photo", class: "btn-primary" %>
   <% end %>
+
+  <div id="photo_library_form" class="space-y-3 border-t pt-4" style="border-color: var(--line);">
+    <p class="text-sm font-medium">Or use photos you already have</p>
+    <p class="text-sm text-[var(--muted)]">We'll find you in the pictures and add the clothes you're wearing, once each.</p>
+    <% if current_user.profile.face_references.attached? %>
+      <%= form_with url: wardrobe_photo_libraries_path, multipart: true, class: "space-y-3" do %>
+        <div class="space-y-1">
+          <label for="library_photos" class="text-sm font-medium">Your photos</label>
+          <%= file_field_tag :photos, multiple: true, id: "library_photos",
+                accept: "image/jpeg,image/png,image/webp,image/heic", required: true, class: "file-input" %>
+          <p class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoLibrariesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
+        </div>
+        <%= submit_tag "Find my clothes", class: "btn-primary" %>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-[var(--muted)]">Add a few photos of your face first, so we know which person is you.</p>
+      <%= link_to "Photos of you", profile_path, class: "text-sm underline" %>
+    <% end %>
+  </div>
 </div>
