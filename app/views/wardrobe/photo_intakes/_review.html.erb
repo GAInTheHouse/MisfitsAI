@@ -9,6 +9,9 @@
     </div>
   </div>
   <%= render "wardrobe/photo_intakes/progress", batch: batch %>
+  <% if batch.library? && batch.extracted_text_preview.present? %>
+    <p class="text-sm text-[var(--muted)]"><%= batch.extracted_text_preview %></p>
+  <% end %>
 
   <%= form_with url: commit_wardrobe_intake_batch_path(batch), id: "draft_review_form", data: { turbo_frame: "_top" } do |f| %>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

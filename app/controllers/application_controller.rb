@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
       return :wardrobe if path.start_with?("/wardrobe", "/garments")
       return :calendar if path.start_with?("/week_plan", "/calendar_sync")
       return :outfits if path.start_with?("/outfits", "/outfit_previews", "/weather")
-      return :profile if path.start_with?("/profile", "/onboarding", "/measurements", "/avatar")
+      return :profile if path.start_with?("/profile", "/onboarding", "/measurements", "/avatar", "/face_references")
 
       nil
     end
@@ -40,7 +40,7 @@ class ApplicationController < ActionController::Base
     return if is_a?(Admin::BaseController)
     return if is_a?(Api::BaseController)
     return if controller_path.start_with?("onboarding/")
-    return if controller_path.in?(%w[profiles measurements avatars outfit_previews])
+    return if controller_path.in?(%w[profiles measurements avatars outfit_previews face_references])
     return unless current_user
     return if current_user.onboarding_completed_at.present?
 

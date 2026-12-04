@@ -50,6 +50,19 @@ module Wardrobe
 
       module_function
 
+      # Issue #12. The first images are confirmed face photos; the last image is the picture to read.
+      # EXTRACTION stays unchanged for the single-outfit upload.
+      def library_extraction(face_count:)
+        <<~PROMPT.strip
+          The first #{face_count} image(s) are confirmed photos of one person's face. Use them only to recognize that person. Do not describe those reference photos as garments.
+          The last image is a personal photo. Return only garments that person is wearing in the last image.
+          If that person is not visible, or you cannot tell it is them, return an empty items list.
+          Do not include clothes worn by anyone else, clothes in the background, or clothes nobody is wearing.
+
+          #{EXTRACTION}
+        PROMPT
+      end
+
       # Draft product image (design doc 6.6, exact): bracketed parts are left out when blank.
       def product_image(attrs)
         attrs = attrs.to_h.stringify_keys

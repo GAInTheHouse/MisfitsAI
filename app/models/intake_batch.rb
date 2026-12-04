@@ -4,8 +4,10 @@ class IntakeBatch < ApplicationRecord
   belongs_to :user
   has_many :garment_drafts, dependent: :destroy
   has_one_attached :source_file
+  # Many personal photos for one wardrobe import (issue #12). Single-photo intake still uses source_file.
+  has_many_attached :source_photos
 
-  KINDS = %w[photo receipt].freeze
+  KINDS = %w[photo receipt library].freeze
   STATUSES = %w[pending processing ready failed].freeze
   PARSER_STRATEGIES = %w[text_rules pdf_text_rules image_vision plain_text_rules].freeze
   PREVIEW_LENGTH = 600
@@ -24,6 +26,7 @@ class IntakeBatch < ApplicationRecord
 
   scope :photos, -> { where(kind: "photo") }
   scope :receipts, -> { where(kind: "receipt") }
+  scope :libraries, -> { where(kind: "library") }
   # No activity for 24 hours (design doc 5.3). Measured from updated_at, which the intake jobs touch
   # (status and progress), so a batch still being processed is never stale.
   scope :stale, ->(now = Time.current) { where(updated_at: ...(now - STALE_AFTER)) }

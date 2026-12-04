@@ -33,6 +33,7 @@ module IntakeBatchJobSupport
 
   def purge_source
     @batch.source_file.purge_later if @batch.source_file.attached?
+    @batch.source_photos.purge_later if @batch.source_photos.attached?
   end
 
   def broadcast_batch
