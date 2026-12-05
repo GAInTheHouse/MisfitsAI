@@ -137,6 +137,24 @@ Then("my shoe size should not be saved") do
   expect(@user.profile.reload.shoe_size).to be_nil
 end
 
+# Issue #88: confirmed photos of the user's face.
+When("I upload {string} as a photo of my face") do |filename|
+  within "#face_references" do
+    attach_file "Photos of your face", Rails.root.join("spec/fixtures/files/#{filename}")
+    click_button "Save photos"
+  end
+end
+
+When("I remove a saved face photo") do
+  within "#face_references" do
+    click_button "Remove"
+  end
+end
+
+Then("I should have {int} saved face photo(s)") do |count|
+  expect(@user.profile.reload.face_references.attachments.count).to eq(count)
+end
+
 # Issue #57: metric / imperial body measurements.
 When("I choose {string} units for my measurements") do |label|
   within("#profile_measurements") { choose label, allow_label_click: true }

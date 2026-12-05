@@ -5,6 +5,9 @@ class UserProfile < ApplicationRecord
 
   has_one_attached :avatar
   has_one_attached :pending_selfie
+  # Confirmed photos of this user's face (issue #88). Kept until the user deletes them. Not the illustrated
+  # avatar, and not the selfie that avatar generation purges.
+  has_many_attached :face_references
 
   GENDERS = %w[female male other].freeze
   SKIN_TONES = %w[very_light light medium_light medium medium_dark dark].freeze
