@@ -96,6 +96,12 @@ Feature: Profile
     When I click "Discard"
     Then the "Gender" field should be reverted
 
+  Scenario: Several photos of my face are all saved
+    Given I visit "/profile"
+    When I upload "outfit.jpg" and "garment.jpg" as photos of my face
+    Then I should see "Added 2 photos of your face"
+    And I should have 2 saved face photos
+
   Scenario: Save and remove a photo of my face
     Given I visit "/profile"
     When I upload "outfit.jpg" as a photo of my face

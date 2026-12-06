@@ -31,6 +31,17 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include('href="/profile#face_references"')
       expect(response.body).to include('data-turbo-frame="_top"')
     end
+
+    it "names the library file input so every selected photo is submitted" do
+      user.profile.face_references.attach(
+        Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+      )
+
+      get new_wardrobe_photo_intake_path
+
+      expect(response.body).to include('id="library_photos"')
+      expect(response.body).to include('name="photos[]"')
+    end
   end
 
   describe "upload (POST /wardrobe/photo_intakes)" do

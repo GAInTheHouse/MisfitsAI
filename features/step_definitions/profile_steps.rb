@@ -138,6 +138,16 @@ Then("my shoe size should not be saved") do
 end
 
 # Issue #88: confirmed photos of the user's face.
+When("I upload {string} and {string} as photos of my face") do |first, second|
+  within "#face_references" do
+    attach_file "Photos of your face", [
+      Rails.root.join("spec/fixtures/files/#{first}"),
+      Rails.root.join("spec/fixtures/files/#{second}")
+    ]
+    click_button "Save photos"
+  end
+end
+
 When("I upload {string} as a photo of my face") do |filename|
   within "#face_references" do
     attach_file "Photos of your face", Rails.root.join("spec/fixtures/files/#{filename}")

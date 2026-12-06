@@ -16,6 +16,23 @@ RSpec.describe "Photo library import", type: :request do
     )
   end
 
+  it "accepts a library upload before onboarding is finished" do
+    newcomer = create(:user, :new_user, onboarding_step: 2)
+    sign_in newcomer
+    newcomer.profile.face_references.attach(
+      Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+    )
+
+    with_env("FEATURE_ONBOARDING" => "true") do
+      expect { post wardrobe_photo_libraries_path, params: { photos: [ photo, other ] } }
+        .to change(newcomer.intake_batches, :count).by(1)
+    end
+
+    batch = newcomer.intake_batches.last
+    expect(response).to redirect_to(wardrobe_photo_library_path(batch))
+    expect(batch.source_photos.count).to eq(2)
+  end
+
   it "stores the photos on one library batch and queues analysis" do
     expect { post wardrobe_photo_libraries_path, params: { photos: [ photo, other ] } }
       .to change(user.intake_batches, :count).by(1).and have_enqueued_job(Wardrobe::ExtractLibraryJob)

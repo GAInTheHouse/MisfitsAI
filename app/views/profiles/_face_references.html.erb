@@ -26,7 +26,7 @@
   <% if attachments.size < Profiles::FaceReferences::LIMIT %>
     <%= form_with url: face_references_path, method: :post, multipart: true, data: { turbo: false }, class: "space-y-3" do %>
       <label for="face_reference_photos" class="block text-sm font-medium">Photos of your face</label>
-      <%= file_field_tag :photos, multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic",
+      <%= file_field_tag "photos[]", multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic",
             id: "face_reference_photos", class: "file-input" %>
       <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm">Save photos</button>
     <% end %>
