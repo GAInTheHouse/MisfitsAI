@@ -1,4 +1,4 @@
-<%# locals: (error: nil) %>
+<%# locals: (error: nil, face_photos_href: nil) %>
 <div id="photo_intake_form" class="space-y-4">
   <p class="text-sm text-[var(--muted)]">Upload an outfit photo and we'll pick out each garment for you to review.</p>
   <% if error %>
@@ -28,7 +28,12 @@
       <% end %>
     <% else %>
       <p class="text-sm text-[var(--muted)]">Add a few photos of your face first, so we know which person is you.</p>
-      <%= link_to "Photos of you", profile_path, class: "text-sm underline" %>
+      <% if face_photos_href %>
+        <%= link_to "Photos of you", face_photos_href, data: { turbo: false }, class: "text-sm underline" %>
+      <% else %>
+        <%= link_to "Photos of you", profile_path(anchor: "face_references"),
+              data: { turbo_frame: "_top" }, class: "text-sm underline" %>
+      <% end %>
     <% end %>
   </div>
 </div>

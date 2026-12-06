@@ -25,6 +25,14 @@ RSpec.describe "Photo intake", type: :request do
                        content_type: "image/jpeg")
   end
 
+  describe "GET /wardrobe/photo_intakes/new" do
+    it "sends Photos of you to Profile outside the photo frame" do
+      get new_wardrobe_photo_intake_path
+      expect(response.body).to include('href="/profile#face_references"')
+      expect(response.body).to include('data-turbo-frame="_top"')
+    end
+  end
+
   describe "upload (POST /wardrobe/photo_intakes)" do
     it "creates a processing photo batch with the photo and queues the analysis" do
       expect { post wardrobe_photo_intakes_path, params: { photo: photo } }
