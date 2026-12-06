@@ -1,5 +1,9 @@
 <h1 class="text-2xl font-semibold mb-2">Add a photo</h1>
-<p class="text-[var(--muted)] mb-6">Upload a selfie so we can show outfits on you. You can add one later from Profile. Photos of your face are kept separately and are not deleted when the avatar is drawn.</p>
+<% if profile.face_references.attached? %>
+  <p class="text-[var(--muted)] mb-6">We'll draw your avatar from the photos of you already saved. Those photos stay on your profile.</p>
+<% else %>
+  <p class="text-[var(--muted)] mb-6">Upload a selfie so we can show outfits on you. You can add one later from Profile. Photos of your face are kept separately and are not deleted when the avatar is drawn.</p>
+<% end %>
 
 <div class="w-full mb-8">
   <%= render "profiles/face_references", profile: profile %>
@@ -17,7 +21,7 @@
 <% end %>
 
 <%= form_with url: onboarding_path, method: :patch, multipart: true, class: "w-full" do %>
-  <% if Feature.enabled?(:avatar) %>
+  <% if Feature.enabled?(:avatar) && !profile.face_references.attached? %>
     <label for="onboarding_selfie_input" class="block text-sm font-medium text-[var(--muted)] mb-2">
       Choose a selfie to continue with upload
     </label>

@@ -67,6 +67,15 @@ RSpec.describe Avatars::PromptBuilder do
       end
     end
 
+    context "with reference photos" do
+      subject(:prompt) { described_class.portrait(description: nil, context: context, reference_photos: true) }
+
+      it "tells the portrait model to match the attached photos" do
+        expect(prompt).to include("The attached photos are the same person")
+        expect(prompt).to include("match that face, hair, and skin")
+      end
+    end
+
     context "with a selfie description" do
       let(:description) { "Oval face, brown eyes, short dark hair." }
 

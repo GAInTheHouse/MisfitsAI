@@ -26,7 +26,7 @@ module Ai
       raise NotImplementedError
     end
 
-    def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil)
+    def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil, images: [])
       raise NotImplementedError
     end
 

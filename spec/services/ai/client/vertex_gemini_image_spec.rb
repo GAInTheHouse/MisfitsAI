@@ -97,6 +97,20 @@ RSpec.describe Ai::Client::Vertex, "Gemini garment images" do
       }).to have_been_made.once
       expect(a_request(:post, /:predict/)).not_to have_been_made
     end
+
+    it "sends reference photos on the avatar portrait request" do
+      photo = Ai::Image.new(bytes: jpeg, mime_type: "image/jpeg")
+      stub_request(:post, gemini).to_return(status: 200, body: reply([ image_part(png) ]))
+      client.generate_image(kind: :avatar_portrait, prompt: "portrait", aspect_ratio: "1:1", images: [ photo ])
+      expect(a_request(:post, gemini).with { |req|
+        parts = JSON.parse(req.body).dig("contents", 0, "parts")
+        parts == [
+          { "text" => "portrait" },
+          { "inlineData" => { "mimeType" => "image/jpeg", "data" => Base64.strict_encode64(jpeg) } }
+        ]
+      }).to have_been_made.once
+      expect(AiCall.sole.images_in).to eq(1)
+    end
   end
 
   describe "decoding" do
