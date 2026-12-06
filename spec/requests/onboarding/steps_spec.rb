@@ -80,4 +80,49 @@ RSpec.describe "Onboarding steps", type: :request do
     expect(response).to redirect_to(onboarding_path)
     expect(user.reload.onboarding_step).to eq(4)
   end
+
+  describe "step 4 with saved face photos" do
+    around { |example| with_env("FEATURE_AVATAR" => "true") { example.run } }
+
+    def save_face_photo
+      user.profile.face_references.attach(
+        io: File.open(Rails.root.join("spec/fixtures/files/outfit.jpg")),
+        filename: "face.jpg", content_type: "image/jpeg"
+      )
+    end
+
+    it "continues from saved face photos without another upload" do
+      user.update!(onboarding_step: 4)
+      save_face_photo
+
+      get onboarding_path
+      expect(response.body).to include("photos of you already saved")
+      expect(response.body).not_to include("Choose a selfie to continue with upload")
+      expect(response.body).not_to include("Upload a selfie")
+
+      expect { patch onboarding_path }.to have_enqueued_job(Avatars::GenerateAvatarJob).with(user.profile.id)
+      expect(response).to redirect_to(onboarding_path)
+      expect(user.reload.onboarding_step).to eq(5)
+      expect(user.profile.avatar_status).to eq("pending")
+      expect(user.profile.pending_selfie).not_to be_attached
+    end
+
+    it "does not generate an avatar when the photo step is skipped" do
+      user.update!(onboarding_step: 4)
+      save_face_photo
+
+      expect { patch onboarding_path, params: { skip: "1" } }.not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+      expect(user.reload.onboarding_step).to eq(5)
+      expect(user.profile.avatar_status).not_to eq("pending")
+    end
+
+    it "does not start a second generation when one is already running" do
+      user.update!(onboarding_step: 4)
+      user.profile.update!(avatar_status: "pending")
+      save_face_photo
+
+      expect { patch onboarding_path }.not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+      expect(user.reload.onboarding_step).to eq(5)
+    end
+  end
 end

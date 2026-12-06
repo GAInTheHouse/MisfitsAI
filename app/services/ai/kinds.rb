@@ -20,7 +20,7 @@ module Ai
     ].freeze
 
     IMAGE_INPUT = %w[
-      garment_extraction receipt_extraction selfie_description outfit_preview_gemini
+      garment_extraction receipt_extraction selfie_description avatar_portrait outfit_preview_gemini
     ].freeze
   end
 end

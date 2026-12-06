@@ -56,10 +56,10 @@ module Ai
         "Fake #{kind}: #{fact_text}"
       end
 
-      def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil)
+      def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil, images: [])
         check_disabled!(kind)
-        check_quotas!(kind, user, 0, 1)
-        record_call(:generate_image, kind, prompt, user, images_out: 1)
+        check_quotas!(kind, user, images.size, 1)
+        record_call(:generate_image, kind, prompt, user, images_in: images.size, images_out: 1, images: images.presence)
         stubbed_image(kind)
       end
 
@@ -84,10 +84,12 @@ module Ai
 
       private
 
-      def record_call(method, kind, prompt, user, images_in: 0, images_out: 0)
+      def record_call(method, kind, prompt, user, images_in: 0, images_out: 0, images: nil)
         self.class.calls_mutex.synchronize do
-          self.class.calls << { method: method, kind: kind.to_s, prompt: prompt, user_id: user&.id,
-                                images_in: images_in, images_out: images_out }
+          entry = { method: method, kind: kind.to_s, prompt: prompt, user_id: user&.id,
+                    images_in: images_in, images_out: images_out }
+          entry[:images] = images unless images.nil?
+          self.class.calls << entry
         end
         Ai::CallLogger.log(
           kind: kind,

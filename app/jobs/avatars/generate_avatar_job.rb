@@ -22,26 +22,18 @@ module Avatars
 
       user = profile.user
       context = Profiles.for(user)
-
-      description = nil
-      begin
-        selfie_bytes = profile.pending_selfie.download
-        selfie_jpeg  = Media::ImageNormalizer.to_jpeg(selfie_bytes)
-        selfie_image = Ai::Image.new(bytes: selfie_jpeg, mime_type: "image/jpeg")
-        description  = Ai::Client.current.generate_text(
-          kind: :selfie_description,
-          prompt: Avatars::Prompts::SELFIE,
-          images: [ selfie_image ],
-          temperature: 0.25,
-          max_output_tokens: 4096,
-          user: user
+      images = reference_images(profile)
+      # Gemini draws from the photos themselves. An Imagen portrait model has no place for those bytes,
+      # so that model still gets a written description and no images.
+      if portrait_takes_photos?
+        prompt = Avatars::PromptBuilder.portrait(description: nil, context: context, reference_photos: images.any?)
+        result = Ai::Client.current.generate_image(
+          kind: :avatar_portrait, prompt: prompt, aspect_ratio: "1:1", user: user, images: images
         )
-      rescue StandardError => e
-        Rails.logger.warn("[Avatars::GenerateAvatarJob] selfie description failed: #{e.class}, continuing without it")
+      else
+        prompt = Avatars::PromptBuilder.portrait(description: describe_face(images, user), context: context)
+        result = Ai::Client.current.generate_image(kind: :avatar_portrait, prompt: prompt, aspect_ratio: "1:1", user: user)
       end
-
-      prompt = Avatars::PromptBuilder.portrait(description: description, context: context)
-      result = Ai::Client.current.generate_image(kind: :avatar_portrait, prompt: prompt, aspect_ratio: "1:1", user: user)
       jpeg   = Media::ImageNormalizer.to_square_jpeg(result.bytes, size: 512)
 
       profile.avatar.attach(io: StringIO.new(jpeg), filename: "avatar.jpg", content_type: "image/jpeg")
@@ -52,6 +44,40 @@ module Avatars
     end
 
     private
+
+    # Saved face photos when the profile has any; otherwise the one temporary selfie.
+    def reference_images(profile)
+      blobs = if profile.face_references.attached?
+        profile.face_references.attachments.order(:id).filter_map(&:blob)
+      elsif profile.pending_selfie.attached?
+        [ profile.pending_selfie.blob ]
+      else
+        []
+      end
+      blobs.filter_map { |blob| jpeg_image(blob) }
+    end
+
+    def jpeg_image(blob)
+      Ai::Image.new(bytes: Media::ImageNormalizer.to_jpeg(blob.download), mime_type: "image/jpeg")
+    rescue Media::InvalidImageError, ActiveStorage::FileNotFoundError
+      nil
+    end
+
+    def portrait_takes_photos?
+      ENV.fetch("AVATAR_IMAGE_MODEL", "gemini-2.5-flash-image").start_with?("gemini-")
+    end
+
+    def describe_face(images, user)
+      return if images.empty?
+
+      Ai::Client.current.generate_text(
+        kind: :selfie_description, prompt: Avatars::Prompts::SELFIE, images: images,
+        temperature: 0.25, max_output_tokens: 4096, user: user
+      )
+    rescue StandardError => e
+      Rails.logger.warn("[Avatars::GenerateAvatarJob] selfie description failed: #{e.class}, continuing without it")
+      nil
+    end
 
     def broadcast_avatar(profile)
       user = profile.user

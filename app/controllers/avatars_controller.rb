@@ -11,14 +11,18 @@ class AvatarsController < ApplicationController
   end
 
   def create
-    file = params[:selfie]
-    result = Avatars::SelfieUpload.accept(file)
-    unless result.ok
-      return redirect_to profile_path, alert: result.error
-    end
-
     profile = current_user.profile
-    Avatars::SelfieUpload.enqueue!(profile, file)
+    if profile.face_references.attached?
+      Avatars::SelfieUpload.enqueue_saved!(profile)
+    else
+      file = params[:selfie]
+      result = Avatars::SelfieUpload.accept(file)
+      unless result.ok
+        return redirect_to profile_path, alert: result.error
+      end
+
+      Avatars::SelfieUpload.enqueue!(profile, file)
+    end
 
     respond_to do |format|
       format.turbo_stream do

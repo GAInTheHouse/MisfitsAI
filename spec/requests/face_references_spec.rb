@@ -60,4 +60,72 @@ RSpec.describe "Face references", type: :request do
     expect(response).to redirect_to(profile_path)
     expect(newcomer.profile.face_references).to be_attached
   end
+
+  def face_photo
+    Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+  end
+
+  it "starts the portrait when photos are saved" do
+    with_env("FEATURE_AVATAR" => "true") do
+      expect { post face_references_path, params: { photos: [ face_photo ] } }
+        .to have_enqueued_job(Avatars::GenerateAvatarJob).with(user.profile.id).once
+    end
+
+    expect(user.profile.reload.avatar_status).to eq("pending")
+  end
+
+  it "does not start a second portrait while one is already pending" do
+    user.profile.update!(avatar_status: "pending")
+
+    with_env("FEATURE_AVATAR" => "true") do
+      expect { post face_references_path, params: { photos: [ face_photo ] } }
+        .not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+    end
+
+    expect(user.profile.reload.avatar_status).to eq("pending")
+    expect(user.profile.face_references).to be_attached
+  end
+
+  it "starts another portrait when more photos are saved after one is ready" do
+    user.profile.update!(avatar_status: "ready")
+
+    with_env("FEATURE_AVATAR" => "true") do
+      expect { post face_references_path, params: { photos: [ face_photo ] } }
+        .to have_enqueued_job(Avatars::GenerateAvatarJob).with(user.profile.id).once
+    end
+
+    expect(user.profile.reload.avatar_status).to eq("pending")
+  end
+
+  it "starts again after a failed portrait" do
+    user.profile.update!(avatar_status: "failed", avatar_error: "Avatar generation failed. Please try another photo.")
+
+    with_env("FEATURE_AVATAR" => "true") do
+      expect { post face_references_path, params: { photos: [ face_photo ] } }
+        .to have_enqueued_job(Avatars::GenerateAvatarJob).once
+    end
+
+    expect(user.profile.reload).to have_attributes(avatar_status: "pending", avatar_error: nil)
+  end
+
+  it "does not start a portrait when the avatar feature is off" do
+    with_env("FEATURE_AVATAR" => "false") do
+      expect { post face_references_path, params: { photos: [ face_photo ] } }
+        .not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+    end
+
+    expect(user.profile.reload.avatar_status).to eq("none")
+    expect(user.profile.face_references).to be_attached
+  end
+
+  it "does not start a portrait when the upload is rejected" do
+    bad = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/not_an_image.txt"), "text/plain")
+
+    with_env("FEATURE_AVATAR" => "true") do
+      expect { post face_references_path, params: { photos: [ bad ] } }
+        .not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+    end
+
+    expect(user.profile.reload.avatar_status).to eq("none")
+  end
 end

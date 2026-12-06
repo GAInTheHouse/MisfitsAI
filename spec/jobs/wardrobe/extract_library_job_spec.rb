@@ -65,7 +65,11 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
 
     after do
       AiCall.where(user_id: user.id).delete_all
+      # Destroying the user only schedules attachment deletion. Run that now, or the face photo and the
+      # two library photos stay in the database for later examples that expect no stored files.
       user.destroy
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+      clear_enqueued_jobs
     end
 
     it "reads the photos in overlapping calls and records progress before it is ready" do
