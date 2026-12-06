@@ -45,7 +45,7 @@ module WardrobeHelpers
     visit new_wardrobe_photo_intake_path unless page.has_css?("#photo_intake_form", visible: true, wait: 2)
     within("#photo_intake_form") do
       attach_file "Outfit photo", path.to_s
-      click_button "Analyze photo"
+      click_button "Analyze photos"
     end
     # In a browser the click returns before the upload finishes: wait until the batch card (or an upload
     # error) is shown, so later steps (e.g. running the jobs) see the request's effects.

@@ -17,7 +17,16 @@
          data-shared--rotating-text-messages-value="<%= Options.fetch(:photo_scanning_messages).to_json %>">
         <%= Options.fetch(:photo_scanning_messages).first %>
       </p>
-      <p class="text-xs text-[var(--muted)]">This usually takes a few seconds.</p>
+      <% if batch.extracted_text_preview.present? %>
+        <p class="text-sm" data-photo-progress="true"><%= batch.extracted_text_preview %></p>
+      <% end %>
+      <p class="text-xs text-[var(--muted)]">
+        <% if batch.source_photos.attachments.size > 1 %>
+          Reading each photo.
+        <% else %>
+          This usually takes a few seconds.
+        <% end %>
+      </p>
     </div>
   <% end %>
 </div>

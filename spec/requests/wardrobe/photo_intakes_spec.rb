@@ -30,6 +30,8 @@ RSpec.describe "Photo intake", type: :request do
       get new_wardrobe_photo_intake_path
       expect(response.body).to include('href="/profile#face_references"')
       expect(response.body).to include('data-turbo-frame="_top"')
+      expect(response.body).to include('name="photo[]"')
+      expect(response.body).to include("Up to 30 photos")
     end
 
     it "names the library file input so every selected photo is submitted" do
@@ -50,8 +52,28 @@ RSpec.describe "Photo intake", type: :request do
         .to change(user.intake_batches, :count).by(1).and have_enqueued_job(Wardrobe::ExtractGarmentsJob)
       batch = user.intake_batches.last
       expect(batch).to have_attributes(kind: "photo", status: "processing")
-      expect(batch.source_file).to be_attached
+      expect(batch.source_photos.count).to eq(1)
       expect(response).to redirect_to(wardrobe_photo_intake_path(batch))
+    end
+
+    it "stores every outfit photo on one batch" do
+      other = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/garment.jpg"), "image/jpeg")
+
+      expect { post wardrobe_photo_intakes_path, params: { photo: [ photo, other ] } }
+        .to change(user.intake_batches, :count).by(1).and have_enqueued_job(Wardrobe::ExtractGarmentsJob).once
+
+      batch = user.intake_batches.last
+      expect(batch.source_photos.count).to eq(2)
+      expect(response).to redirect_to(wardrobe_photo_intake_path(batch))
+    end
+
+    it "rejects more than 30 photos" do
+      files = Array.new(31) { photo }
+
+      post wardrobe_photo_intakes_path, params: { photo: files }
+
+      expect(response.body).to include("Choose up to 30 photos")
+      expect(IntakeBatch.count).to eq(0)
     end
 
     it "rejects a file over 15 MB" do

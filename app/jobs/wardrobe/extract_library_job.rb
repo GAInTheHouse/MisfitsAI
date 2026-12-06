@@ -71,7 +71,7 @@ module Wardrobe
       return [] if blobs.empty?
 
       images = blobs.filter_map do |blob|
-        blob.open { |file| PhotoIntake::ImagePreparer.call(file.path) }
+        blob.open { |file| PhotoIntake::ImagePreparer.call(file.path, max_side: PhotoIntake::BatchAnalyzer::FACE_MAX_SIDE) }
       rescue Media::InvalidImageError, ActiveStorage::FileNotFoundError
         nil
       end
@@ -79,30 +79,13 @@ module Wardrobe
     end
 
     def analyze(faces)
-      collected = []
-      checked = 0
-      skipped = 0
-      stopped_for_quota = false
+      blobs = @batch.source_photos.blobs.first(MAX_PHOTOS).to_a
       prompt = PhotoIntake::Prompts.library_extraction(face_count: faces.size)
-
-      @batch.source_photos.blobs.first(MAX_PHOTOS).each do |blob|
-        photo = blob.open { |file| PhotoIntake::ImagePreparer.call(file.path) }
-        response = Ai::Client.current.generate_json(
-          kind: :garment_extraction, prompt: prompt, schema: PhotoIntake::Prompts::GARMENT_SCHEMA,
-          images: faces + [ photo ], user: @batch.user
-        )
-        items = PhotoIntake::Mapper.call(response).map { |attrs| attrs.merge("source_blob_id" => blob.id) }
-        items.empty? ? skipped += 1 : collected.concat(items)
-        checked += 1
-      rescue Ai::QuotaExceededError
-        stopped_for_quota = true
-        break
-      rescue Media::InvalidImageError, ActiveStorage::FileNotFoundError, PhotoIntake::MalformedResponseError
-        skipped += 1
-        checked += 1
-      end
-
-      [ collected, checked, skipped, stopped_for_quota ]
+      result = PhotoIntake::BatchAnalyzer.call(
+        blobs: blobs, user: @batch.user, prompt: prompt, images_before: faces,
+        on_checked: method(:report_photo_progress)
+      )
+      [ result.items, result.checked, result.skipped, result.stopped_for_quota ]
     end
 
     def create_drafts(items, summary)

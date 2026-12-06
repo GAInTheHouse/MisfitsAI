@@ -36,6 +36,18 @@ module Wardrobe
     def perform(batch_id)
       @batch = IntakeBatch.photos.find(batch_id)
       return if @batch.finished? # already analyzed; safe to run again
+
+      if @batch.source_photos.attached?
+        perform_many
+      else
+        perform_one
+      end
+    end
+
+    private
+
+    # A batch uploaded before multi-photo intake, or any batch that still has only source_file.
+    def perform_one
       return fail_batch(UNREADABLE) unless @batch.source_file.attached?
 
       @batch.mark_processing!(progress: STARTED_PROGRESS)
@@ -48,27 +60,45 @@ module Wardrobe
       items = PhotoIntake::Mapper.call(response)
       return fail_batch(NO_GARMENTS) if items.empty?
 
-      drafts = create_drafts(items)
+      finish_with(items)
+    end
+
+    def perform_many
+      blobs = @batch.source_photos.blobs.first(PhotoIntakesController::MAX_PHOTOS).to_a
+      @batch.mark_processing!(progress: STARTED_PROGRESS)
+      result = PhotoIntake::BatchAnalyzer.call(
+        blobs: blobs, user: @batch.user, prompt: PhotoIntake::Prompts::EXTRACTION,
+        on_checked: method(:report_photo_progress)
+      )
+      return fail_batch(QUOTA_REACHED) if result.items.empty? && result.stopped_for_quota
+      return fail_batch(NO_GARMENTS) if result.items.empty?
+
+      # Same garment in two flatlays becomes one draft. Clothes already in the wardrobe stay in the review.
+      unique = PhotoIntake::Dedupe.call(result.items, user: @batch.user, drop_owned: false)
+      finish_with(unique, "Checked #{result.checked} of #{blobs.size} photos.")
+    end
+
+    def finish_with(items, summary = nil)
+      drafts = create_drafts(items, summary)
       return if drafts.nil? # another run already finished this batch
+
       broadcast_batch
       ActiveRecord.after_all_transactions_commit do
         ActiveJob.perform_all_later(drafts.map { Wardrobe::GenerateDraftImageJob.new(_1.id) })
       end
     end
 
-    private
-
     # Drafts and the "ready" status are committed together, under the batch lock: a run that dies in between
     # leaves nothing half-done, and a rerun (retry, or Solid Queue re-running a crashed worker's job) finds
     # the batch finished instead of adding the drafts a second time. Returns nil in that case.
-    def create_drafts(items)
+    def create_drafts(items, summary = nil)
       @batch.with_lock do
         next nil if @batch.finished?
 
         drafts = items.each_with_index.map do |attrs, index|
           @batch.garment_drafts.create!(user: @batch.user, attrs: attrs, position: index, status: "pending")
         end
-        @batch.update!(status: "ready", progress: DRAFTS_READY_PROGRESS, error: nil)
+        @batch.update!(status: "ready", progress: DRAFTS_READY_PROGRESS, error: nil, extracted_text_preview: summary)
         drafts
       end
     end
