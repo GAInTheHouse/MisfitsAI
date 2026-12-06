@@ -61,7 +61,7 @@
     <% if Feature.enabled?(:photo_intake) %>
       <div data-shared--tabs-target="panel" data-tab="photo" hidden>
         <%= turbo_frame_tag "photo_intake" do %>
-          <%= render "wardrobe/photo_intakes/upload_form", error: nil %>
+          <%= render "wardrobe/photo_intakes/upload_form", error: nil, face_photos_href: "#face_references" %>
         <% end %>
       </div>
     <% end %>
