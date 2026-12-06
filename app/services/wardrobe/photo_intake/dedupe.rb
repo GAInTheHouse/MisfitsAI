@@ -5,8 +5,10 @@ module Wardrobe
     # Collapses the same physical garment seen in more than one photo, and drops anything the wardrobe
     # already has (issue #12). Same category, color, name, and pattern count as the same item.
     class Dedupe
-      def self.call(items, user:)
+      def self.call(items, user:, drop_owned: true)
         fresh = items.group_by { |item| key(item) }.map { |_key, group| group.max_by { |item| item["confidence"].to_f } }
+        return fresh unless drop_owned
+
         fresh.reject { |item| owned?(item, user) }
       end
 

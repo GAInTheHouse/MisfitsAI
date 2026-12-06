@@ -21,6 +21,14 @@ RSpec.describe Wardrobe::PhotoIntake::Dedupe do
     expect(kept.find { _1["name"] == "Navy Tee" }["source_blob_id"]).to eq("b")
   end
 
+  it "keeps an owned garment when asked not to drop it" do
+    create(:garment, user: user, name: "Navy Tee", category: "top", color_primary: "navy")
+
+    kept = described_class.call([ item(name: "Navy Tee") ], user: user, drop_owned: false)
+
+    expect(kept.map { _1["name"] }).to eq([ "Navy Tee" ])
+  end
+
   it "drops a garment the wardrobe already has" do
     create(:garment, user: user, name: "Navy Tee", category: "top", color_primary: "navy")
 

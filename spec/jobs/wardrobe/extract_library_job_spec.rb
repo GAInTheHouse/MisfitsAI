@@ -27,6 +27,7 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
   end
 
   it "sends the face photo plus each picture and keeps one draft per garment" do
+    allow(Wardrobe::PhotoIntake::ImagePreparer).to receive(:call).and_call_original
     expect { run }.to have_enqueued_job(Wardrobe::GenerateDraftImageJob).exactly(2).times
 
     expect(batch).to have_attributes(status: "ready", error: nil)
@@ -36,6 +37,8 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
     expect(extraction_calls).to all(include(images_in: 2, user_id: user.id))
     expect(extraction_calls.first[:prompt]).to include("confirmed photos of one person's face")
     expect(extraction_calls.first[:prompt]).to include("You are a fashion-vision parser.")
+    expect(Wardrobe::PhotoIntake::ImagePreparer).to have_received(:call).with(anything, max_side: 768).at_least(:once)
+    expect(Wardrobe::PhotoIntake::ImagePreparer).to have_received(:call).with(anything, max_side: 1024).at_least(:once)
     expect(batch.garment_drafts.map { _1.attrs["source_blob_id"] }.uniq.size).to eq(1)
   end
 
@@ -55,6 +58,40 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
     expect(batch).to have_attributes(status: "failed", error: described_class::NO_FACE)
     expect(batch.garment_drafts).to be_empty
     expect(extraction_calls).to be_empty
+  end
+
+  describe "overlapping calls" do
+    self.use_transactional_tests = false
+
+    after do
+      AiCall.where(user_id: user.id).delete_all
+      user.destroy
+    end
+
+    it "reads the photos in overlapping calls and records progress before it is ready" do
+      in_flight = 0
+      peak = 0
+      gate = Mutex.new
+      previews = []
+      allow_any_instance_of(IntakeBatch).to receive(:update!).and_wrap_original do |method, *args, **kwargs|
+        payload = args.first.is_a?(Hash) ? args.first.merge(kwargs) : kwargs
+        previews << (payload[:extracted_text_preview] || payload["extracted_text_preview"])
+        method.call(*args, **kwargs)
+      end
+      Ai::Client::Fake.stub(:garment_extraction, lambda {
+        gate.synchronize { in_flight += 1; peak = [ peak, in_flight ].max }
+        sleep 0.15
+        gate.synchronize { in_flight -= 1 }
+        JSON.parse(File.read(Rails.root.join("spec/fixtures/ai/garment_extraction.json")))
+      })
+
+      run
+
+      expect(peak).to be >= 2
+      expect(previews).to include("Checked 1 of 2")
+      expect(batch).to have_attributes(status: "ready")
+      expect(batch.extracted_text_preview).to include("Checked 2 of 2 photos")
+    end
   end
 
   it "fails when none of the photos show clothes the user is wearing" do
