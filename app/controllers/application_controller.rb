@@ -40,7 +40,12 @@ class ApplicationController < ActionController::Base
     return if is_a?(Admin::BaseController)
     return if is_a?(Api::BaseController)
     return if controller_path.start_with?("onboarding/")
-    return if controller_path.in?(%w[profiles measurements avatars outfit_previews face_references])
+    return if controller_path.in?(%w[
+      profiles measurements avatars outfit_previews face_references
+      wardrobe/photo_libraries wardrobe/photo_intakes wardrobe/drafts
+      wardrobe/intake_batches wardrobe/receipts wardrobe/searches
+      garments
+    ])
     return unless current_user
     return if current_user.onboarding_completed_at.present?
 

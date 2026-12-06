@@ -8,6 +8,13 @@ RSpec.describe "Face references", type: :request do
 
   before { sign_in user }
 
+  it "names the file input so every selected photo is submitted" do
+    get profile_path
+
+    expect(response.body).to include('id="face_reference_photos"')
+    expect(response.body).to include('name="photos[]"')
+  end
+
   it "saves a photo and shows it on the profile" do
     post face_references_path, params: { photos: [ photo ] }
 

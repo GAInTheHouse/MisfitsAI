@@ -20,7 +20,7 @@
       <%= form_with url: wardrobe_photo_libraries_path, multipart: true, class: "space-y-3" do %>
         <div class="space-y-1">
           <label for="library_photos" class="text-sm font-medium">Your photos</label>
-          <%= file_field_tag :photos, multiple: true, id: "library_photos",
+          <%= file_field_tag "photos[]", multiple: true, id: "library_photos",
                 accept: "image/jpeg,image/png,image/webp,image/heic", required: true, class: "file-input" %>
           <p class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoLibrariesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
         </div>
