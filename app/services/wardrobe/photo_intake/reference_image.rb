@@ -22,13 +22,31 @@ module Wardrobe
       end
 
       def call
-        return nil unless @batch.source_file.attached?
+        source = source_attachment
+        return nil unless source
 
-        @batch.source_file.open do |file|
+        source.open do |file|
           prepared = ImagePreparer.call(file.path)
           crop_to_box(prepared, @draft.attrs["box"]) || prepared
         end
       rescue ActiveStorage::FileNotFoundError
+        nil
+      end
+
+      # A library import stores which uploaded photo a draft came from. Only blobs attached to this batch
+      # are opened, so a draft cannot point at someone else's file.
+      def source_attachment
+        blob_id = @draft.attrs["source_blob_id"].presence
+        if blob_id
+          photo = @batch.source_photos.attachments.find_by(blob_id: blob_id)
+          return photo if photo
+          return @batch.source_file if @batch.source_file.attached? && @batch.source_file.blob_id.to_s == blob_id.to_s
+
+          return nil
+        end
+
+        return @batch.source_file if @batch.source_file.attached?
+
         nil
       end
 
