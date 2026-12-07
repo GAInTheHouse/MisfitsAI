@@ -260,6 +260,25 @@ RSpec.describe "Garments", type: :request do
     end
   end
 
+  describe "edit and update" do
+    let!(:garment) { create(:garment, user: user, name: "Wool Coat") }
+
+    it "shows a coming-soon state for edit" do
+      get edit_garment_path(garment)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Edit garment", "Coming soon")
+    end
+
+    it "shows a coming-soon state for update" do
+      patch garment_path(garment), params: { garment: { name: "Renamed" } }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Edit garment", "Coming soon")
+      expect(garment.reload.name).to eq("Wool Coat")
+    end
+  end
+
   def count_queries(&block)
     count = 0
     counter = lambda do |*, payload|

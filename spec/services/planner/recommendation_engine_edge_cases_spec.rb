@@ -73,6 +73,107 @@ RSpec.describe Planner::RecommendationEngine, "selection edge cases" do
     expect(outfit.top).to eq(oxford)
   end
 
+  def selection_context(**attrs)
+    Struct.new(:gender, :measurements, :avoided_colors, :favorite_colors, :color_tone, keyword_init: true).new(
+      gender: nil, measurements: nil, avoided_colors: [], favorite_colors: [], color_tone: nil, **attrs
+    )
+  end
+
+  it "prefers a warm color for a warm palette and a cool color for a cool one" do
+    red = create(:garment, :top, user:, formality: "casual", color_primary: "red", name: "Red Tee")
+    blue = create(:garment, :top, user:, formality: "casual", color_primary: "blue", name: "Blue Tee")
+    jeans = create(:garment, :bottom, user:, formality: "casual")
+    shoes = create(:garment, :shoes, user:, formality: "casual")
+    closet = [ red, blue, jeans, shoes ]
+
+    warm = suggest(closet, event_type: "casual", context: selection_context(color_tone: "warm"))
+    cool = suggest(closet, event_type: "casual", context: selection_context(color_tone: "cool"))
+
+    expect(warm.top).to eq(red)
+    expect(cool.top).to eq(blue)
+  end
+
+  it "picks the size band that matches chest or waist, and ignores size when there is no measurement" do
+    bands = { 80 => "xs", 84 => "s", 88 => "m", 94 => "l", 100 => "xl", 110 => "xxl" }
+    tops = bands.values.map do |size|
+      create(:garment, :top, user:, formality: "casual", size:, name: "#{size} tee", color_primary: "black")
+    end
+    tops << create(:garment, :top, user:, formality: "casual", size: nil, name: "Unsized tee", color_primary: "black")
+    tops << create(:garment, :top, user:, formality: "casual", size: "free", name: "Free tee", color_primary: "black")
+    jeans = create(:garment, :bottom, user:, formality: "casual")
+    shoes = create(:garment, :shoes, user:, formality: "casual")
+    closet = tops + [ jeans, shoes ]
+
+    bands.each do |chest, size|
+      outfit = suggest(closet, event_type: "casual", context: selection_context(measurements: { chest_cm: chest }))
+      expect(outfit.top.size).to eq(size)
+    end
+
+    from_waist = suggest(closet, event_type: "casual",
+                          context: selection_context(measurements: { chest_cm: nil, waist_cm: 94 }))
+    expect(from_waist.top.size).to eq("l")
+
+    unsized = suggest(closet, event_type: "casual", context: selection_context(measurements: nil))
+    unmeasured = suggest(closet, event_type: "casual", context: selection_context(measurements: {}))
+    lowest_id = tops.min_by(&:id)
+    expect(unsized.top).to eq(lowest_id)
+    expect(unmeasured.top).to eq(lowest_id)
+  end
+
+  it "keeps a size match even when that color is avoided" do
+    avoided = create(:garment, :top, user:, formality: "casual", size: "l", color_primary: "red", name: "Red Large")
+    other = create(:garment, :top, user:, formality: "casual", size: "xs", color_primary: "blue", name: "Blue Small")
+    jeans = create(:garment, :bottom, user:, formality: "casual")
+    shoes = create(:garment, :shoes, user:, formality: "casual")
+
+    outfit = suggest(
+      [ avoided, other, jeans, shoes ], event_type: "casual",
+      context: selection_context(measurements: { chest_cm: 94 }, avoided_colors: %w[red])
+    )
+
+    expect(outfit.top).to eq(avoided)
+  end
+
+  it "still returns a piece when every option is an avoided color" do
+    red = create(:garment, :top, user:, formality: "casual", color_primary: "red", name: "Only Red")
+    jeans = create(:garment, :bottom, user:, formality: "casual", color_primary: "black")
+    shoes = create(:garment, :shoes, user:, formality: "casual", color_primary: "black")
+
+    outfit = suggest(
+      [ red, jeans, shoes ], event_type: "casual",
+      context: selection_context(avoided_colors: %w[red])
+    )
+
+    expect(outfit.top).to eq(red)
+  end
+
+  it "drops the opposite department for a men's or women's wardrobe" do
+    womens = create(:garment, :top, user:, formality: "casual", gender: "women", name: "Blouse")
+    mens = create(:garment, :top, user:, formality: "casual", gender: "men", name: "Oxford")
+    jeans = create(:garment, :bottom, user:, formality: "casual")
+    shoes = create(:garment, :shoes, user:, formality: "casual")
+    closet = [ womens, mens, jeans, shoes ]
+
+    male = suggest(closet, event_type: "casual", context: selection_context(gender: "male"))
+    female = suggest(closet, event_type: "casual", context: selection_context(gender: "female"))
+
+    expect(male.top).to eq(mens)
+    expect(female.top).to eq(womens)
+  end
+
+  it "does not stack a blazer on a structured jacket" do
+    top = create(:garment, :top, user:, formality: "business", sub_category: "shirt", name: "Navy Suit, Jacket")
+    blazer = create(:garment, user:, category: "outerwear", formality: "business", name: "Black Blazer")
+    coat = create(:garment, user:, category: "outerwear", formality: "business", name: "Wool Coat")
+    pants = create(:garment, :bottom, user:, formality: "business")
+    shoes = create(:garment, :shoes, user:, formality: "business")
+
+    outfit = suggest([ top, blazer, coat, pants, shoes ], event_type: "work_meeting", context: selection_context)
+
+    expect(outfit.top).to eq(top)
+    expect(outfit.outerwear).to eq(coat)
+  end
+
   it "falls back to a dress when no top/bottom pair exists" do
     dress = create(:garment, user:, category: "dress", formality: "casual", name: "Sundress")
     shoes = create(:garment, :shoes, user:, formality: "casual")

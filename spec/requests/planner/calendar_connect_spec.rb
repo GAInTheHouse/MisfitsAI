@@ -21,6 +21,16 @@ RSpec.describe "Calendar connect and week plan", type: :request do
       expect { post calendar_sync_path }.to have_enqueued_job(Planner::SyncCalendarJob).with(user.id)
       expect(response).to redirect_to(week_plan_path)
     end
+
+    it "refuses to sync when calendar sync is turned off" do
+      user.update!(google_refresh_token: "refresh")
+      ClimateControl.modify(FEATURE_CALENDAR_SYNC: "false") do
+        expect { post calendar_sync_path }.not_to have_enqueued_job(Planner::SyncCalendarJob)
+      end
+
+      expect(response).to redirect_to(week_plan_path)
+      expect(flash[:alert]).to eq("Calendar sync is temporarily unavailable.")
+    end
   end
 
   describe "GET /week_plan?sync=1" do
@@ -126,6 +136,23 @@ RSpec.describe "Calendar connect and week plan", type: :request do
       expect(flash[:alert]).to eq("Account mismatch")
       expect(user.reload.uid).to be_nil
       expect(other.reload.google_refresh_token).not_to eq("refresh")
+    end
+
+    it "sends a failed Google sign-in back to the root" do
+      allow_any_instance_of(Users::OmniauthCallbacksController).to receive(:store_google_tokens!).and_raise(StandardError, "db down")
+
+      get user_google_oauth2_omniauth_callback_path,
+          env: { "omniauth.auth" => OmniAuth.config.mock_auth[:google_oauth2] }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("Google sign-in failed")
+    end
+
+    it "ignores an origin that is not a valid URI" do
+      get user_google_oauth2_omniauth_callback_path,
+          env: { "omniauth.auth" => OmniAuth.config.mock_auth[:google_oauth2], "omniauth.origin" => "http://[" }
+
+      expect(response).to redirect_to(wardrobe_path)
     end
   end
 end

@@ -7,12 +7,50 @@ RSpec.describe "Onboarding steps", type: :request do
 
   before { sign_in user }
 
+  it "saves optional measurements while leaving step 0" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "female", birthday: "1990-01-15" },
+      height_cm: "170", weight_kg: "65"
+    }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(1)
+    expect(user.body_measurement).to have_attributes(height_cm: 170, weight_kg: 65)
+  end
+
+  it "treats a step 0 submit without a profile payload as empty attributes" do
+    patch onboarding_path, params: { height_cm: "168" }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(1)
+    expect(user.body_measurement.height_cm).to eq(168)
+  end
+
   it "re-renders step 0 when the birthday is invalid" do
     patch onboarding_path, params: { user_profile: { gender: "female", birthday: "not-a-date" } }
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Use YYYY-MM-DD format")
     expect(user.reload.onboarding_step).to eq(0)
+  end
+
+  it "imports a custom item on step 3 and skips a blank one" do
+    catalog_id = Options.fetch(:starter_catalog).first[:id]
+    user.update!(onboarding_step: 2)
+    patch onboarding_path, params: { catalog_ids: [ catalog_id ] }
+    expect(user.reload.onboarding_step).to eq(3)
+
+    patch onboarding_path, params: {
+      reviewed_items: { "0" => { id: catalog_id, name: "Renamed Tee" } },
+      custom_items: {
+        "0" => { name: "Linen Shirt", category: "top", color: "white", formality: "casual" },
+        "1" => { name: "", category: "bottom" }
+      }
+    }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(4)
+    expect(user.garments.pluck(:name)).to contain_exactly("Linen Shirt", "Renamed Tee")
   end
 
   it "shows a validation message on step 3 when no items are selected" do
@@ -79,6 +117,41 @@ RSpec.describe "Onboarding steps", type: :request do
     patch onboarding_path, params: { reviewed_items: {}, custom_items: {} }
     expect(response).to redirect_to(onboarding_path)
     expect(user.reload.onboarding_step).to eq(4)
+  end
+
+  describe "step 4 selfie upload" do
+    it "enqueues an avatar from an uploaded selfie" do
+      user.update!(onboarding_step: 4)
+      file = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+
+      expect { patch onboarding_path, params: { selfie: file } }
+        .to have_enqueued_job(Avatars::GenerateAvatarJob).with(user.profile.id)
+
+      expect(response).to redirect_to(onboarding_path)
+      expect(user.reload.onboarding_step).to eq(5)
+      expect(user.profile.pending_selfie).to be_attached
+    end
+
+    it "stays on step 4 when the selfie is not an image" do
+      user.update!(onboarding_step: 4)
+      file = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/not_an_image.txt"), "text/plain")
+
+      expect { patch onboarding_path, params: { selfie: file } }
+        .not_to have_enqueued_job(Avatars::GenerateAvatarJob)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Please upload a JPEG, PNG, WebP or HEIC image")
+      expect(user.reload.onboarding_step).to eq(4)
+    end
+  end
+
+  it "sends an unknown step back to onboarding" do
+    user.update!(onboarding_step: 9)
+
+    patch onboarding_path
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(9)
   end
 
   describe "step 4 with saved face photos" do

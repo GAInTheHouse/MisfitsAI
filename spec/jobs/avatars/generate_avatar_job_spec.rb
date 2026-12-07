@@ -9,6 +9,16 @@ RSpec.describe Avatars::GenerateAvatarJob, type: :job do
     Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/#{name}"), "image/jpeg")
   end
 
+  it "draws from the profile description when no photo is attached" do
+    profile.update!(avatar_status: "pending")
+
+    described_class.perform_now(profile.id)
+
+    portrait = Ai::Client::Fake.calls.sole
+    expect(portrait).to include(kind: "avatar_portrait", images_in: 0)
+    expect(profile.reload.avatar_status).to eq("ready")
+  end
+
   it "deletes the pending selfie and keeps the saved face photos" do
     profile.face_references.attach(jpeg)
     profile.pending_selfie.attach(jpeg("garment.jpg"))
@@ -57,6 +67,66 @@ RSpec.describe Avatars::GenerateAvatarJob, type: :job do
     profile.reload
     expect(profile.pending_selfie).not_to be_attached
     expect(profile.avatar_status).to eq("ready")
+  end
+
+  it "broadcasts the ready avatar and each outfit card without generating again" do
+    profile.avatar.attach(jpeg)
+    profile.update!(avatar_status: "ready")
+    plan = create(:week_plan, user: profile.user)
+    rec = create(:outfit_recommendation, week_plan: plan, top: create(:garment, :top, user: profile.user))
+    allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
+
+    described_class.perform_now(profile.id)
+
+    expect(Ai::Client::Fake.calls).to be_empty
+    expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+      [ profile.user, :avatar ], hash_including(target: "avatar_section")
+    )
+    expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+      [ profile.user, :planner ],
+      hash_including(target: ActionView::RecordIdentifier.dom_id(rec), partial: "outfits/day_card")
+    )
+  end
+
+  it "still draws an avatar when the written description fails" do
+    profile.pending_selfie.attach(jpeg)
+    profile.update!(avatar_status: "pending")
+    Ai::Client::Fake.stub(:selfie_description, StandardError.new("vision down"))
+
+    with_env("AVATAR_IMAGE_MODEL" => "imagen-4.0-fast-generate-001") do
+      described_class.perform_now(profile.id)
+    end
+
+    expect(profile.reload.avatar_status).to eq("ready")
+    expect(profile.avatar).to be_attached
+    expect(Ai::Client::Fake.calls.map { _1[:kind] }).to include("selfie_description", "avatar_portrait")
+  end
+
+  it "skips a face photo that is not an image" do
+    profile.face_references.attach(
+      io: File.open(Rails.root.join("spec/fixtures/files/not_an_image.txt")),
+      filename: "notes.txt", content_type: "text/plain"
+    )
+    profile.update!(avatar_status: "pending")
+
+    described_class.perform_now(profile.id)
+
+    portrait = Ai::Client::Fake.calls.find { _1[:kind] == "avatar_portrait" }
+    expect(portrait).to include(images_in: 0)
+    expect(profile.reload.avatar).to be_attached
+    expect(profile.face_references).to be_attached
+  end
+
+  it "keeps the avatar when purging the selfie fails" do
+    profile.pending_selfie.attach(jpeg)
+    profile.update!(avatar_status: "pending")
+    allow_any_instance_of(ActiveStorage::Attached::One).to receive(:purge).and_raise(StandardError, "disk")
+    allow(Rails.logger).to receive(:warn)
+
+    described_class.perform_now(profile.id)
+
+    expect(profile.reload.avatar_status).to eq("ready")
+    expect(Rails.logger).to have_received(:warn).with(/selfie purge failed: StandardError/)
   end
 
   it "describes the photo in text when the portrait model cannot take images" do
