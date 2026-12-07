@@ -63,6 +63,23 @@ RSpec.describe "Photo library import", type: :request do
     expect(user.intake_batches).to be_empty
   end
 
+  it "adds the detected clothes with the pictures already generated" do
+    batch = create(:intake_batch, user: user, kind: "library", status: "ready")
+    draft = create(:garment_draft, :ready, intake_batch: batch,
+                   attrs: { "name" => "Striped T Shirt", "category" => "top" })
+    draft.image.attach(io: File.open(Rails.root.join("spec/fixtures/files/garment.jpg")), filename: "shirt.jpg",
+                       content_type: "image/jpeg")
+    blob = draft.image.blob
+
+    post commit_wardrobe_intake_batch_path(batch)
+
+    garment = user.garments.find_by!(name: "Striped T Shirt")
+    expect(garment).to have_attributes(source: "photo", image_status: "ready")
+    expect(garment.image.blob).to eq(blob)
+    expect(draft.reload).to be_committed
+    expect(draft.image).not_to be_attached
+  end
+
   it "does not show another user's library" do
     batch = create(:intake_batch, user: create(:user, :onboarded), kind: "library", status: "processing")
 
