@@ -7,7 +7,7 @@ RSpec.describe Avatars::PromptBuilder do
     defaults = {
       gender: nil, skin_tone: nil, hair_style: nil, hair_color: nil,
       body_type: nil, color_tone: nil, favorite_colors: [], avoided_colors: [],
-      top_size: nil, bottom_size: nil, shoe_size: nil, measurements: nil,
+      top_size: nil, bottom_size: nil, shoe_size: nil, shoe_size_system: nil, measurements: nil,
       avatar_attached?: false
     }
     Profiles::Context.new(**defaults.merge(attrs))
@@ -64,6 +64,15 @@ RSpec.describe Avatars::PromptBuilder do
 
       it "uses the inclusive subject line" do
         expect(prompt).to include("inclusive non-stereotypical look")
+      end
+    end
+
+    context "with reference photos" do
+      subject(:prompt) { described_class.portrait(description: nil, context: context, reference_photos: true) }
+
+      it "tells the portrait model to match the attached photos" do
+        expect(prompt).to include("The attached photos are the same person")
+        expect(prompt).to include("match that face, hair, and skin")
       end
     end
 

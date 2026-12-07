@@ -94,6 +94,12 @@ module Onboarding
     def handle_step_4
       return advance_to(5) if params[:skip].present?
 
+      profile = current_user.profile
+      if Feature.enabled?(:avatar) && profile.face_references.attached?
+        Avatars::SelfieUpload.enqueue_saved!(profile) unless %w[pending ready].include?(profile.avatar_status)
+        return advance_to(5)
+      end
+
       file = params[:selfie]
       if file.present?
         result = Avatars::SelfieUpload.accept(file)

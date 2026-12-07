@@ -49,3 +49,30 @@ end
 Then("I should see a link to {string}") do |path|
   expect(page).to have_link(href: path)
 end
+
+When("I click the {string} day tab") do |day_abbr|
+  find("[role='tablist'] [role='tab']", text: /\A#{Regexp.escape(day_abbr)}\b/).click
+end
+
+When("I click {string} in Week at a glance") do |day_abbr|
+  within("section[aria-label='Week at a glance']") do
+    find("button", text: /\A#{Regexp.escape(day_abbr)}\b/).click
+  end
+end
+
+Then("the {string} day tab should be selected") do |day_abbr|
+  tab = find("[role='tablist'] [role='tab']", text: /\A#{Regexp.escape(day_abbr)}\b/)
+  expect(tab["aria-selected"]).to eq("true")
+  expect(tab[:class]).to include("active")
+  expect(tab[:class]).to include("cursor-pointer")
+end
+
+Then("the active outfit panel should show {string}") do |garment_name|
+  panel = find("[data-controller='shared--tabs'] > [data-shared--tabs-target='panel']:not([hidden])")
+  expect(panel).to have_css("button[title='#{garment_name}']")
+end
+
+Then("the active outfit panel should not show {string}") do |garment_name|
+  panel = find("[data-controller='shared--tabs'] > [data-shared--tabs-target='panel']:not([hidden])")
+  expect(panel).not_to have_css("button[title='#{garment_name}']")
+end

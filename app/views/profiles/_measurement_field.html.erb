@@ -1,0 +1,8 @@
+<%# locals: (name:, label:, value:, active:, step: 0.1) %>
+<%# Issue #57: one input of the metric or imperial group. %>
+<div>
+  <label class="block text-xs font-medium mb-1" for="<%= name %>"><%= label %></label>
+  <input type="number" step="<%= step %>" min="0" name="body_measurement[<%= name %>]" id="<%= name %>"
+    value="<%= value %>" class="input w-full" <%= "disabled" unless active %>
+    data-unit-field="<%= name %>" data-action="input->shared--dirty-form#changed" />
+</div>

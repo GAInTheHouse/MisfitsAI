@@ -1,0 +1,155 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Shop to Complete Your Wardrobe</h1>
+      <% latest_refresh = @recommendations.map { |r| r.context_signals&.dig("refreshed_at") }.compact.max %>
+      <% if latest_refresh.present? %>
+        <p class="text-xs text-gray-500 mt-1">Last refreshed: <%= Time.zone.parse(latest_refresh).strftime("%I:%M:%S %p") rescue latest_refresh %></p>
+      <% end %>
+      <p class="text-sm text-gray-600 mt-1">
+        High-impact pieces tailored to your wardrobe gaps, style preferences, and upcoming calendar.
+      </p>
+    </div>
+
+    <%= button_to "Refresh Recommendations",
+                  refresh_shop_recommendations_path,
+                  method: :post,
+                  form_class: "shrink-0",
+                  style: "background-color: #111827; color: #ffffff;", class: "inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm cursor-pointer" %>
+  </div>
+
+  <% if @recommendations.empty? %>
+    <div class="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">Your core wardrobe is well covered</h2>
+      <p class="text-sm text-gray-600 mt-2">
+        We didn't find any major gaps right now. Check back after updating your calendar or wardrobe.
+      </p>
+    </div>
+  <% else %>
+    <div class="space-y-8">
+      <% @recommendations.each do |rec| %>
+        <% placeholder_src = begin
+             begin; asset_path("placeholders/#{rec.category}.jpg"); rescue StandardError; asset_path("placeholders/#{rec.category}.png"); end
+           rescue StandardError
+             nil
+           end %>
+
+        <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-5 border-b border-gray-100">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 capitalize">
+                  <%= rec.category %>
+                </span>
+                <% if rec.formality.present? %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 capitalize">
+                    <%= rec.formality.tr("_", " ") %>
+                  </span>
+                <% end %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                  Impact Score: <%= rec.impact_score %>/100
+                </span>
+              </div>
+
+              <h2 class="text-xl font-bold text-gray-900"><%= rec.title %></h2>
+              <% if rec.rationale.present? %>
+                <p class="text-sm text-gray-600 mt-1"><%= rec.rationale %></p>
+              <% end %>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <%= button_to "Mark as Purchased",
+                            purchase_shop_recommendation_path(rec),
+                            method: :post,
+                            class: "inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 cursor-pointer" %>
+              <%= button_to "Dismiss",
+                            dismiss_shop_recommendation_path(rec),
+                            method: :post,
+                            class: "inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white border border-gray-300 text-gray-800 text-sm font-medium hover:bg-gray-100 cursor-pointer" %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+            <% rec.options.each_with_index do |opt, idx| %>
+              <% raw_img = opt["image_url"].to_s
+                 img_src = if raw_img.start_with?("/assets/")
+                             begin
+                               asset_path(raw_img.sub(/\A\/assets\//, ""))
+                             rescue StandardError
+                               raw_img
+                             end
+                           elsif raw_img.present?
+                             raw_img
+                           else
+                             placeholder_src
+                           end %>
+
+              <div class="rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
+                <div>
+                  <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center relative">
+                  <% if opt["image_url"].present? && opt["image_url"].start_with?("http://", "https://") %>
+                    <img src="<%= opt["image_url"] %>"
+                         alt="<%= opt["name"] %>"
+                         loading="lazy"
+                         class="w-full h-full object-contain p-2 bg-white"
+                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden w-full h-full">
+                      <%= shop_category_svg(opt["category"].presence || rec.category) %>
+                    </div>
+                  <% else %>
+                    <%= shop_category_svg(opt["category"].presence || rec.category) %>
+                  <% end %>
+                </div>
+
+                  <div class="p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-gray-500"><%= opt["brand"] %></p>
+                    <p class="text-sm font-semibold text-gray-900 mt-1"><%= opt["name"] %></p>
+                    <% if opt["price_cents"].present? %>
+                      <p class="text-sm font-bold text-gray-900 mt-2">
+                        <%= number_to_currency(opt["price_cents"].to_i / 100.0) %>
+                      </p>
+                    <% end %>
+                  </div>
+                </div>
+
+                <div class="px-4 pb-4 pt-1 flex flex-col gap-2">
+                  <% if opt["url"].present? %>
+                    <%= link_to "View Product ↗",
+                                click_shop_recommendation_path(rec, option_index: idx),
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                                style: "background-color: #111827; color: #ffffff;", class: "w-full inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-semibold" %>
+                  <% end %>
+                  <%= button_to "Add This to Wardrobe",
+                                purchase_shop_recommendation_path(rec, option_index: idx),
+                                method: :post,
+                                form_class: "w-full",
+                                class: "w-full inline-flex items-center justify-center px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-600 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 cursor-pointer" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @purchased.any? %>
+    <div class="mt-12">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">Recently Added to Your Wardrobe</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @purchased.each do |rec| %>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-gray-900 truncate"><%= rec.purchased_garment&.name || rec.title %></p>
+              <p class="text-xs text-gray-600 capitalize mt-0.5">
+                <%= rec.category %> • Added <%= time_ago_in_words(rec.purchased_at) %> ago
+              </p>
+            </div>
+            <span class="shrink-0 text-xs font-semibold text-emerald-800 bg-emerald-200/80 px-2.5 py-1 rounded-full">In Wardrobe</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,6 +1,10 @@
 <h1 class="text-2xl font-semibold mb-2">What's already in your closet?</h1>
 <p class="text-[var(--muted)] mb-6">Pick starter essentials below, or add your own pieces by search, photo, receipt, or manual entry.</p>
 
+<div class="mb-6">
+  <%= render "profiles/face_references", profile: profile %>
+</div>
+
 <%= turbo_stream_from current_user, :wardrobe %>
 
 <%# Live preview of items already added via Search, Manual, Photo, or Receipt %>
@@ -57,7 +61,7 @@
     <% if Feature.enabled?(:photo_intake) %>
       <div data-shared--tabs-target="panel" data-tab="photo" hidden>
         <%= turbo_frame_tag "photo_intake" do %>
-          <%= render "wardrobe/photo_intakes/upload_form", error: nil %>
+          <%= render "wardrobe/photo_intakes/upload_form", error: nil, face_photos_href: "#face_references" %>
         <% end %>
       </div>
     <% end %>

@@ -58,3 +58,13 @@ Feature: Onboarding
     When I click "Enter My Wardrobe"
     Then I should be on the wardrobe page
     And I should be onboarded
+
+  @javascript
+  Scenario: Photos of you stays on the closet step
+    Given I am on step 2 of onboarding
+    When I expand "Add your own items"
+    And I open the "Photo" tab
+    And I click "Photos of you"
+    Then I should see "Photos of your face"
+    And I should not see "Content missing"
+    And I should be on the onboarding page

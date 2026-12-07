@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     post :back
   end
   resource :profile,      only: [ :show, :update ]
+  resources :face_references, only: [ :create, :destroy ]
   resource :measurements, only: [ :update ]
   patch "time_zone" => "time_zones#update"
 
@@ -30,6 +31,7 @@ Rails.application.routes.draw do
       post :select, on: :collection
     end
     resources :photo_intakes, only: [ :new, :create, :show ]
+    resources :photo_libraries, only: [ :create, :show ]
     resources :intake_batches, only: [ :destroy ] do
       post :commit, on: :member
     end
@@ -62,5 +64,16 @@ Rails.application.routes.draw do
   namespace :admin do
     get "metrics"  => "metrics#show"
     get "ai_usage" => "ai_usage#show"
+  end
+
+  resources :shop_recommendations, only: [ :index ], path: "shop" do
+    collection do
+      post :refresh
+    end
+    member do
+      get :click
+      post :purchase
+      post :dismiss
+    end
   end
 end

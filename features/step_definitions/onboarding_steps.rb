@@ -56,6 +56,10 @@ Then("the {string} button should be disabled") do |button_text|
   expect(page).to have_button(button_text, disabled: true)
 end
 
+When("I expand {string}") do |text|
+  find("summary", text: text).click
+end
+
 Given("I am on step {int} of onboarding") do |n|
   @user = create(:user, :new_user, onboarding_step: n)
   login_as(@user, scope: :user)

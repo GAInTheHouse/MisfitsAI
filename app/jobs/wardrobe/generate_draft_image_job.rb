@@ -92,13 +92,13 @@ module Wardrobe
 
     def purge_source_batch_if_done
       batch = (@draft || GarmentDraft.find_by(id: arguments.first))&.intake_batch
-      return unless batch&.source_file&.attached?
+      return unless batch&.source_file&.attached? || batch&.source_photos&.attached?
 
       batch.with_lock do
-        next unless batch.source_file.attached?
         next if batch.garment_drafts.exists?(status: "pending")
 
-        batch.source_file.purge_later
+        batch.source_file.purge_later if batch.source_file.attached?
+        batch.source_photos.purge_later if batch.source_photos.attached?
       end
     end
 

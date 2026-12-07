@@ -126,6 +126,66 @@ RSpec.describe Wardrobe::ExtractGarmentsJob do
     end
   end
 
+  describe "several outfit photos" do
+    let(:batch) do
+      create(:intake_batch, user: user, status: "processing").tap do |b|
+        b.source_photos.attach(io: File.open(Rails.root.join("spec/fixtures/files/outfit.jpg")), filename: "one.jpg",
+                               content_type: "image/jpeg")
+        b.source_photos.attach(io: File.open(Rails.root.join("spec/fixtures/files/garment.jpg")), filename: "two.jpg",
+                               content_type: "image/jpeg")
+      end
+    end
+
+    def garment(item_type, color:, category:, confidence:)
+      { "item_type" => item_type, "color" => color, "category" => category, "formality" => "casual",
+        "seasonality" => "all_season", "confidence" => confidence }
+    end
+
+    it "keeps a garment from each photo and collapses a repeat" do
+      responses = Queue.new
+      responses << { "items" => [ garment("crewneck sweater", color: "cream", category: "top", confidence: 0.95) ] }
+      responses << { "items" => [
+        garment("straight jeans", color: "blue", category: "bottom", confidence: 0.8),
+        garment("crewneck sweater", color: "cream", category: "top", confidence: 0.4)
+      ] }
+      mutex = Mutex.new
+      Ai::Client::Fake.stub(:garment_extraction, -> { mutex.synchronize { responses.pop } })
+
+      run
+
+      expect(batch.garment_drafts.map(&:name)).to contain_exactly("Crewneck Sweater", "Straight Jeans")
+      sweater = batch.garment_drafts.detect { |draft| draft.name == "Crewneck Sweater" }
+      expect(sweater.attrs["confidence"]).to eq(0.95)
+      expect(batch.source_photos.blobs.map(&:id)).to include(sweater.attrs["source_blob_id"])
+      expect(batch.extracted_text_preview).to include("Checked 2 of 2")
+    end
+
+    it "keeps an owned garment in the review" do
+      create(:garment, user: user, name: "Crewneck Sweater", category: "top", color_primary: "cream")
+
+      run
+
+      expect(batch.garment_drafts.map(&:name)).to include("Crewneck Sweater")
+    end
+
+    it "keeps garments already found when the daily limit is hit" do
+      seen = 0
+      mutex = Mutex.new
+      Ai::Client::Fake.stub(:garment_extraction, lambda {
+        mine = mutex.synchronize { seen += 1 }
+        raise Ai::QuotaExceededError, "limit" if mine > 1
+
+        JSON.parse(File.read(Rails.root.join("spec/fixtures/ai/garment_extraction.json")))
+      })
+
+      run
+
+      expect(batch).to have_attributes(status: "ready")
+      expect(batch.garment_drafts.map(&:name)).to eq([ "Crewneck Sweater", "Straight Jeans" ])
+      expect(batch.extracted_text_preview).to include("Checked 1 of 2")
+    end
+  end
+
   it "is discarded for a deleted batch" do
     id = batch.id
     batch.destroy!

@@ -21,13 +21,14 @@ module Avatars
     ANTI_STOCK = "A single distinctive individual with natural asymmetry; avoid generic stock clipart, corporate vector templates, beauty-app default faces, and symmetrical influencer glam."
     ANTI_STOCK_MALE_APPEND = " No red lipstick, no winged eyeliner, no glamour makeup or long feminine lashes unless clearly matching the reference description."
 
-    def self.portrait(description:, context:)
-      new(description: description, context: context).build
+    def self.portrait(description:, context:, reference_photos: false)
+      new(description: description, context: context, reference_photos: reference_photos).build
     end
 
-    def initialize(description:, context:)
+    def initialize(description:, context:, reference_photos: false)
       @description = description
       @context = context
+      @reference_photos = reference_photos
     end
 
     def build
@@ -37,6 +38,10 @@ module Avatars
 
       if @description.present?
         parts << "PRIMARY facial reference from the user's photo — the illustration MUST reflect these traits (interpret as stylised art, not a photo): #{@description}"
+      end
+
+      if @reference_photos
+        parts << "The attached photos are the same person. The illustration must match that face, hair, and skin."
       end
 
       parts << GENDER_CLAUSES[@context.gender]

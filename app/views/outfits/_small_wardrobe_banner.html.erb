@@ -1,0 +1,15 @@
+<%# locals: (non_rotating_slots:) %>
+<% slot_nouns = { "top" => "top", "bottom" => "bottom", "outerwear" => "outerwear piece", "shoes" => "pair of shoes" } %>
+<% labels = non_rotating_slots.map { |s| slot_nouns.fetch(s, s) }.to_sentence %>
+<div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm mb-6"
+     style="border-color: var(--line); background: var(--panel-strong);">
+  <div>
+    <p class="font-medium mb-0.5" style="color: var(--ink);">Limited wardrobe — expect repeats</p>
+    <p style="color: var(--muted);">
+      Only one <%= labels %> in your wardrobe —
+      <%= non_rotating_slots.one? ? "this slot" : "these slots" %> will appear every day.
+      <%= link_to "Add more items", wardrobe_path, class: "underline font-medium", style: "color: var(--ink);" %>
+      to get variety.
+    </p>
+  </div>
+</div>

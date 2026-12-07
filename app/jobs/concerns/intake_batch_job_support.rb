@@ -33,6 +33,16 @@ module IntakeBatchJobSupport
 
   def purge_source
     @batch.source_file.purge_later if @batch.source_file.attached?
+    @batch.source_photos.purge_later if @batch.source_photos.attached?
+  end
+
+  # Shown on the spinner while a multi-photo batch is still being read. Stays below the ready progress
+  # so the card does not look finished early.
+  def report_photo_progress(checked, total)
+    span = self.class::DRAFTS_READY_PROGRESS - self.class::STARTED_PROGRESS - 1
+    progress = self.class::STARTED_PROGRESS + ((checked.to_f / total) * span).to_i
+    @batch.update!(extracted_text_preview: "Checked #{checked} of #{total}", progress: progress)
+    broadcast_batch
   end
 
   def broadcast_batch
