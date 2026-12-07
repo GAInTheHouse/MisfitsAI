@@ -19,6 +19,22 @@ RSpec.describe Wardrobe::PhotoIntake::ReferenceImage do
     expect(image.bytes).to start_with("\xFF\xD8".b)
   end
 
+  it "uses the library photo named on the draft and ignores a blob from another batch" do
+    library = create(:intake_batch, user: user, kind: "library", status: "ready")
+    library.source_photos.attach(io: File.open(Rails.root.join("spec/fixtures/files/outfit.jpg")), filename: "one.jpg",
+                                 content_type: "image/jpeg")
+    library.source_photos.attach(io: File.open(Rails.root.join("spec/fixtures/files/garment.jpg")), filename: "two.jpg",
+                                 content_type: "image/jpeg")
+    own = library.source_photos.blobs.last
+    draft = create(:garment_draft, intake_batch: library, attrs: { "source_blob_id" => own.id })
+
+    expect(described_class.call(draft)).to be_a(Ai::Image)
+
+    foreign = batch.source_file.blob
+    draft.update!(attrs: { "source_blob_id" => foreign.id })
+    expect(described_class.call(draft)).to be_nil
+  end
+
   it "returns nil when the batch has no source photo" do
     batch.source_file.purge
     draft = create(:garment_draft, intake_batch: batch)

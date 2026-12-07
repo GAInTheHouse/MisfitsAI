@@ -87,9 +87,9 @@ module Ai
         end
       end
 
-      def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil)
+      def generate_image(kind:, prompt:, aspect_ratio: "1:1", user: nil, images: [])
         model = image_model_for(kind)
-        return generate_gemini_image(kind:, prompt:, aspect_ratio:, user:, model:) if gemini_model?(model)
+        return generate_gemini_image(kind:, prompt:, aspect_ratio:, user:, model:, images:) if gemini_model?(model)
 
         check_disabled!(kind)
         check_quotas!(kind, user, 0, 1)
@@ -202,18 +202,22 @@ module Ai
 
       # Text-to-image with a Gemini image model (generateContent). Same guards, quotas and logging as Imagen:
       # the kill switch, the daily image cap, the budget, one ai_calls row per attempt (images_out 1 on success).
-      def generate_gemini_image(kind:, prompt:, aspect_ratio:, user:, model:)
+      def generate_gemini_image(kind:, prompt:, aspect_ratio:, user:, model:, images: [])
         check_disabled!(kind)
-        check_quotas!(kind, user, 0, 1)
+        check_quotas!(kind, user, images.size, 1)
+        parts = [ { text: prompt } ]
+        images.each do |img|
+          parts << { inlineData: { mimeType: img.mime_type, data: Base64.strict_encode64(img.bytes) } }
+        end
         body = {
-          contents: [ { role: "user", parts: [ { text: prompt } ] } ],
+          contents: [ { role: "user", parts: parts } ],
           generationConfig: { responseModalities: %w[TEXT IMAGE], imageConfig: { aspectRatio: aspect_ratio } }
         }
         attempt(kind: kind, model: model, user: user, input_chars: prompt.length) do |started|
           json = request_json(:post, gemini_url(model), body)
           image = validated_garment_image(decode_gemini_image(json))
           log_call(kind: kind, model: model, status: "ok", latency_ms: elapsed_ms(started), user: user,
-                   input_chars: prompt.length, images_out: 1)
+                   input_chars: prompt.length, images_in: images.size, images_out: 1)
           image
         end
       end

@@ -36,3 +36,10 @@ Feature: Avatar generation
     Given I visit "/profile"
     Then I should see "Upload a selfie"
     And I should not see "Content missing"
+
+  Scenario: Saved face photos replace the selfie upload
+    Given I have saved face photos
+    And I visit "/profile"
+    Then I should see "Generate avatar"
+    And I should not see "Upload a selfie"
+    And I should not see the selfie file field

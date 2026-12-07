@@ -72,3 +72,28 @@ Feature flags turned on (all environments except `test` for `:onboarding`):
 - **Photo intake click-to-zoom `<dialog>`** deferred from Phase 2.
 - **`AVATAR_IMAGEN_MODEL`** is not read; avatars use `IMAGEN_MODEL`. Noted as a Phase 1 known issue.
 - **Heroku production verification**: avatar generation, outfit preview AI strategies, and GA4 integration have not been verified against real services on Heroku. Checks 7 and 8 from the Phase 2 integration checklist remain open.
+
+## Follow-up: shoe size sizing system (issue #56)
+
+### Schema changes
+- `user_profiles.shoe_size_system` (string, nullable): `US`, `UK`, `EU`, `India` or `Other`. No backfill.
+
+### Decisions made where the doc was silent
+- [DECISION] A sizing system is required whenever the shoe size or its system is set or changed. A size saved before #56 keeps a blank system: it doesn't block saving the other size fields, and Profile → Sizes asks "Which sizing system is 9 in?" until the user picks one. Removing the size also clears the system.
+- [DECISION] `Profiles::Context` gains `shoe_size_system`. Nothing reads shoe sizes yet (the engine and avatar prompts don't use them), so it's there for later features.
+
+### Fix found while testing
+- Profile sections and Body measurements re-rendered with `turbo_stream.replace("profile_<section>")`. That replaced each section's `turbo_frame_tag` with the partial's card, which has no id, so after the first save a second save in the same visit had no frame to update: the save reached the database, but the UI showed no "Saved", no new values and no errors. Both controllers now use `turbo_stream.update`, which keeps the frame. A Cucumber scenario saves the same section twice.
+
+## Follow-up: metric / imperial body measurements (issue #57)
+
+### Schema changes
+- `body_measurements.measurement_system` (string, not null, default `metric`): `metric` or `imperial`.
+- The six measurement columns widened from `decimal(5,1)` to `decimal(5,2)`. Imperial values survive the round trip through cm/kg (165 lb is stored as 74.84 kg; with one decimal it came back as 164.9 lb). Widening keeps existing values.
+
+### Decisions made where the doc was silent
+- [DECISION] Storage stays metric. `Profiles::MeasurementForm` converts on the way in and out, so `Profiles::Context`, the planner's size label and avatar prompts still get `*_cm` / `*_kg` hashes and need no imperial helpers.
+- [DECISION] Imperial height is entered as feet + inches; weight in lb; chest, waist, hips and inseam in inches. Values are shown rounded to 0.1.
+- [DECISION] Range checks happen before conversion and are worded in the user's unit (for example "Weight must be between 44 and 661 lb"). Ranges: height 50–250 cm, weight 20–300 kg, chest/waist/hips 40–200 cm, inseam 30–120 cm. The model keeps its broader 0–300 storage check.
+- [DECISION] Profile renders both input groups and shows the active one. `profile--measurement-units` (Stimulus) converts unsaved values on switch, and only the active group is submitted (the other is disabled). Discard restores the saved system.
+- [DECISION] Onboarding's optional measurements stay metric-only. The issue is about Profile, and onboarding writes cm/kg directly.

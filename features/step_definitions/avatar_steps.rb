@@ -11,6 +11,11 @@ Given("I have an avatar") do
   @user.profile.avatar.attach(io: StringIO.new(png), filename: "avatar.png", content_type: "image/png")
 end
 
+Given("I have saved face photos") do
+  path = Rails.root.join("spec/fixtures/files/outfit.jpg")
+  @user.profile.face_references.attach(io: File.open(path), filename: "face.jpg", content_type: "image/jpeg")
+end
+
 When("I upload {string} as my avatar selfie") do |filename|
   path = Rails.root.join("spec/fixtures/files/#{filename}")
   path = Rails.root.join("spec/fixtures/files/outfit.jpg") unless File.exist?(path)
@@ -36,6 +41,10 @@ end
 
 Then("I should see my avatar image") do
   expect(page).to have_css("img[data-avatar-image]")
+end
+
+Then("I should not see the selfie file field") do
+  expect(page).to have_no_field("Selfie")
 end
 
 Then("the selfie should not be stored") do

@@ -30,5 +30,11 @@ module Avatars
       profile.update!(avatar_status: "pending")
       Avatars::GenerateAvatarJob.perform_later(profile.id)
     end
+
+    # The face photos already saved on the profile are the portrait input. No new file is stored.
+    def self.enqueue_saved!(profile)
+      profile.update!(avatar_status: "pending", avatar_error: nil)
+      Avatars::GenerateAvatarJob.perform_later(profile.id)
+    end
   end
 end

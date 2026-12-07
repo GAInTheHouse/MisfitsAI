@@ -1,0 +1,36 @@
+<div id="face_references" class="card">
+  <h2 class="font-semibold mb-1">Photos of you</h2>
+  <p class="text-sm text-[var(--muted)] mb-4">
+    Add up to <%= Profiles::FaceReferences::LIMIT %> clear photos of your face.
+    We keep them so we can recognize you in pictures you upload. Only you can delete them.
+  </p>
+
+  <% attachments = profile.face_references.attachments %>
+  <% if attachments.any? %>
+    <p class="text-xs text-[var(--muted)] mb-3"><%= attachments.size %> of <%= Profiles::FaceReferences::LIMIT %> saved</p>
+    <ul class="flex flex-wrap gap-3 mb-4">
+      <% attachments.each do |attachment| %>
+        <li class="space-y-1">
+          <%= image_tag rails_blob_path(attachment, disposition: "inline"),
+                alt: "Photo of your face",
+                class: "w-20 h-20 rounded-lg object-cover",
+                data: { face_reference: true } %>
+          <%= button_to "Remove", face_reference_path(attachment), method: :delete,
+                class: "btn-ghost text-xs px-2 py-1",
+                form: { data: { turbo: false } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if attachments.size < Profiles::FaceReferences::LIMIT %>
+    <%= form_with url: face_references_path, method: :post, multipart: true, data: { turbo: false }, class: "space-y-3" do %>
+      <label for="face_reference_photos" class="block text-sm font-medium">Photos of your face</label>
+      <%= file_field_tag "photos[]", multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic",
+            id: "face_reference_photos", class: "file-input" %>
+      <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm">Save photos</button>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-[var(--muted)]">You have <%= Profiles::FaceReferences::LIMIT %> photos saved. Remove one to add another.</p>
+  <% end %>
+</div>

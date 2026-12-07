@@ -3,6 +3,13 @@
 require "rails_helper"
 
 RSpec.describe Wardrobe::PhotoIntake::Prompts do
+  it "tells a library import to use the face photos and still includes the garment rules" do
+    prompt = described_class.library_extraction(face_count: 3)
+    expect(prompt).to include("The first 3 image(s) are confirmed photos")
+    expect(prompt).to include("only garments that person is wearing")
+    expect(prompt).to include(described_class::EXTRACTION)
+  end
+
   it "keeps the extraction prompt stable (product contract)" do
     expect(described_class::EXTRACTION).to start_with("You are a fashion-vision parser.")
     expect(described_class::EXTRACTION).to include("Identify each distinct garment item")

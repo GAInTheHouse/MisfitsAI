@@ -30,6 +30,7 @@
             <% end %>
             <nav class="hidden md:flex items-center gap-4 text-sm">
               <%= link_to "Wardrobe", wardrobe_path, class: nav_link_class(:wardrobe) %>
+          <%= link_to "Shop", shop_recommendations_path, class: "text-sm font-medium text-gray-700 hover:text-gray-900" %>
               <%= link_to "Calendar", week_plan_path, class: nav_link_class(:calendar) %>
               <%= link_to "Outfits", outfits_path, class: nav_link_class(:outfits) %>
               <%= link_to "Profile", profile_path, class: nav_link_class(:profile) %>

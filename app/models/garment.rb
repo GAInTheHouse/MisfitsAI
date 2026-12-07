@@ -13,7 +13,7 @@ class Garment < ApplicationRecord
   FORMALITIES = %w[casual smart_casual business formal].freeze
   SEASONALITIES = %w[hot mild cold all_season].freeze
   GENDERS = %w[men women unisex].freeze
-  SOURCES = %w[manual search photo receipt starter].freeze
+  SOURCES = %w[manual search photo receipt starter recommendation].freeze
   IMAGE_STATUSES = %w[pending ready failed placeholder].freeze
   LAUNDRY_STATUSES = %w[clean in_laundry].freeze
   NAME_MAX_LENGTH = 80

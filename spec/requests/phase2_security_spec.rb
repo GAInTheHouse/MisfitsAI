@@ -134,7 +134,7 @@ RSpec.describe "Phase 2 security and reliability", type: :request do
     before { sign_in owner }
 
     it "leaves no photo batch behind when storing the upload fails" do
-      allow_any_instance_of(ActiveStorage::Attached::One).to receive(:attach).and_raise(ActiveRecord::RecordInvalid)
+      allow_any_instance_of(ActiveStorage::Attached::Many).to receive(:attach).and_raise(ActiveRecord::RecordInvalid)
       post wardrobe_photo_intakes_path, params: { photo: photo }
       expect(response).to have_http_status(:unprocessable_entity) # rescued by Rails (show_exceptions: :rescuable)
       expect(IntakeBatch.count).to eq(0)
@@ -153,7 +153,7 @@ RSpec.describe "Phase 2 security and reliability", type: :request do
       stored_at_enqueue = nil
       allow(Wardrobe::ExtractGarmentsJob).to receive(:perform_later).and_wrap_original do |original, batch_id|
         batch = IntakeBatch.find(batch_id)
-        stored_at_enqueue = batch.source_file.attached? && ActiveStorage::Blob.service.exist?(batch.source_file.blob.key)
+        stored_at_enqueue = batch.source_photos.attached? && ActiveStorage::Blob.service.exist?(batch.source_photos.blobs.first.key)
         original.call(batch_id)
       end
       post wardrobe_photo_intakes_path, params: { photo: photo }
