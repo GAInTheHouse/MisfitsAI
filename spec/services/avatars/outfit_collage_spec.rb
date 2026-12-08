@@ -46,6 +46,26 @@ RSpec.describe Avatars::OutfitCollage do
     expect { described_class.build(nil, items) }.not_to raise_error
   end
 
+  it "keeps the canvas when the avatar bytes are not an image" do
+    jpeg = described_class.build("not-an-image", [])
+    expect(jpeg_size(jpeg)).to eq([ described_class::WIDTH, described_class::HEIGHT, 3 ])
+  end
+
+  it "keeps the canvas when a garment image cannot be read" do
+    items = [ garment_item(name: "Broken Tee", bytes: "not-an-image") ]
+    jpeg = described_class.build(nil, items)
+    expect(jpeg_size(jpeg)).to eq([ described_class::WIDTH, described_class::HEIGHT, 3 ])
+  end
+
+  it "keeps the canvas when a garment image cannot be downloaded" do
+    image = double("image", attached?: true)
+    allow(image).to receive(:download).and_raise(StandardError, "missing")
+    item = double(name: "Missing Tee", image: image)
+
+    jpeg = described_class.build(nil, [ item ])
+    expect(jpeg_size(jpeg)).to eq([ described_class::WIDTH, described_class::HEIGHT, 3 ])
+  end
+
   it "renders a name-only cell when the garment has no image" do
     items = [ garment_item(name: "Scarf", bytes: nil) ]
     jpeg = described_class.build(nil, items)

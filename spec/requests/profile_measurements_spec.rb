@@ -36,6 +36,22 @@ RSpec.describe "Profile body measurements (issue #57)", type: :request do
     expect(html.at_css("#weight_lb")["value"]).to eq("900")
   end
 
+  it "redirects an HTML save back to the profile" do
+    patch measurements_path, params: { body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" } }
+
+    expect(response).to redirect_to(profile_path)
+    expect(flash[:notice]).to eq("Saved")
+    expect(user.reload.body_measurement).to have_attributes(height_cm: 170, weight_kg: 65)
+  end
+
+  it "re-renders the profile when an HTML save is invalid" do
+    patch measurements_path, params: { body_measurement: { measurement_system: "imperial", weight_lb: "900" } }
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("Profile", "Weight must be between 44 and 661 lb")
+    expect(user.reload.body_measurement).to be_nil
+  end
+
   it "renders the profile in the saved system" do
     user.create_body_measurement!(height_cm: 180, measurement_system: "imperial")
     get profile_path

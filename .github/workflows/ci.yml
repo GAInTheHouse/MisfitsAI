@@ -44,9 +44,10 @@ jobs:
           ruby-version: 3.3.14
           bundler-cache: true
       - uses: browser-actions/setup-chrome@v2
-      # The app and its specs process images with libvips (ruby-vips), which the runner does not ship.
+      # ruby-vips is FFI, so the runtime library is enough. libvips-dev pulls a huge -dev tree and
+      # the Ubuntu 26.04 mirror has been stalling on that download.
       - name: Install libvips
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
       - run: bin/rails db:prepare
       # The layout links app/assets/builds/tailwind.css, a git-ignored build output (tailwindcss-rails only
       # builds it on test:prepare / assets:precompile, which CI does not run).
@@ -88,9 +89,10 @@ jobs:
         with:
           ruby-version: 3.3.14
           bundler-cache: true
-      # The app and its specs process images with libvips (ruby-vips), which the runner does not ship.
+      # ruby-vips is FFI, so the runtime library is enough. libvips-dev pulls a huge -dev tree and
+      # the Ubuntu 26.04 mirror has been stalling on that download.
       - name: Install libvips
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
       - run: bin/rails db:prepare
       # The layout links app/assets/builds/tailwind.css, a git-ignored build output (tailwindcss-rails only
       # builds it on test:prepare / assets:precompile, which CI does not run).

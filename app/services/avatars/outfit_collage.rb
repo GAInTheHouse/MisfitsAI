@@ -45,14 +45,14 @@ module Avatars
       img = img.thumbnail_image(LEFT_COL_WIDTH, height: HEIGHT, size: :down, crop: :none)
       x = (LEFT_COL_WIDTH - img.width) / 2
       y = (HEIGHT - img.height) / 2
-      canvas.composite2(img.cast(:uchar), :over, x: x, y: y)
+      composite(canvas, img, x: x, y: y)
     rescue StandardError
       canvas
     end
 
     def draw_divider(canvas)
       line = Vips::Image.black(1, HEIGHT, bands: 3).linear([ 1, 1, 1 ], DIVIDER_COLOR.map(&:to_f))
-      canvas.composite2(line.cast(:uchar), :over, x: DIVIDER_X, y: 0)
+      composite(canvas, line, x: DIVIDER_X, y: 0)
     rescue StandardError
       canvas
     end
@@ -86,15 +86,15 @@ module Avatars
     def draw_cell(canvas, item, x, y, w, h)
       # white background
       bg = Vips::Image.black(w, h, bands: 3).linear([ 1, 1, 1 ], [ 255.0, 255.0, 255.0 ])
-      canvas = canvas.composite2(bg.cast(:uchar), :over, x: x, y: y)
+      canvas = composite(canvas, bg, x: x, y: y)
 
       # garment image
       bytes = garment_bytes(item)
       if bytes
-        img = Vips::Image.new_from_buffer(bytes, "").thumbnail_image(w - 4, height: h - 20, size: :down, crop: :none, kernel: :lanczos3)
+        img = Vips::Image.new_from_buffer(bytes, "").thumbnail_image(w - 4, height: h - 20, size: :down, crop: :none)
         ix = x + (w - img.width) / 2
         iy = y + 2
-        canvas = canvas.composite2(img.cast(:uchar), :over, x: ix, y: iy)
+        canvas = composite(canvas, img, x: ix, y: iy)
       end
 
       # label
@@ -104,7 +104,7 @@ module Avatars
         txt = txt.linear([ 1, 1, 1 ], LABEL_COLOR.map(&:to_f))
         lx = x + [ 0, (w - txt.width) / 2 ].max
         ly = y + h - LABEL_SIZE - 4
-        canvas = canvas.composite2(txt.cast(:uchar), :over, x: lx, y: ly)
+        canvas = composite(canvas, txt, x: lx, y: ly)
       rescue StandardError
         # label rendering failure is non-fatal
       end
@@ -112,6 +112,12 @@ module Avatars
       canvas
     rescue StandardError
       canvas
+    end
+
+    # The first composite adds an alpha band and leaves the canvas as :multiband, which later :over
+    # composites cannot colourspace. Tagging it srgb keeps the cell background, photos, and labels drawable.
+    def composite(canvas, overlay, x:, y:)
+      canvas.copy(interpretation: :srgb).composite2(overlay.cast(:uchar), :over, x: x, y: y)
     end
 
     def garment_bytes(item)

@@ -30,6 +30,57 @@ RSpec.describe Avatars::OutfitPreviewJob, type: :job do
     expect(rec.preview_image).to be_attached
   end
 
+  it "stores an Imagen subject preview when image generation succeeds" do
+    described_class.perform_now(rec.id)
+
+    rec.reload
+    expect(rec.preview_status).to eq("ready")
+    expect(rec.preview_strategy).to eq("imagen_subject")
+    expect(rec.preview_image).to be_attached
+    subject_call = Ai::Client::Fake.calls.find { _1[:kind] == "outfit_preview_subject" }
+    expect(subject_call[:prompt]).to include(top.name)
+  end
+
+  it "falls through to a Gemini image when the subject call fails" do
+    Ai::Client::Fake.stub(:outfit_preview_subject, Ai::Error.new("subject failed"))
+
+    described_class.perform_now(rec.id)
+
+    rec.reload
+    expect(rec.preview_strategy).to eq("gemini_image")
+    gemini_call = Ai::Client::Fake.calls.find { _1[:kind] == "outfit_preview_gemini" }
+    expect(gemini_call[:prompt]).to include(top.name, "2 image")
+  end
+
+  it "builds a collage when both image calls fail" do
+    Ai::Client::Fake.stub(:outfit_preview_subject, Ai::Error.new("subject failed"))
+    Ai::Client::Fake.stub(:outfit_preview_gemini, Ai::Error.new("gemini failed"))
+
+    described_class.perform_now(rec.id)
+
+    expect(rec.reload.preview_strategy).to eq("collage")
+  end
+
+  it "describes an outfit with no garments as a complete outfit" do
+    empty = create(:outfit_recommendation, week_plan: plan, event_type: "casual", segment_index: 1)
+
+    described_class.perform_now(empty.id)
+
+    prompt = Ai::Client::Fake.calls.find { _1[:kind] == "outfit_preview_subject" }.fetch(:prompt)
+    expect(prompt).to include("a complete outfit")
+    expect(empty.reload.preview_strategy).to eq("imagen_subject")
+  end
+
+  it "marks the preview failed and re-raises when building it errors" do
+    allow(Avatars::OutfitCollage).to receive(:build).and_raise(StandardError, "collage failed")
+
+    ClimateControl.modify(AI_IMAGE_GEN_ENABLED: "false") do
+      expect { described_class.perform_now(rec.id) }.to raise_error(StandardError, "collage failed")
+    end
+
+    expect(rec.reload.preview_status).to eq("failed")
+  end
+
   it "reuses a ready preview when the cache key still matches" do
     allow(Avatars::OutfitCollage).to receive(:build).and_call_original
 

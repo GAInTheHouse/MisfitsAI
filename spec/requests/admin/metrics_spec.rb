@@ -22,4 +22,17 @@ RSpec.describe "GET /admin/metrics", type: :request do
     expect(body["active_users"]).to eq(0)
     expect(body["ga4_configured"]).to be false
   end
+
+  it "returns the dummy payload when dummy metrics are enabled" do
+    ClimateControl.modify(ANALYTICS_USE_DUMMY_METRICS: "true") do
+      get "/admin/metrics", headers: headers, params: { period_days: 14 }
+    end
+
+    expect(response).to have_http_status(:ok)
+    body = JSON.parse(response.body)
+    expect(body).to include(
+      "signups" => 2, "active_users" => 3, "waitlist" => 5, "page_views" => 5,
+      "period_days" => 14, "ga4_configured" => false, "dummy_data" => true
+    )
+  end
 end
