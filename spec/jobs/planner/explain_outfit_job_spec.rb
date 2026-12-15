@@ -36,4 +36,58 @@ RSpec.describe Planner::ExplainOutfitJob, type: :job do
     expect(text_call[:prompt]).not_to match(/\{:?["']?text["']?=>/)
     expect(rec.reload.explanation_status).to eq("ready")
   end
+
+  it "does not ask the stylist to praise a look with no top or bottom" do
+    jacket = create(:garment, :outerwear, user:, name: "Nehru Jacket")
+    bare = create(:outfit_recommendation, week_plan: plan, outerwear: jacket, top: nil, bottom: nil, dress: nil,
+                  event_type: "work_meeting", date: plan.week_start + 1, segment_index: 1,
+                  explanation_status: "pending", explanation: nil)
+
+    described_class.perform_now(bare.id)
+
+    expect(Ai::Client::Fake.calls.map { _1[:method] }).not_to include(:grounded_text, :generate_text)
+    expect(bare.reload.explanation).to be_blank
+    expect(bare.explanation_status).to eq("ready")
+  end
+
+  %w[mismatched uncomfortable wrong incomplete].each do |word|
+    it "stores the template sentence when the model says the outfit is #{word}" do
+      bottom = create(:garment, :bottom, user:)
+      rec.update!(bottom:)
+      Ai::Client::Fake.stub("outfit_explanation", "This outfit feels #{word} for the day.")
+
+      described_class.perform_now(rec.id)
+
+      expect(rec.reload.explanation).to include("best available pieces")
+      expect(rec.explanation).not_to include(word)
+      expect(rec.explanation_status).to eq("ready")
+    end
+  end
+
+  it "asks the stylist not to criticize a complete outfit" do
+    expect(Planner::Prompts::EXPLANATION_SYSTEM).to include(
+      "Never describe the outfit as mismatched, uncomfortable, wrong, or incomplete."
+    )
+  end
+
+  it "replaces the onboarding intro once the last explanation is saved" do
+    create(:outfit_recommendation, week_plan: plan, date: plan.week_start + 1, segment_index: 1,
+           event_type: "casual", explanation: "A clean casual look.", explanation_status: "ready")
+
+    streams = turbo_stream_broadcasts_to([ user, :planner ]) { described_class.perform_now(rec.id) }
+
+    intro = streams.find { _1["target"] == "onboarding_week_intro" }
+    html = intro.at("template").inner_html
+    expect(html).to include("are ready")
+    expect(html).not_to include("Explanations stream in")
+  end
+
+  it "leaves the streaming intro in place while another explanation is still pending" do
+    create(:outfit_recommendation, week_plan: plan, date: plan.week_start + 1, segment_index: 1,
+           event_type: "gym", explanation_status: "pending", explanation: nil)
+
+    streams = turbo_stream_broadcasts_to([ user, :planner ]) { described_class.perform_now(rec.id) }
+
+    expect(streams.find { _1["target"] == "onboarding_week_intro" }).to be_nil
+  end
 end

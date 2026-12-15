@@ -22,12 +22,20 @@ module Avatars
       Rules: Use neutral structural language. Do not name the person or guess their identity, job, or ethnicity labels. Do not describe clothing below the collar or the background. Do not refuse; describe only what you can see.
     PROMPT
 
-    def self.outfit_subject(outfit_desc:)
-      "Full body fashion illustration of person [1] wearing #{outfit_desc}. Show the complete outfit from head to toe, person standing upright facing forward. All clothing items clearly visible. Character illustration style, plain off-white background."
+    def self.outfit_subject(outfit_desc:, include_shoes: false)
+      "Full body fashion illustration of person [1] wearing #{outfit_desc}. #{listed_only(include_shoes:)} Show the listed outfit from head to toe, person standing upright facing forward. All listed clothing items clearly visible. Character illustration style, plain off-white background."
     end
 
-    def self.outfit_gemini(outfit_desc:, n_garment_images:)
-      "You are an AI fashion illustrator. The FIRST image is an illustrated avatar portrait — study this person's face, hair style, hair colour, skin tone, and facial features carefully. The next #{n_garment_images} image(s) are clothing items: #{outfit_desc}. Generate a single full-body illustrated image of the SAME character from the first image wearing ALL of the clothing items shown. Preserve the character's face, hair and skin tone exactly as in the portrait. Show every garment item clearly. Full body, head to toe, forward-facing pose. Same illustration style as the portrait. Plain off-white background."
+    def self.outfit_gemini(outfit_desc:, n_garment_images:, include_shoes: false)
+      "You are an AI fashion illustrator. The FIRST image is an illustrated avatar portrait — study this person's face, hair style, hair colour, skin tone, and facial features carefully. The next #{n_garment_images} image(s) are clothing items: #{outfit_desc}. Generate a single full-body illustrated image of the SAME character from the first image wearing ALL of the clothing items shown. #{listed_only(include_shoes:)} Preserve the character's face, hair and skin tone exactly as in the portrait. Show every listed garment clearly. Full body, head to toe, forward-facing pose. Same illustration style as the portrait. Plain off-white background."
     end
+
+    def self.listed_only(include_shoes:)
+      clause = "The figure wears only the listed items and must not add shoes, bags, layers, or other clothing."
+      return clause if include_shoes
+
+      "#{clause} No shoes are in the outfit. Do not add footwear."
+    end
+    private_class_method :listed_only
   end
 end

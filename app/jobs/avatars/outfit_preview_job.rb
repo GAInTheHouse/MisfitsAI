@@ -51,7 +51,7 @@ module Avatars
 
     def build_outfit_desc(rec)
       items = rec.garments_in_display_order
-      return "a complete outfit" if items.empty?
+      return "no garments from the wardrobe" if items.empty?
 
       items.map { |g| "#{g.name} (#{g.category})" }.join(", ")
     end
@@ -67,7 +67,7 @@ module Avatars
 
       avatar_jpeg   = profile.avatar.download
       avatar_image  = Ai::Image.new(bytes: avatar_jpeg, mime_type: "image/jpeg")
-      prompt        = Avatars::Prompts.outfit_subject(outfit_desc: outfit_desc)
+      prompt        = Avatars::Prompts.outfit_subject(outfit_desc: outfit_desc, include_shoes: rec.shoes.present?)
       result        = Ai::Client.current.generate_image_with_subject(
         kind: :outfit_preview_subject, prompt: prompt, subject: avatar_image, aspect_ratio: "9:16", user: user
       )
@@ -89,7 +89,9 @@ module Avatars
       end
 
       images = [ avatar_img, *garment_images ]
-      prompt = Avatars::Prompts.outfit_gemini(outfit_desc: outfit_desc, n_garment_images: garment_images.size)
+      prompt = Avatars::Prompts.outfit_gemini(
+        outfit_desc: outfit_desc, n_garment_images: garment_images.size, include_shoes: rec.shoes.present?
+      )
       result = Ai::Client.current.generate_image_multimodal(
         kind: :outfit_preview_gemini, prompt: prompt, images: images, user: user
       )

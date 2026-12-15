@@ -61,14 +61,34 @@ RSpec.describe Avatars::OutfitPreviewJob, type: :job do
     expect(rec.reload.preview_strategy).to eq("collage")
   end
 
-  it "describes an outfit with no garments as a complete outfit" do
+  it "does not invent a complete outfit when no garments are assigned" do
     empty = create(:outfit_recommendation, week_plan: plan, event_type: "casual", segment_index: 1)
 
     described_class.perform_now(empty.id)
 
     prompt = Ai::Client::Fake.calls.find { _1[:kind] == "outfit_preview_subject" }.fetch(:prompt)
-    expect(prompt).to include("a complete outfit")
+    expect(prompt).to include("no garments from the wardrobe")
+    expect(prompt).to include("Do not add footwear")
+    expect(prompt).not_to include("a complete outfit")
     expect(empty.reload.preview_strategy).to eq("imagen_subject")
+  end
+
+  it "tells Imagen and Gemini to wear only wardrobe garments and not to add footwear" do
+    Ai::Client::Fake.stub(:outfit_preview_subject, Ai::Error.new("subject failed"))
+
+    described_class.perform_now(rec.id)
+
+    kinds = %w[outfit_preview_subject outfit_preview_gemini]
+    prompts = Ai::Client::Fake.calls.filter_map { _1[:prompt] if kinds.include?(_1[:kind]) }
+    expect(prompts.size).to eq(2)
+    prompts.each do |prompt|
+      expect(prompt).to include(top.name, bottom.name)
+      expect(prompt).to include("only the listed items")
+      expect(prompt).to include("must not add shoes, bags, layers, or other clothing")
+      expect(prompt).to include("No shoes are in the outfit")
+      expect(prompt).to include("Do not add footwear")
+      expect(prompt).not_to include("a complete outfit")
+    end
   end
 
   it "marks the preview failed and re-raises when building it errors" do
