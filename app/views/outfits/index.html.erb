@@ -32,7 +32,7 @@
 
       <div role="tablist"
            aria-label="Days of the week"
-           class="flex gap-1 p-1.5 rounded-2xl border mb-6"
+           class="flex gap-1 p-1.5 rounded-2xl border mb-6 overflow-x-auto"
            style="border-color: var(--line); background: var(--panel);">
         <% week_days.each_with_index do |day, i| %>
           <% selected = (i == @selected_day) %>
@@ -42,9 +42,9 @@
                   aria-selected="<%= selected %>"
                   data-shared--tabs-target="tab"
                   data-action="click->shared--tabs#select"
-                  class="tab flex-1 flex-col justify-center gap-0.5 rounded-xl px-2 py-2 text-center cursor-pointer<%= " active" if selected %>">
-            <span class="block text-sm leading-tight"><%= day.strftime("%a") %></span>
-            <span class="block text-xs leading-tight" style="color: var(--muted);"><%= day.strftime("%-d") %></span>
+                  class="tab flex-1 flex-col justify-center gap-0.5 rounded-xl px-1 min-w-fit py-2 text-center cursor-pointer<%= " active" if selected %>">
+            <span class="block text-sm leading-tight whitespace-nowrap"><%= day.strftime("%a") %></span>
+            <span class="block text-xs leading-tight whitespace-nowrap" style="color: var(--muted);"><%= day.strftime("%-d") %></span>
             <span aria-hidden="true"
                   class="mt-0.5 h-1 w-1 rounded-full"
                   style="background: <%= has_recs ? "var(--accent)" : "transparent" %>;"></span>

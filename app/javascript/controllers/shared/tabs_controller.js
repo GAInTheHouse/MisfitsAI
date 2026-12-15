@@ -15,7 +15,7 @@ export default class extends Controller {
     this.refresh()
 
     if (clickedTabIndex < 0 && tabs[index]) {
-      tabs[index].scrollIntoView({ behavior: "smooth", block: "nearest" })
+      tabs[index].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" })
       tabs[index].focus({ preventScroll: true })
     }
   }
@@ -32,6 +32,11 @@ export default class extends Controller {
     this.ownPanels.forEach((panel, i) => {
       panel.hidden = i !== this.indexValue
     })
+
+    const activeTab = this.ownTabs[this.indexValue]
+    if (activeTab) {
+      activeTab.scrollIntoView({ block: "nearest", inline: "nearest" })
+    }
   }
 
   get ownTabs() {
