@@ -2,7 +2,7 @@
 <%# Manual add (design doc 6.4). The 80-character name limit is enforced by the model and shown as a hint;
     there is no maxlength, so an over-long name gets an explicit error instead of being cut off silently. %>
 <div id="manual_garment_form">
-  <%= form_with model: garment, url: garments_path, class: "space-y-4" do |f| %>
+  <%= form_with model: garment, class: "space-y-4" do |f| %>
     <% if garment.errors.any? %>
       <div role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);">
         <ul class="list-disc pl-5">
@@ -61,11 +61,13 @@
       </div>
     </div>
 
-    <label class="flex items-center gap-2 text-sm">
-      <%= check_box_tag :generate_image, "1", true %>
-      Generate a product image
-    </label>
+    <% if garment.new_record? %>
+      <label class="flex items-center gap-2 text-sm">
+        <%= check_box_tag :generate_image, "1", true %>
+        Generate a product image
+      </label>
+    <% end %>
 
-    <%= f.submit "Add to wardrobe", class: "btn-primary" %>
+    <%= f.submit(garment.new_record? ? "Add to wardrobe" : "Save changes", class: "btn-primary") %>
   <% end %>
 </div>
