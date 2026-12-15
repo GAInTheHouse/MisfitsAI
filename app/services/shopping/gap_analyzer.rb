@@ -149,7 +149,7 @@ module Shopping
     end
 
     def favorite_brands
-      Array(@profile&.try(:favorite_brands)).map { |b| b.to_s.downcase }
+      Array(@profile&.brands).map { |b| b.to_s.downcase }
     end
 
     def upcoming_event_counts

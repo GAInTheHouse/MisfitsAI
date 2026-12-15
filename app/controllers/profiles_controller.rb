@@ -53,7 +53,14 @@ class ProfilesController < ApplicationController
     when "personal"
       params.require(:user_profile).permit(:gender, :birthday)
     when "style"
-      params.require(:user_profile).permit(:skin_tone, :color_tone, favorite_colors: [], avoided_colors: [])
+      # Unchecked boxes omit the array, which would leave the previous aesthetics, palette, or brands in place.
+      permitted = params.require(:user_profile).permit(
+        :skin_tone, :color_tone,
+        favorite_colors: [], avoided_colors: [],
+        aesthetics: [], style_color_tones: [], brands: []
+      )
+      %i[aesthetics style_color_tones brands].each { |key| permitted[key] = [] unless permitted.key?(key) }
+      permitted
     when "sizes"
       params.require(:user_profile).permit(:top_size, :bottom_size, :shoe_size, :shoe_size_system)
     when "avatar_prefs"

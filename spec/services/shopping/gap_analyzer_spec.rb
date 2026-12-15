@@ -5,6 +5,11 @@ require "rails_helper"
 RSpec.describe Shopping::GapAnalyzer do
   let(:user) { User.create!(email: "gap-#{SecureRandom.hex(4)}@example.com", password: "password123") }
 
+  def black_blazer_brands
+    gap = described_class.call(user: user).find { |g| g[:item][:gap_key] == "black_blazer" }
+    gap[:options].map { |opt| opt["brand"] }
+  end
+
   it "returns up to MAX_RECOMMENDATIONS scored gaps for an empty wardrobe" do
     gaps = described_class.call(user: user)
 
@@ -71,6 +76,20 @@ RSpec.describe Shopping::GapAnalyzer do
 
     expect(blazer[:rationale]).to include("work meetings")
     expect(blazer[:rationale].index("existing pieces")).to be < blazer[:rationale].index("work meetings")
+  end
+
+  it "ranks a saved brand ahead of a cheaper one" do
+    user.profile.update!(gender: "male", brands: [ "Zara" ])
+
+    brands = black_blazer_brands
+    expect(brands.index("Zara")).to be < brands.index("Uniqlo")
+  end
+
+  it "keeps the cheaper brand first when no brands are saved" do
+    user.profile.update!(gender: "male", brands: [])
+
+    brands = black_blazer_brands
+    expect(brands.index("Uniqlo")).to be < brands.index("Zara")
   end
 
   def add_three_piece_closet
