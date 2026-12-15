@@ -137,8 +137,27 @@ RSpec.describe "Photo intake", type: :request do
       batch = ready_batch
       batch.garment_drafts.first.update!(attrs: batch.garment_drafts.first.attrs.merge("needs_confirmation" => true))
       get wardrobe_photo_intake_path(batch)
-      expect(Nokogiri::HTML5(response.body).css("article.garment-draft").size).to eq(2)
+
+      cards = Nokogiri::HTML5(response.body).css("article.garment-draft")
+      expect(cards.size).to eq(2)
       expect(response.body).to include("Please double-check", "Add selected")
+
+      add_labels = cards.map do |card|
+        item_name = card["data-name"]
+        expect(card.at_css("h4").text.squish).to eq(item_name)
+
+        labels = card.css("label").map { _1.text.squish }
+        expect(labels).to include("Add this item #{item_name}", "Name for #{item_name}", "Category for #{item_name}")
+
+        draft_id = card["id"].delete_prefix("garment_draft_")
+        %w[selected name category].each do |field|
+          expect(card.css(%([name="drafts[#{draft_id}][#{field}]"]))).not_to be_empty
+        end
+
+        labels.find { _1.start_with?("Add this item ") }
+      end
+
+      expect(add_labels.uniq.size).to eq(2)
     end
 
     it "offers labeled color and formality fields, including a blank formality when none was detected" do
