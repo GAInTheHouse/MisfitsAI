@@ -1,0 +1,8 @@
+<div class="mx-auto max-w-md space-y-4 text-center">
+  <p>This page is not here.</p>
+  <% if user_signed_in? %>
+    <%= link_to "Wardrobe", wardrobe_path, class: "underline underline-offset-4" %>
+  <% else %>
+    <%= link_to "Home", root_path, class: "underline underline-offset-4" %>
+  <% end %>
+</div>

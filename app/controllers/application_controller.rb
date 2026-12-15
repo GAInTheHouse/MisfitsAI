@@ -65,7 +65,7 @@ class ApplicationController < ActionController::Base
 
   def handle_not_found(_error)
     respond_to do |format|
-      format.html { render file: Rails.root.join("public/404.html"), status: :not_found, layout: false }
+      format.html { render template: "errors/not_found", status: :not_found, layout: "application" }
       format.json { head :not_found }
       format.any { head :not_found }
     end
