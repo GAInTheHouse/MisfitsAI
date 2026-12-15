@@ -33,7 +33,7 @@
   </div>
 
   <div data-controller="shared--filter-list">
-    <p class="text-sm font-medium mb-3">Favourite brands</p>
+    <p class="text-sm font-medium mb-3">Favorite brands</p>
     <div class="flex flex-wrap gap-2 mb-3">
       <% Options.fetch(:featured_brands).each do |brand| %>
         <% selected = Array(profile.brands).include?(brand) %>
