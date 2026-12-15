@@ -51,11 +51,11 @@ module Wardrobe
       # Garment nouns that identify a category, used to fill in a missing category when a search result is
       # added (Phase 2 decision; the doc leaves it to "the form attributes").
       CATEGORY_BY_NOUN = {
-        "top" => %w[shirt tshirt tee top blouse sweater jumper pullover cardigan hoodie hoody sweatshirt blazer
+        "top" => %w[shirt tshirt tee top blouse sweater jumper pullover cardigan hoodie hoody sweatshirt
                     vest waistcoat polo henley turtleneck bodysuit tank camisole flannel],
         "bottom" => %w[jeans pants trousers trouser chinos chino shorts skirt leggings sweatpants joggers culottes],
         "dress" => %w[dress gown jumpsuit romper playsuit sundress],
-        "outerwear" => %w[jacket coat parka trench peacoat puffer bomber anorak windbreaker gilet],
+        "outerwear" => %w[jacket coat parka trench peacoat puffer bomber anorak windbreaker gilet blazer],
         "shoes" => %w[shoe shoes sneaker sneakers trainer trainers boot boots heel heels pump pumps loafer loafers
                       oxfords sandal sandals slide slides flats mule mules],
         "accessory" => %w[bag handbag tote backpack crossbody belt scarf hat beanie cap sunglasses watch socks tie

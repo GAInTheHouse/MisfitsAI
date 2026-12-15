@@ -170,7 +170,7 @@ starter_catalog:
   - { id: cat-white-oxford, name: White Oxford Shirt, category: top, color: white, formality: business, sub_category: shirt }
   - { id: cat-stripe-shirt, name: Striped Button-down, category: top, color: blue, formality: smart_casual, sub_category: shirt }
   - { id: cat-knit-sweater, name: Knit Sweater, category: top, color: cream, formality: smart_casual, sub_category: sweater }
-  - { id: cat-black-blazer, name: Black Blazer, category: top, color: black, formality: business, sub_category: blazer }
+  - { id: cat-black-blazer, name: Black Blazer, category: outerwear, color: black, formality: business, sub_category: blazer }
   - { id: cat-blue-jeans, name: Blue Jeans, category: bottom, color: blue, formality: casual, sub_category: jeans }
   - { id: cat-black-jeans, name: Black Jeans, category: bottom, color: black, formality: smart_casual, sub_category: jeans }
   - { id: cat-khaki-chinos, name: Khaki Chinos, category: bottom, color: khaki, formality: smart_casual, sub_category: chinos }
@@ -266,7 +266,7 @@ search_materials:
   - Wool
 
 search_kinds_by_category:
-  top: [ Blazer, Blouse, Bodysuit, Button-down shirt, Cardigan, Crop top, Flannel shirt, Halter neck, Henley, Hoodie, Oxford shirt, Polo shirt, Sweater, Sweatshirt, T-shirt, Tank top, Turtleneck, Vest ]
+  top: [ Blouse, Bodysuit, Button-down shirt, Cardigan, Crop top, Flannel shirt, Halter neck, Henley, Hoodie, Oxford shirt, Polo shirt, Sweater, Sweatshirt, T-shirt, Tank top, Turtleneck, Vest ]
   bottom: [ Cargo pants, Chinos, Culottes, Dress pants, Jeans, Leggings, Shorts, Skirt, Sweatpants, Trousers, Wide-leg pants ]
   shoes: [ Ankle boots, Ballet flats, Chelsea boots, Heels, Knee-high boots, Loafers, Oxfords, Running shoes, Sandals, Slides, Sneakers ]
   accessory: [ Backpack, Beanie, Belt, Bracelet, Crossbody bag, Earrings, Hair accessory, Handbag, Hat, Necklace, Scarf, Socks, Sunglasses, Tie, Tote bag, Watch ]
