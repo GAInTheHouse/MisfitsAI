@@ -10,44 +10,50 @@
 <%# Live preview of items already added via Search, Manual, Photo, or Receipt %>
 <%= render "onboarding/added_garments", garments: current_user.garments.recent %>
 
-<%# Full Wardrobe Intake Tabs: Search, Manual, Photo, Receipt %>
+<%# Full Wardrobe Intake Tabs: Search, Manual, Photo, Receipt. The query names a tab; an unknown value stays on Search. %>
+<% tab_keys = %w[search manual] %>
+<% tab_keys << "photo" if Feature.enabled?(:photo_intake) %>
+<% tab_keys << "receipt" if Feature.enabled?(:receipts) %>
+<% selected_key = tab_keys.include?(params[:intake]) ? params[:intake] : "search" %>
+<% selected_index = tab_keys.index(selected_key) %>
 <details class="w-full mb-8 rounded-xl border border-[var(--line)] bg-[var(--panel-strong)] p-4" <%= "open" if params[:intake].present? %>>
   <summary class="cursor-pointer text-sm font-semibold flex items-center justify-between list-none">
     <span>+ Add your own items (Search, Manual, Photo, or Receipt)</span>
     <span class="text-xs font-normal text-[var(--muted)]">Expand</span>
   </summary>
 
-  <div class="mt-4 pt-4 border-t border-[var(--line)]" data-controller="shared--tabs">
+  <div class="mt-4 pt-4 border-t border-[var(--line)]" data-controller="shared--tabs"
+       data-shared--tabs-index-value="<%= selected_index %>">
     <div role="tablist" aria-label="Add garment method" class="flex flex-wrap gap-2 mb-4">
-      <button type="button" role="tab" aria-selected="true"
+      <button type="button" role="tab" aria-selected="<%= selected_key == "search" %>"
               data-shared--tabs-target="tab" data-tab="search" data-action="shared--tabs#select"
               class="pill cursor-pointer">Search</button>
-      <button type="button" role="tab" aria-selected="false"
+      <button type="button" role="tab" aria-selected="<%= selected_key == "manual" %>"
               data-shared--tabs-target="tab" data-tab="manual" data-action="shared--tabs#select"
               class="pill cursor-pointer">Manual</button>
       <% if Feature.enabled?(:photo_intake) %>
-        <button type="button" role="tab" aria-selected="false"
+        <button type="button" role="tab" aria-selected="<%= selected_key == "photo" %>"
                 data-shared--tabs-target="tab" data-tab="photo" data-action="shared--tabs#select"
                 class="pill cursor-pointer">Photo</button>
       <% end %>
       <% if Feature.enabled?(:receipts) %>
-        <button type="button" role="tab" aria-selected="false"
+        <button type="button" role="tab" aria-selected="<%= selected_key == "receipt" %>"
                 data-shared--tabs-target="tab" data-tab="receipt" data-action="shared--tabs#select"
                 class="pill cursor-pointer">Receipt</button>
       <% end %>
     </div>
 
-    <div data-shared--tabs-target="panel" data-tab="search" class="space-y-4">
+    <div data-shared--tabs-target="panel" data-tab="search" class="space-y-4" <%= "hidden" unless selected_key == "search" %>>
       <%= render "wardrobe/searches/form", search: {} %>
       <%= turbo_frame_tag "garment_search_results" %>
     </div>
 
-    <div data-shared--tabs-target="panel" data-tab="manual" hidden>
+    <div data-shared--tabs-target="panel" data-tab="manual" <%= "hidden" unless selected_key == "manual" %>>
       <%= render "garments/form", garment: Garment.new(GarmentsController::MANUAL_DEFAULTS) %>
     </div>
 
     <% if Feature.enabled?(:photo_intake) %>
-      <div data-shared--tabs-target="panel" data-tab="photo" hidden>
+      <div data-shared--tabs-target="panel" data-tab="photo" <%= "hidden" unless selected_key == "photo" %>>
         <%= turbo_frame_tag "photo_intake" do %>
           <%= render "wardrobe/photo_intakes/upload_form", error: nil, face_photos_href: "#face_references" %>
         <% end %>
@@ -55,7 +61,7 @@
     <% end %>
 
     <% if Feature.enabled?(:receipts) %>
-      <div data-shared--tabs-target="panel" data-tab="receipt" hidden>
+      <div data-shared--tabs-target="panel" data-tab="receipt" <%= "hidden" unless selected_key == "receipt" %>>
         <%= turbo_frame_tag "receipt_intake" do %>
           <%= render "wardrobe/receipts/upload_form", error: nil %>
         <% end %>

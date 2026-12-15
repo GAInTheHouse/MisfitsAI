@@ -174,6 +174,84 @@ RSpec.describe "Onboarding steps", type: :request do
     expect(response.body).to include("Add your own items")
   end
 
+  describe "closet add panel on step 2" do
+    before { user.update!(onboarding_step: 2) }
+
+    def closet_doc
+      Nokogiri::HTML5(response.body)
+    end
+
+    def intake_panel(tab)
+      closet_doc.at_css(%([data-shared--tabs-target="panel"][data-tab="#{tab}"]))
+    end
+
+    it "leaves the add panel closed on Search" do
+      get onboarding_path
+
+      expect(response.body).not_to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="0"')
+      expect(closet_doc.at_css('button[data-tab="search"]')["aria-selected"]).to eq("true")
+      expect(intake_panel("search")["hidden"]).to be_nil
+      %w[manual photo receipt].each do |tab|
+        expect(intake_panel(tab)["hidden"]).not_to be_nil
+      end
+    end
+
+    it "opens the Photo tab from intake=photo" do
+      get onboarding_path(intake: "photo")
+
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="2"')
+      expect(closet_doc.at_css('button[data-tab="photo"]')["aria-selected"]).to eq("true")
+      expect(closet_doc.at_css('button[data-tab="search"]')["aria-selected"]).to eq("false")
+      expect(intake_panel("photo")["hidden"]).to be_nil
+      %w[search manual receipt].each do |tab|
+        expect(intake_panel(tab)["hidden"]).not_to be_nil
+      end
+    end
+
+    it "opens the Receipt tab from intake=receipt" do
+      get onboarding_path(intake: "receipt")
+
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="3"')
+      expect(closet_doc.at_css('button[data-tab="receipt"]')["aria-selected"]).to eq("true")
+      expect(intake_panel("receipt")["hidden"]).to be_nil
+      %w[search manual photo].each do |tab|
+        expect(intake_panel(tab)["hidden"]).not_to be_nil
+      end
+    end
+
+    it "opens the panel on Search when intake is not a tab" do
+      get onboarding_path(intake: "library")
+
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="0"')
+      expect(closet_doc.at_css('button[data-tab="search"]')["aria-selected"]).to eq("true")
+      expect(intake_panel("search")["hidden"]).to be_nil
+      %w[manual photo receipt].each do |tab|
+        expect(intake_panel(tab)["hidden"]).not_to be_nil
+      end
+    end
+
+    it "uses the next index for Receipt when photo intake is off" do
+      allow(Feature).to receive(:enabled?).and_call_original
+      allow(Feature).to receive(:enabled?).with(:photo_intake).and_return(false)
+
+      get onboarding_path(intake: "receipt")
+
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="2"')
+      expect(response.body).not_to include(">Photo</button>")
+      expect(closet_doc.at_css('button[data-tab="receipt"]')["aria-selected"]).to eq("true")
+      expect(intake_panel("receipt")["hidden"]).to be_nil
+      expect(intake_panel("photo")).to be_nil
+      %w[search manual].each do |tab|
+        expect(intake_panel(tab)["hidden"]).not_to be_nil
+      end
+    end
+  end
+
   it "allows adding a manual garment during onboarding and continuing past step 3 without starter catalog items" do
     user.update!(onboarding_step: 2)
 

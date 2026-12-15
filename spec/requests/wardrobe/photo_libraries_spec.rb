@@ -73,11 +73,25 @@ RSpec.describe "Photo library import", type: :request do
 
     post commit_wardrobe_intake_batch_path(batch)
 
+    expect(response).to redirect_to(wardrobe_path)
     garment = user.garments.find_by!(name: "Striped T Shirt")
     expect(garment).to have_attributes(source: "photo", image_status: "ready")
     expect(garment.image.blob).to eq(blob)
     expect(draft.reload).to be_committed
     expect(draft.image).not_to be_attached
+  end
+
+  it "returns an unfinished closet to the Photo tab after a library import" do
+    newcomer = create(:user, :new_user, onboarding_step: 2)
+    sign_in newcomer
+    batch = create(:intake_batch, user: newcomer, kind: "library", status: "ready")
+    create(:garment_draft, :ready, intake_batch: batch,
+           attrs: { "name" => "Striped T Shirt", "category" => "top" })
+
+    post commit_wardrobe_intake_batch_path(batch)
+
+    expect(response).to redirect_to(onboarding_path(intake: "photo"))
+    expect(flash[:notice]).to eq("1 item added")
   end
 
   it "does not show another user's library" do
