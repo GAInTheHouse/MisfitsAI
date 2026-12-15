@@ -7,22 +7,43 @@ Feature: Navigation stepper
     Given the "onboarding" feature is enabled
     And I am signed in as a new user
 
-  Scenario: Wardrobe step shows a check mark when it has a top and a bottom
+  Scenario: A new user at step 0 with a top and a bottom has no checks
     Given my wardrobe contains:
-      | name              | category | formality | color |
-      | White Oxford Shirt| top      | business  | white |
-      | Black Dress Pants | bottom   | business  | black |
-    When I visit "/wardrobe"
-    Then the "Wardrobe" stepper step should be complete
+      | name               | category | formality | color |
+      | White Oxford Shirt | top      | business  | white |
+      | Black Dress Pants  | bottom   | business  | black |
+    When I visit "/onboarding"
+    Then the "Wardrobe" stepper step should be incomplete
+    And the "Calendar" stepper step should be incomplete
+    And the "Outfits" stepper step should be incomplete
+    And the "Profile" stepper step should be incomplete
 
-  Scenario: Outfits step shows a check mark when recommendations exist
-    Given I have outfit recommendations for this week
-    When I visit "/wardrobe"
-    Then the "Outfits" stepper step should be complete
-
-  Scenario: Profile step is always shown as complete
-    When I visit "/wardrobe"
+  Scenario: Profile is complete at step 2 and the later steps stay open
+    Given I am on step 2 of onboarding
     Then the "Profile" stepper step should be complete
+    And the "Wardrobe" stepper step should be incomplete
+    And the "Calendar" stepper step should be incomplete
+    And the "Outfits" stepper step should be incomplete
+
+  Scenario: The photo step checks wardrobe and profile after a demo week exists
+    Given I am on step 4 of onboarding
+    And I have outfit recommendations for this week
+    When I visit "/onboarding"
+    Then the "Wardrobe" stepper step should be complete
+    And the "Profile" stepper step should be complete
+    And the "Calendar" stepper step should be incomplete
+    And the "Outfits" stepper step should be incomplete
+    And I should see "Step 5 of 6"
+
+  Scenario: The first-week step checks wardrobe and profile after a demo week exists
+    Given I am on step 5 of onboarding
+    And I have outfit recommendations for this week
+    When I visit "/onboarding"
+    Then the "Wardrobe" stepper step should be complete
+    And the "Profile" stepper step should be complete
+    And the "Calendar" stepper step should be incomplete
+    And the "Outfits" stepper step should be incomplete
+    And I should see "Step 6 of 6"
 
   Scenario: Stepper is hidden after onboarding is complete
     Given I am signed in as an onboarded user

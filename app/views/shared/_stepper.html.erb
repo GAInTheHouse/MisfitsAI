@@ -8,7 +8,7 @@
       <span class="text-[var(--muted)]">›</span>
       <%= stepper_step("Outfits", :outfits, progress.outfits_complete, outfits_path) %>
       <span class="text-[var(--muted)]">›</span>
-      <%= stepper_step("Profile", :profile, true, profile_path) %>
+      <%= stepper_step("Profile", :profile, progress.profile_complete, profile_path) %>
     </div>
   </div>
 <% end %>
