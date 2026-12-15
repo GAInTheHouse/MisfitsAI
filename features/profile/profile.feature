@@ -111,6 +111,16 @@ Feature: Profile
     Then I should see "Removed that photo."
     And I should have 0 saved face photos
 
+  Scenario: Removing the second face photo leaves the first
+    Given I visit "/profile"
+    When I upload "outfit.jpg" and "garment.jpg" as photos of my face
+    Then I should see "Added 2 photos of your face"
+    And I should have 2 saved face photos
+    When I remove face photo 2 of 2
+    Then I should see "Removed that photo."
+    And I should have 1 saved face photo
+    And only the earlier face photo should remain
+
   Scenario: A file that is not an image is not kept as a face photo
     Given I visit "/profile"
     When I upload "document.pdf" as a photo of my face

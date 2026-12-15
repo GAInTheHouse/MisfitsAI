@@ -58,4 +58,62 @@ RSpec.describe "Avatar", type: :request do
     expect(user.profile.pending_selfie).not_to be_attached
     expect(user.profile.face_references).to be_attached
   end
+
+  it "offers Generate avatar when face photos are saved and no portrait exists" do
+    user.profile.face_references.attach(
+      io: File.open(Rails.root.join("spec/fixtures/files/outfit.jpg")),
+      filename: "face.jpg", content_type: "image/jpeg"
+    )
+
+    get profile_path
+
+    expect(avatar_submit_labels).to eq([ "Generate avatar" ])
+    expect(response.body).to include("We'll use the photos of you already saved.")
+    expect(response.body).not_to include("Regenerating replaces the current picture.")
+  end
+
+  it "offers to regenerate a ready avatar and says the current picture is replaced" do
+    user.profile.update!(avatar_status: "ready")
+    attach_portrait
+
+    get profile_path
+
+    expect(avatar_submit_labels).to eq([ "Regenerate avatar" ])
+    expect(response.body).to include("Your illustrated avatar is ready.")
+    expect(response.body).to include("Regenerating replaces the current picture.")
+  end
+
+  it "keeps Generate avatar when generation failed and the previous picture is still attached" do
+    user.profile.update!(
+      avatar_status: "failed",
+      avatar_error: "Avatar generation failed. Please try another photo."
+    )
+    attach_portrait
+
+    get profile_path
+
+    expect(avatar_submit_labels).to eq([ "Generate avatar" ])
+    expect(response.body).to include("Avatar generation failed. Please try another photo.")
+    expect(response.body).not_to include("Regenerating replaces the current picture.")
+  end
+
+  it "keeps Generate avatar when the status is ready but no picture is attached" do
+    user.profile.update!(avatar_status: "ready")
+
+    get profile_path
+
+    expect(avatar_submit_labels).to eq([ "Generate avatar" ])
+    expect(response.body).not_to include("Regenerating replaces the current picture.")
+  end
+
+  def attach_portrait
+    user.profile.avatar.attach(
+      io: File.open(Rails.root.join("spec/fixtures/files/garment.jpg")),
+      filename: "avatar.jpg", content_type: "image/jpeg"
+    )
+  end
+
+  def avatar_submit_labels
+    Nokogiri::HTML(response.body).css("#avatar_section button").map { _1.text.strip }
+  end
 end

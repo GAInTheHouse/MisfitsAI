@@ -40,6 +40,16 @@ Feature: Avatar generation
   Scenario: Saved face photos replace the selfie upload
     Given I have saved face photos
     And I visit "/profile"
-    Then I should see "Generate avatar"
+    Then I should see the exact button "Generate avatar"
+    And I should not see the exact button "Regenerate avatar"
+    And I should not see "Regenerating replaces the current picture."
     And I should not see "Upload a selfie"
     And I should not see the selfie file field
+
+  Scenario: A ready avatar offers to regenerate
+    Given I have an avatar
+    And I visit "/profile"
+    Then I should see the exact button "Regenerate avatar"
+    And I should not see the exact button "Generate avatar"
+    And I should see "Your illustrated avatar is ready."
+    And I should see "Regenerating replaces the current picture."
