@@ -49,3 +49,4 @@ Feature: Weekly Outfit Planning
     And I pick "Gym" for Wednesday
     Then Wednesday should be saved as "gym"
     And my week plan source should be "manual"
+    And I should see Wednesday's day legend
