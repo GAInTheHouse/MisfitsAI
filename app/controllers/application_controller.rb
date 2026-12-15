@@ -15,6 +15,7 @@ class ApplicationController < ActionController::Base
     @current_nav ||= begin
       path = request.path
       return :wardrobe if path.start_with?("/wardrobe", "/garments")
+      return :shop if path == "/shop" || path.start_with?("/shop/")
       return :calendar if path.start_with?("/week_plan", "/calendar_sync")
       return :outfits if path.start_with?("/outfits", "/outfit_previews", "/weather")
       return :profile if path.start_with?("/profile", "/onboarding", "/measurements", "/avatar", "/face_references")
