@@ -1,0 +1,9 @@
+<% if user_signed_in? %>
+  <p class="text-sm">
+    <%= link_to "Home", root_path, class: "underline" %>
+  </p>
+<% else %>
+  <p class="text-sm text-[var(--muted)]">
+    <%= link_to "Back to Welcome", root_path, class: "underline" %> · <%= link_to "Sign in", new_user_session_path, class: "underline" %>
+  </p>
+<% end %>
