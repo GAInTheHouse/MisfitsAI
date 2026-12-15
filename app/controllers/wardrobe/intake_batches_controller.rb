@@ -52,7 +52,7 @@ module Wardrobe
       raw = params[:drafts]
       return {} unless raw.respond_to?(:to_unsafe_h)
 
-      fields = %w[selected name category brand size color_primary price]
+      fields = %w[selected name category brand size color_primary formality price]
       raw.to_unsafe_h.to_h { |id, values| [ id.to_s, values.respond_to?(:to_h) ? values.to_h.slice(*fields) : {} ] }
     end
   end

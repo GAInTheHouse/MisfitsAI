@@ -4,7 +4,8 @@ module Wardrobe
   module PhotoIntake
     # Adds the selected drafts of a photo batch to the wardrobe (design doc 6.6 "Commit").
     #
-    #   Commit.call(batch:, edits: { draft_id => { "selected" =>, "name" =>, "category" => } })
+    #   Commit.call(batch:, edits: { draft_id => { "selected" =>, "name" =>, "category" =>,
+    #                                              "color_primary" =>, "formality" => } })
     #   # => Array<Garment> (empty when nothing is left to add); raises ActiveRecord::RecordInvalid
     #
     # - Runs under a lock on the batch and only uses committable drafts, so committing twice (double click,
@@ -16,7 +17,7 @@ module Wardrobe
     #   AI call serves both. A delayed GenerateGarmentImageJob is the safety net if that job never delivers
     #   (failure, crash, purge): it finds the garment ready and stops, or makes the image itself.
     class Commit
-      EDITABLE = %w[name category].freeze
+      EDITABLE = %w[name category color_primary formality].freeze
       SAFETY_NET_DELAY = 10.minutes # matches the image jobs' concurrency window
 
       def self.call(batch:, edits: {})
@@ -32,7 +33,9 @@ module Wardrobe
         garments = []
         needs_image = []
         @batch.with_lock do
-          Wardrobe::DraftEdits.apply(batch: @batch, edits: @edits, fields: EDITABLE)
+          Wardrobe::DraftEdits.apply(batch: @batch, edits: @edits, fields: EDITABLE) do |_draft, changes|
+            changes["color_primary"] = changes["color_primary"]&.downcase if changes.key?("color_primary")
+          end
           @batch.garment_drafts.committable.ordered.lock.each do |draft|
             garment = Garment.create!(draft.garment_attributes.merge(user: @batch.user, source: "photo",
                                                                      image_status: image_status_for(draft)))
