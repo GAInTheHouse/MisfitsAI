@@ -4,7 +4,7 @@
       <h1 class="text-2xl font-bold text-gray-900">Shop to Complete Your Wardrobe</h1>
       <% latest_refresh = @recommendations.map { |r| r.context_signals&.dig("refreshed_at") }.compact.max %>
       <% if latest_refresh.present? %>
-        <p class="text-xs text-gray-500 mt-1">Last refreshed: <%= Time.zone.parse(latest_refresh).strftime("%I:%M:%S %p") rescue latest_refresh %></p>
+        <p class="text-xs text-gray-500 mt-1">Last refreshed: <%= Time.zone.parse(latest_refresh).strftime("%b %-d, %Y, %-I:%M %p %Z") rescue latest_refresh %></p>
       <% end %>
       <p class="text-sm text-gray-600 mt-1">
         High-impact pieces tailored to your wardrobe gaps, style preferences, and upcoming calendar.
@@ -28,12 +28,6 @@
   <% else %>
     <div class="space-y-8">
       <% @recommendations.each do |rec| %>
-        <% placeholder_src = begin
-             begin; asset_path("placeholders/#{rec.category}.jpg"); rescue StandardError; asset_path("placeholders/#{rec.category}.png"); end
-           rescue StandardError
-             nil
-           end %>
-
         <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-5 border-b border-gray-100">
             <div class="min-w-0">
@@ -71,33 +65,20 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
             <% rec.options.each_with_index do |opt, idx| %>
-              <% raw_img = opt["image_url"].to_s
-                 img_src = if raw_img.start_with?("/assets/")
-                             begin
-                               asset_path(raw_img.sub(/\A\/assets\//, ""))
-                             rescue StandardError
-                               raw_img
-                             end
-                           elsif raw_img.present?
-                             raw_img
-                           else
-                             placeholder_src
-                           end %>
-
               <div class="rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col justify-between shadow-2xs">
                 <div>
                   <div class="w-full h-44 bg-gray-100 overflow-hidden flex items-center justify-center relative">
-                  <% if opt["image_url"].present? && opt["image_url"].start_with?("http://", "https://") %>
+                  <% if opt["image_url"].to_s.start_with?("http://", "https://") %>
                     <img src="<%= opt["image_url"] %>"
                          alt="<%= opt["name"] %>"
                          loading="lazy"
                          class="w-full h-full object-contain p-2 bg-white"
                          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                     <div class="hidden w-full h-full">
-                      <%= shop_category_svg(opt["category"].presence || rec.category) %>
+                      <%= shop_option_svg(opt, rec.category) %>
                     </div>
                   <% else %>
-                    <%= shop_category_svg(opt["category"].presence || rec.category) %>
+                    <%= shop_option_svg(opt, rec.category) %>
                   <% end %>
                 </div>
 

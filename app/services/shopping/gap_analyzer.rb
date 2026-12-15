@@ -3,6 +3,15 @@
 module Shopping
   class GapAnalyzer
     MAX_RECOMMENDATIONS = 5
+    DATE_NIGHT_FORMALITIES = %w[casual smart_casual].freeze
+    PIECE_LABELS = {
+      "shoes" => "shoes",
+      "top" => "tops",
+      "bottom" => "bottoms",
+      "outerwear" => "outerwear",
+      "accessory" => "accessories",
+      "dress" => "dresses"
+    }.freeze
 
     def self.call(user:)
       new(user:).call
@@ -17,11 +26,13 @@ module Shopping
     end
 
     def call
-      Shopping::Catalog.all
+      ranked = Shopping::Catalog.all
         .reject { |item| satisfied?(item) }
         .map { |item| score_gap(item) }
+        .reject { |scored| scored[:options].blank? }
         .sort_by { |scored| -scored[:impact_score] }
-        .first(MAX_RECOMMENDATIONS)
+
+      select_recommendations(ranked)
     end
 
     private
@@ -35,24 +46,24 @@ module Shopping
       reasons = []
       signals = { "wardrobe_count" => @garments.size }
 
+      category_count = @garments.count { |g| g.category == item[:category] }
+      if category_count.zero?
+        score += 10
+        reasons << "You currently have no #{piece_label(item[:category])} in your wardrobe"
+      else
+        reasons << "Pairs across your #{@garments.size} existing pieces to unlock new outfits"
+      end
+
       if @event_counts["work_meeting"].to_i >= 2 && item[:occasions].include?("work_meeting")
         score += 12
         reasons << "You have #{@event_counts['work_meeting']} work meetings on your calendar"
         signals["work_meetings"] = @event_counts["work_meeting"]
       end
 
-      if @event_counts["date_night"].to_i >= 1 && item[:occasions].include?("date_night")
+      if date_night_gap?(item)
         score += 6
         reasons << "Elevates your upcoming date night looks"
         signals["date_nights"] = @event_counts["date_night"]
-      end
-
-      category_count = @garments.count { |g| g.category == item[:category] }
-      if category_count.zero?
-        score += 10
-        reasons << "You currently have no #{item[:category]} pieces in your wardrobe"
-      else
-        reasons << "Pairs across your #{pairable_count(item)} existing pieces to unlock new outfits"
       end
 
       if avoided_colors.include?(item[:color_primary])
@@ -76,9 +87,33 @@ module Shopping
       }
     end
 
-    def pairable_count(item)
-      other_categories = Garment::CATEGORIES - [ item[:category] ]
-      [ @garments.count { |g| other_categories.include?(g.category) }, 1 ].max
+    def select_recommendations(ranked)
+      picked = []
+      accessory_kept = false
+
+      ranked.each do |scored|
+        break if picked.size >= MAX_RECOMMENDATIONS
+
+        if scored[:item][:category] == "accessory"
+          next if accessory_kept
+
+          accessory_kept = true
+        end
+
+        picked << scored
+      end
+
+      picked
+    end
+
+    def date_night_gap?(item)
+      @event_counts["date_night"].to_i >= 1 &&
+        item[:occasions].include?("date_night") &&
+        DATE_NIGHT_FORMALITIES.include?(item[:formality])
+    end
+
+    def piece_label(category)
+      PIECE_LABELS.fetch(category.to_s, category.to_s)
     end
 
     def filter_and_rank_options(options)
@@ -89,7 +124,6 @@ module Shopping
       filtered = options.select do |opt|
         target_gender.nil? || opt["gender"] == "unisex" || opt["gender"] == target_gender
       end
-      filtered = options if filtered.empty?
 
       filtered.sort_by do |opt|
         brand_match = fav_brands.include?(opt["brand"].to_s.downcase) ? 0 : 1
