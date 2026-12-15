@@ -34,6 +34,7 @@ RSpec.describe "Today's outfits timeline (issue #8)", type: :request do
     expect(items.map { _1.at_css(".pill").text }).to eq([ "Gym", "Work meeting" ])
     expect(items[1].text).to include("10:00 AM", "11:00 AM", "Morning: Standup", "Change after your workout.")
     expect(html.text).to include("2 outfits today")
+    expect(html.text).not_to include("ready to wash")
   end
 
   it "shows another day of the week and links to its neighbours" do
@@ -91,7 +92,9 @@ RSpec.describe "Today's outfits timeline (issue #8)", type: :request do
     shirt.update!(laundry_status: "in_laundry")
     outfit(date: Date.new(2026, 10, 21), event_type: "casual")
     get today_outfits_path
-    expect(Nokogiri::HTML(response.body).at_css(".timeline-segment").text).to include("Oxford Shirt", "In laundry")
+    segment = Nokogiri::HTML(response.body).at_css(".timeline-segment").text
+    expect(segment).to include("Oxford Shirt", "In laundry")
+    expect(segment).not_to include("ready to wash")
   end
 
   let(:reading) do
@@ -160,11 +163,127 @@ RSpec.describe "Today's outfits timeline (issue #8)", type: :request do
     it "toggles worn and re-renders the segment for Turbo" do
       patch wear_outfit_path(rec), as: :turbo_stream
       expect(rec.reload.worn_at).to eq(Time.current)
-      expect(response.body).to include(%(target="timeline_outfit_recommendation_#{rec.id}"), "Worn ✓ (undo)")
+      expect(shirt.reload).to be_in_laundry
+      expect(shirt.wears_since_wash).to eq(1)
+      expect(response.body).to include(
+        %(target="timeline_outfit_recommendation_#{rec.id}"),
+        %(target="flash"),
+        "Worn ✓ (undo)",
+        "Oxford Shirt is ready to wash after 1 wear"
+      )
 
       patch wear_outfit_path(rec)
       expect(rec.reload.worn_at).to be_nil
+      expect(shirt.reload).to be_clean
+      expect(shirt.wears_since_wash).to eq(0)
       expect(response).to redirect_to(today_outfits_path(date: "2026-10-21"))
+      expect(flash[:notice]).to eq("Undid that wear. Oxford Shirt is clean again (0 of 1).")
+      follow_redirect!
+      expect(response.body).not_to include("ready to wash")
+    end
+
+    it "explains a top that hit its wash limit and a bottom that stayed clean" do
+      tee = create(:garment, :top, user:, name: "Striped T Shirt")
+      shorts = create(:garment, :bottom, user:, name: "Pink Shorts")
+      monday = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 19), top: tee, bottom: shorts)
+
+      patch wear_outfit_path(monday), as: :turbo_stream
+
+      expect(tee.reload).to be_in_laundry
+      expect(tee.wears_since_wash).to eq(1)
+      expect(shorts.reload).to be_clean
+      expect(shorts.wears_since_wash).to eq(1)
+      expect(response.body).to include(
+        %(target="flash"),
+        "Worn ✓ (undo)",
+        "Striped T Shirt is ready to wash after 1 wear",
+        "Pink Shorts is still clean (1 of 3)",
+        "Clean · 1/3 wears.",
+        "In laundry — ready to wash after 1 wear.",
+        %(href="#{wear_history_path}")
+      )
+
+      patch wear_outfit_path(monday), as: :turbo_stream
+
+      expect(tee.reload).to be_clean
+      expect(tee.wears_since_wash).to eq(0)
+      expect(shorts.reload).to be_clean
+      expect(shorts.wears_since_wash).to eq(0)
+      expect(flash[:notice]).to eq("Undid that wear. Striped T Shirt is clean again (0 of 1).")
+      expect(response.body).to include("I wore this")
+      expect(response.body).not_to include("ready to wash")
+    end
+
+    it "redirects a non-Turbo confirm with the same notice" do
+      shorts = create(:garment, :bottom, user:, name: "Pink Shorts")
+      paired = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 20), top: shirt, bottom: shorts)
+
+      patch wear_outfit_path(paired)
+
+      expect(response).to redirect_to(today_outfits_path(date: "2026-10-20"))
+      expect(flash[:notice]).to eq(
+        "Oxford Shirt is ready to wash after 1 wear. Pink Shorts is still clean (1 of 3). " \
+        "Undo if you didn't wear this, or mark it washed in Laundry & wear history."
+      )
+      follow_redirect!
+      expect(response.body).to include("ready to wash after 1 wear", "Clean · 1/3 wears.", "Laundry &amp; wear history")
+    end
+
+    it "names every piece that crossed its limit, including a bottom and a dress" do
+      dress = create(:garment, :dress, user:, name: "Linen Dress")
+      shorts = create(:garment, :bottom, user:, name: "Pink Shorts", wash_threshold: 1)
+      first = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 19), segment_index: 1, dress:, bottom: shorts)
+      second = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 20), segment_index: 1, dress:, bottom: shorts)
+
+      patch wear_outfit_path(first), as: :turbo_stream
+
+      expect(shorts.reload).to be_in_laundry
+      expect(dress.reload).to be_clean
+      expect(dress.wears_since_wash).to eq(1)
+      expect(flash[:notice]).to include("Pink Shorts is ready to wash after 1 wear")
+      expect(flash[:notice]).to include("Linen Dress is still clean (1 of 2)")
+      expect(flash[:notice]).not_to include("Linen Dress is ready to wash")
+
+      patch wear_outfit_path(second), as: :turbo_stream
+
+      expect(dress.reload).to be_in_laundry
+      expect(dress.wears_since_wash).to eq(2)
+      expect(flash[:notice]).to include("Linen Dress is ready to wash after 2 wears")
+      expect(flash[:notice]).not_to include("Pink Shorts is ready to wash")
+      expect(flash[:notice]).not_to include("still clean")
+    end
+
+    it "does not say this click sent a piece that was already in the laundry" do
+      shorts = create(:garment, :bottom, user:, name: "Pink Shorts", laundry_status: "in_laundry")
+      dirty = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 19), segment_index: 2, bottom: shorts)
+
+      patch wear_outfit_path(dirty), as: :turbo_stream
+
+      expect(shorts.reload).to be_in_laundry
+      expect(shorts.wears_since_wash).to eq(1)
+      expect(flash[:notice]).to eq("Marked as worn. Nothing is due for laundry yet.")
+      expect(response.body).to include("In laundry")
+      expect(response.body).not_to include("ready to wash")
+    end
+
+    it "does not call a clean piece restored when the wear never reached the limit" do
+      shorts = create(:garment, :bottom, user:, name: "Pink Shorts")
+      only_shorts = create(:outfit_recommendation, week_plan: plan, date: Date.new(2026, 10, 19), segment_index: 3, bottom: shorts)
+
+      patch wear_outfit_path(only_shorts), as: :turbo_stream
+
+      expect(shorts.reload).to be_clean
+      expect(flash[:notice]).to eq("Marked as worn. Nothing is due for laundry yet.")
+      expect(response.body).to include("Clean · 1/3 wears.")
+      expect(response.body).not_to include("ready to wash")
+
+      patch wear_outfit_path(only_shorts), as: :turbo_stream
+
+      expect(shorts.reload).to be_clean
+      expect(shorts.wears_since_wash).to eq(0)
+      expect(flash[:notice]).to eq("Undid that wear.")
+      expect(response.body).not_to include("clean again")
+      expect(response.body).not_to include("ready to wash")
     end
 
     it "does not restore the timeline dot when a single outfit is marked worn" do

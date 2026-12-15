@@ -18,15 +18,32 @@ class OutfitRecommendation < ApplicationRecord
   def worn? = worn_at.present?
   def garments_in_display_order = [ outerwear, top, dress, bottom, shoes ].compact
 
+  # Garments whose laundry_status changed on this toggle, in display order.
   def toggle_worn!
+    flips = []
     transaction do
       if worn?
-        garments_in_display_order.each { |g| g.undo_wear!(outfit_recommendation: self) }
+        flips = laundry_status_flips(undo: true)
         update!(worn_at: nil)
       else
         update!(worn_at: Time.current)
-        garments_in_display_order.each { |g| g.record_wear!(worn_on: date, outfit_recommendation: self) }
+        flips = laundry_status_flips(undo: false)
       end
+    end
+    flips
+  end
+
+  private
+
+  def laundry_status_flips(undo:)
+    garments_in_display_order.filter_map do |garment|
+      before = garment.laundry_status
+      if undo
+        garment.undo_wear!(outfit_recommendation: self)
+      else
+        garment.record_wear!(worn_on: date, outfit_recommendation: self)
+      end
+      garment if garment.laundry_status != before
     end
   end
 end

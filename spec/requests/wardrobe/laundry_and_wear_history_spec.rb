@@ -15,9 +15,12 @@ RSpec.describe "Laundry and Wear History", type: :request do
     expect(top.reload).to be_in_laundry
     expect(top.cost_per_wear_cents).to eq(5000)
     expect(bottom.reload).to be_clean
+    expect(flash[:notice]).to include("Linen Shirt is ready to wash after 1 wear")
+    expect(flash[:notice]).to include("Tan Trousers is still clean (1 of 3)")
 
     patch wear_outfit_path(outfit)
     expect(top.reload).to be_clean
+    expect(flash[:notice]).to include("Linen Shirt is clean again (0 of 1)")
 
     patch laundry_garment_path(top)
     get wear_history_path

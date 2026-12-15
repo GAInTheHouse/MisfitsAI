@@ -10,6 +10,7 @@ Feature: Laundry tracking and wear history
       | Navy Chinos  | bottom   | casual    |
     And today has a planned casual outfit with "White Oxford" and "Navy Chinos"
     When I visit today's outfits and confirm wearing the outfit
+    Then today's outfits should explain that "White Oxford" is ready to wash and "Navy Chinos" is still clean
     And I visit the wear history page
     Then I should see "White Oxford" in the laundry basket
     When I mark "White Oxford" as washed

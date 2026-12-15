@@ -26,6 +26,15 @@ When("I visit the wear history page") do
   visit wear_history_path
 end
 
+Then("today's outfits should explain that {string} is ready to wash and {string} is still clean") do |ready_name, clean_name|
+  ready = @user.garments.find_by!(name: ready_name)
+  clean = @user.garments.find_by!(name: clean_name)
+  expect(page).to have_content("#{ready.name} is ready to wash after #{ready.wash_limit_phrase}")
+  expect(page).to have_content("#{clean.name} is still clean (#{clean.wears_since_wash} of #{clean.effective_wash_threshold})")
+  expect(page).to have_content("Clean · #{clean.wears_since_wash}/#{clean.effective_wash_threshold}")
+  expect(page).to have_link("Laundry & wear history", href: wear_history_path)
+end
+
 Then("I should see {string} in the laundry basket") do |name|
   expect(page).to have_content("Laundry Basket (1)")
   expect(page).to have_content(name)
