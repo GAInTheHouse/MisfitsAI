@@ -4,10 +4,10 @@
   ["medium_dark", "Medium Dark", "#8D4A24"], ["dark", "Dark", "#4A2515"]
 ] %>
 <% color_swatches = [
-  ["black", "#111111"], ["white", "#F5F5F0"], ["grey", "#9E9E9E"],
-  ["navy", "#1A2E5C"], ["blue", "#2979FF"], ["green", "#2E7D32"],
-  ["olive", "#6D6E32"], ["brown", "#795548"], ["beige", "#D4B896"],
-  ["red", "#C62828"], ["pink", "#E91E8C"], ["yellow", "#F9A825"]
+  ["black", "Black", "#111111"], ["white", "White", "#F5F5F0"], ["grey", "Grey", "#9E9E9E"],
+  ["navy", "Navy", "#1A2E5C"], ["blue", "Blue", "#2979FF"], ["green", "Green", "#2E7D32"],
+  ["olive", "Olive", "#6D6E32"], ["brown", "Brown", "#795548"], ["beige", "Beige", "#D4B896"],
+  ["red", "Red", "#C62828"], ["pink", "Pink", "#E91E8C"], ["yellow", "Yellow", "#F9A825"]
 ] %>
 
 <div class="card">
@@ -50,35 +50,26 @@
       </div>
     </div>
 
-    <div class="mb-4">
-      <label class="block text-sm font-medium mb-2">Favorite colors</label>
-      <div class="flex flex-wrap gap-2">
-        <% color_swatches.each do |key, hex| %>
-          <label class="cursor-pointer text-xs text-center w-10" title="<%= key.humanize %> (favorite)">
-            <input type="checkbox" name="user_profile[favorite_colors][]" value="<%= key %>"
-              class="sr-only" <%= "checked" if Array(profile.favorite_colors).include?(key) %>
-              data-action="change->shared--dirty-form#changed" />
-            <span class="swatch block w-7 h-7 rounded-full border-2 mx-auto"
-              style="background:<%= hex %>;"></span>
-          </label>
-        <% end %>
-      </div>
-    </div>
-
-    <div class="mb-4">
-      <label class="block text-sm font-medium mb-2">Avoided colors</label>
-      <div class="flex flex-wrap gap-2">
-        <% color_swatches.each do |key, hex| %>
-          <label class="cursor-pointer text-xs text-center w-10" title="<%= key.humanize %> (avoided)">
-            <input type="checkbox" name="user_profile[avoided_colors][]" value="<%= key %>"
-              class="sr-only" <%= "checked" if Array(profile.avoided_colors).include?(key) %>
-              data-action="change->shared--dirty-form#changed" />
-            <span class="swatch block w-7 h-7 rounded-full border-2 mx-auto"
-              style="background:<%= hex %>;"></span>
-          </label>
-        <% end %>
-      </div>
-    </div>
+    <% [
+      ["Favorite colors", "favorite", "user_profile[favorite_colors][]", Array(profile.favorite_colors)],
+      ["Avoided colors", "avoided", "user_profile[avoided_colors][]", Array(profile.avoided_colors)]
+    ].each do |heading, role, input_name, selected| %>
+      <fieldset class="border-0 p-0 min-w-0 mb-4">
+        <legend class="block text-sm font-medium mb-2"><%= heading %></legend>
+        <div class="flex flex-wrap gap-2">
+          <% color_swatches.each do |key, label, hex| %>
+            <label class="cursor-pointer text-xs text-center w-14" title="<%= "#{label} (#{role})" %>">
+              <input type="checkbox" name="<%= input_name %>" value="<%= key %>"
+                class="sr-only" <%= "checked" if selected.include?(key) %>
+                data-action="change->shared--dirty-form#changed" />
+              <span class="swatch<%= " swatch-contrast" if key == "white" %> block w-7 h-7 rounded-full border-2 mx-auto mb-1"
+                style="background:<%= hex %>;"></span>
+              <%= label %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
 
     <div data-shared--dirty-form-target="bar" hidden class="flex gap-2 pt-2">
       <button type="submit" class="btn-primary py-1.5 px-4 text-sm">Save</button>

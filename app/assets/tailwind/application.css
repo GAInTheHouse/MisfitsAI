@@ -94,6 +94,10 @@
   border-color: var(--line);
 }
 
+.swatch-contrast {
+  border-color: var(--muted);
+}
+
 label:has(input:checked) .swatch {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--panel-strong), 0 0 0 4px var(--accent);

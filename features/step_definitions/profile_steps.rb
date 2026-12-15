@@ -114,6 +114,41 @@ Then("the {string} avoided color swatch should be highlighted before saving") do
   end
 end
 
+# Issue #122: favorite and avoided color names, and a visible white ring.
+Then("each profile color row shows these names under the dots:") do |table|
+  names = table.raw.flatten.map(&:strip)
+  within "#profile_style" do
+    [ "Favorite colors", "Avoided colors" ].each do |legend|
+      within(:fieldset, legend) do
+        names.each do |name|
+          field = find_field(name, type: "checkbox", visible: :all)
+          label = field.find(:xpath, "ancestor::label[1]")
+          expect(label).to have_css("span.swatch.mb-1")
+          expect(label.text).to eq(name)
+          expect(field.value).to eq(name.downcase)
+        end
+      end
+    end
+  end
+end
+
+Then("the unchecked white swatches should have a darker border") do
+  within "#profile_style" do
+    %w[favorite avoided].each do |role|
+      swatch = find("label[title='White (#{role})'] .swatch")
+      expect(swatch.evaluate_script("getComputedStyle(this).borderColor")).to eq("rgb(111, 112, 107)")
+    end
+  end
+end
+
+Then("the {string} favorite color should submit {string}") do |color, value|
+  within "#profile_style" do
+    input = find("label[title='#{color} (favorite)'] input", visible: :all)
+    expect(input.value).to eq(value)
+    expect(input).to be_checked
+  end
+end
+
 # Issue #56: shoe size and its sizing system.
 When("I enter {string} as my shoe size in the {string} system") do |size, system|
   within "#profile_sizes" do
