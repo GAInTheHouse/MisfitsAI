@@ -143,4 +143,19 @@ RSpec.describe Avatars::GenerateAvatarJob, type: :job do
     profile.reload
     expect(profile.pending_selfie).not_to be_attached
   end
+
+  it "keeps the pending selfie when the portrait waits for the image spacing" do
+    profile.pending_selfie.attach(jpeg)
+    profile.update!(avatar_status: "pending")
+    create(:ai_call, kind: "garment_image", created_at: Time.current)
+
+    with_env("IMAGE_GEN_SPACING_SEC" => "35") do
+      expect { described_class.perform_now(profile.id) }.to have_enqueued_job(described_class).with(profile.id)
+    end
+
+    expect(Ai::Client::Fake.calls).to be_empty
+    profile.reload
+    expect(profile.pending_selfie).to be_attached
+    expect(profile.avatar_status).to eq("pending")
+  end
 end

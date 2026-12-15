@@ -24,11 +24,14 @@
   <% end %>
 
   <% if attachments.size < Profiles::FaceReferences::LIMIT %>
-    <%= form_with url: face_references_path, method: :post, multipart: true, data: { turbo: false }, class: "space-y-3" do %>
+    <%= form_with url: face_references_path, method: :post, multipart: true, class: "space-y-3",
+          data: { turbo: false, controller: "shared--file-upload", shared__file_upload_mode_value: "message",
+                  action: "submit->shared--file-upload#submit" } do %>
       <label for="face_reference_photos" class="block text-sm font-medium">Photos of your face</label>
       <%= file_field_tag "photos[]", multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic",
             id: "face_reference_photos", class: "file-input" %>
-      <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm">Save photos</button>
+      <p class="text-sm" data-shared--file-upload-target="status" role="status" hidden></p>
+      <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm" data-shared--file-upload-target="submit">Save photos</button>
     <% end %>
   <% else %>
     <p class="text-sm text-[var(--muted)]">You have <%= Profiles::FaceReferences::LIMIT %> photos saved. Remove one to add another.</p>

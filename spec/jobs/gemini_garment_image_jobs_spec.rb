@@ -54,18 +54,25 @@ RSpec.describe "Gemini garment images in jobs" do
       expect(garment.reload.image_status).to eq("placeholder")
     end
 
-    it "fails with one error row and no success row when the image is not decodable" do
+    it "retries once when the image is not decodable, then fails with no success row" do
       stub_request(:post, gemini).to_return(status: 200, body: JSON.generate(candidates: [ { content: { parts: [
         { inlineData: { mimeType: "image/png", data: Base64.strict_encode64(png[0, png.bytesize / 2]) } }
       ] } } ]))
-      expect { described_class.perform_now(garment.id) }.to raise_error(Ai::InvalidResponseError)
+      expect { described_class.perform_now(garment.id) }.to have_enqueued_job(described_class).with(garment.id)
+      expect(garment.reload.image_status).to eq("pending")
+      expect(AiCall.order(:created_at).pluck(:status, :images_out, :est_cost_cents)).to eq([ [ "error", 0, 0 ] ])
+
+      perform_enqueued_jobs
       expect(garment.reload.image_status).to eq("failed")
-      expect(AiCall.pluck(:status, :images_out, :est_cost_cents)).to eq([ [ "error", 0, 0 ] ])
+      expect(AiCall.order(:created_at).pluck(:status, :images_out, :est_cost_cents)).to eq([ [ "error", 0, 0 ], [ "error", 0, 0 ] ])
     end
 
-    it "fails visibly (Retry image) on a text-only response" do
+    it "retries a text-only response once, then fails so the card offers Retry image" do
       stub_request(:post, gemini).to_return(status: 200, body: JSON.generate(candidates: [ { finishReason: "STOP", content: { parts: [ { text: "no" } ] } } ]))
-      expect { described_class.perform_now(garment.id) }.to raise_error(Ai::InvalidResponseError)
+      expect { described_class.perform_now(garment.id) }.to have_enqueued_job(described_class).with(garment.id)
+      expect(garment.reload.image_status).to eq("pending")
+
+      perform_enqueued_jobs
       expect(garment.reload.image_status).to eq("failed")
     end
   end
@@ -100,15 +107,17 @@ RSpec.describe "Gemini garment images in jobs" do
       expect(request).to have_been_made.once
     end
 
-    it "leaves a committable draft with the placeholder when the image is not an image" do
+    it "retries a response that is not an image once, then leaves a committable placeholder" do
       stub_request(:post, gemini).to_return(status: 200, body: JSON.generate(candidates: [ { content: { parts: [
         { inlineData: { mimeType: "image/png", data: Base64.strict_encode64("not an image") } }
       ] } } ]))
-      # The job's catch-all finishes the draft, then re-raises so the failure is recorded (existing behaviour).
-      expect { described_class.perform_now(draft.id) }.to raise_error(Ai::InvalidResponseError)
+      expect { described_class.perform_now(draft.id) }.to have_enqueued_job(described_class).with(draft.id)
+      expect(draft.reload).to be_pending
+
+      perform_enqueued_jobs
       expect(draft.reload).to have_attributes(status: "ready", error: "Product image unavailable")
       expect(draft).to be_committable
-      expect(AiCall.pluck(:status)).to eq([ "error" ])
+      expect(AiCall.order(:created_at).pluck(:status)).to eq(%w[error error])
     end
 
     it "leaves a committable draft with the placeholder on a safety block" do

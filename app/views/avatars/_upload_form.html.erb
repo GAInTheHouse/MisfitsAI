@@ -1,5 +1,6 @@
 <%= form_with url: avatar_path, method: :post, multipart: true,
-      data: { turbo: false } do |f| %>
+      data: { turbo: false, controller: "shared--file-upload", shared__file_upload_mode_value: "message",
+              action: "submit->shared--file-upload#submit" } do |f| %>
   <div class="flex flex-col gap-3">
     <% if profile.face_references.attached? %>
       <p class="text-sm text-[var(--muted)]">We'll use the photos of you already saved.</p>
@@ -13,6 +14,7 @@
     <% if flash[:avatar_error].present? %>
       <p class="text-red-600 text-sm"><%= flash[:avatar_error] %></p>
     <% end %>
-    <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm">Generate avatar</button>
+    <p class="text-sm" data-shared--file-upload-target="status" role="status" hidden></p>
+    <button type="submit" class="btn-primary w-fit py-1.5 px-4 text-sm" data-shared--file-upload-target="submit">Generate avatar</button>
   </div>
 <% end %>

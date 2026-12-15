@@ -2,6 +2,8 @@
 
 module Avatars
   class OutfitPreviewJob < ApplicationJob
+    include ImageCallPacing
+
     queue_as :ai_images
 
     rescue_from(StandardError) do |e|
@@ -28,6 +30,8 @@ module Avatars
       strategy    = nil
 
       unless ai_disabled_or_quota_exceeded?(user)
+        return if defer_image_call?
+
         jpeg, strategy = try_imagen_subject(rec, profile, user, outfit_desc)
         jpeg, strategy = try_gemini_image(rec, profile, user, outfit_desc) unless jpeg
       end

@@ -20,6 +20,8 @@ RSpec.describe "Avatar", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('turbo-frame id="profile_avatar"', "Upload a selfie")
+    expect(response.body).to include('data-shared--file-upload-mode-value="message"')
+    expect(response.body).to include('data-shared--file-upload-target="status"')
   end
 
   it "enqueues a portrait from an uploaded selfie" do

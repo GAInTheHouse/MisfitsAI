@@ -46,13 +46,16 @@ RSpec.describe "Vertex errors in jobs" do
       expect(garment.reload.image_status).to eq("placeholder")
     end
 
-    it "fails (not placeholder) for empty predictions without a safety reason" do
+    it "retries an empty prediction once, then fails (not placeholder)" do
       stub_request(:post, imagen).to_return(status: 200, body: JSON.generate(predictions: []))
-      expect { described_class.perform_now(garment.id) }.to raise_error(Ai::InvalidResponseError)
+      expect { described_class.perform_now(garment.id) }.to have_enqueued_job(described_class).with(garment.id)
+      expect(garment.reload.image_status).to eq("pending")
+
+      perform_enqueued_jobs
       expect(garment.reload.image_status).to eq("failed")
     end
 
-    it "retries a rate limit through retry_on (one request per attempt), then fails after three attempts" do
+    it "retries a rate limit through retry_on (one request per attempt), then fails after five attempts" do
       stub_request(:post, imagen).to_return(status: 429, body: google_error(429, "RESOURCE_EXHAUSTED"))
 
       described_class.perform_now(garment.id)
@@ -61,9 +64,9 @@ RSpec.describe "Vertex errors in jobs" do
       expect(garment.reload.image_status).to eq("pending")
 
       perform_enqueued_jobs { described_class.perform_later(garment.id) }
-      expect(a_request(:post, imagen)).to have_been_made.times(4) # 1 earlier + 3 attempts of the new job
+      expect(a_request(:post, imagen)).to have_been_made.times(6) # 1 earlier + 5 attempts of the new job
       expect(garment.reload.image_status).to eq("failed")
-      expect(AiCall.where(error_class: "Ai::RateLimitedError").count).to eq(4)
+      expect(AiCall.where(error_class: "Ai::RateLimitedError").count).to eq(6)
     end
   end
 

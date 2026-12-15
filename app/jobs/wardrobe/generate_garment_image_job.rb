@@ -4,7 +4,9 @@ module Wardrobe
   # Generates a product image for a garment (design doc 6.4), used by manual add, the starter import and
   # receipts. It always leaves the garment ready, placeholder or failed, never stuck pending (design doc 2.4).
   class GenerateGarmentImageJob < ApplicationJob
-    # Imagen calls run one at a time in production (config/queue.yml), which spaces them out.
+    include ImageCallPacing
+
+    # One thread keeps calls from overlapping. ImageCallPacer spaces them under the per-minute cap.
     queue_as :ai_images
 
     # At most one job per garment runs at a time (Solid Queue): a second one waits, then finds the image ready
@@ -17,7 +19,11 @@ module Wardrobe
       raise error
     end
 
-    retry_on Ai::TransientError, wait: :polynomially_longer, attempts: 3 do |job, _error|
+    # A 429 retries after the minute refills. Three-second and 18-second waits all land in the same minute.
+    retry_on Ai::TransientError, wait: 60.seconds, attempts: 5 do |job, _error|
+      job.send(:finish, "failed")
+    end
+    retry_on Ai::InvalidResponseError, wait: 60.seconds, attempts: 2 do |job, _error|
       job.send(:finish, "failed")
     end
 
@@ -29,6 +35,7 @@ module Wardrobe
     def perform(garment_id)
       @garment = Garment.find(garment_id)
       return if @garment.image.attached? && @garment.image_status == "ready" # already done; safe to rerun
+      return if defer_image_call?
 
       image = Ai::Client.current.generate_image(
         kind: :garment_image, prompt: Wardrobe::Prompts.garment_image(@garment), user: @garment.user

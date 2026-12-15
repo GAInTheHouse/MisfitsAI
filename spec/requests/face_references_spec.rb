@@ -13,6 +13,8 @@ RSpec.describe "Face references", type: :request do
 
     expect(response.body).to include('id="face_reference_photos"')
     expect(response.body).to include('name="photos[]"')
+    expect(response.body).to include('data-shared--file-upload-mode-value="message"')
+    expect(response.body).to include('data-shared--file-upload-target="status"')
   end
 
   it "saves a photo and shows it on the profile" do

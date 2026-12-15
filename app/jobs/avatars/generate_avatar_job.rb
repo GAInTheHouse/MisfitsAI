@@ -2,6 +2,8 @@
 
 module Avatars
   class GenerateAvatarJob < ApplicationJob
+    include ImageCallPacing
+
     queue_as :ai_images
 
     rescue_from(StandardError) do |error|
@@ -17,6 +19,10 @@ module Avatars
       profile = UserProfile.find(profile_id)
       if profile.avatar_status == "ready" && profile.avatar.attached?
         broadcast_avatar(profile)
+        return
+      end
+      if defer_image_call?
+        @keep_pending_selfie = true
         return
       end
 
@@ -40,7 +46,7 @@ module Avatars
       profile.update!(avatar_status: "ready", avatar_error: nil)
       broadcast_avatar(profile)
     ensure
-      purge_selfie(profile)
+      purge_selfie(profile) unless @keep_pending_selfie
     end
 
     private
