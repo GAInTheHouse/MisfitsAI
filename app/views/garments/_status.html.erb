@@ -9,7 +9,11 @@
       <p id="wardrobe_count" class="text-sm text-[var(--muted)]"><%= pluralize(count, "item") %></p>
     </div>
     <% if ready %>
-      <%= link_to "Next: plan your week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <% if Navigation.outfits_complete?(user) %>
+        <%= link_to "See this week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <% else %>
+        <%= link_to "Next: plan your week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <% end %>
     <% end %>
   </div>
   <% unless ready %>
