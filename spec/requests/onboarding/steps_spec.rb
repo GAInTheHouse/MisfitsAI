@@ -48,7 +48,7 @@ RSpec.describe "Onboarding steps", type: :request do
   it "saves optional measurements while leaving step 0 with Men's" do
     patch onboarding_path, params: {
       user_profile: { gender: "male", birthday: "1990-01-15" },
-      height_cm: "170", weight_kg: "65"
+      body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" }
     }
 
     expect(response).to redirect_to(onboarding_path)
@@ -60,7 +60,7 @@ RSpec.describe "Onboarding steps", type: :request do
   it "saves optional measurements while leaving step 0 with Non-binary" do
     patch onboarding_path, params: {
       user_profile: { gender: "other", birthday: "1990-01-15" },
-      height_cm: "170", weight_kg: "65"
+      body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" }
     }
 
     expect(response).to redirect_to(onboarding_path)
