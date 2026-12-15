@@ -4,65 +4,104 @@ require "rails_helper"
 
 RSpec.describe Navigation do
   describe ".build" do
-    subject(:progress) { described_class.build(user) }
+    def attach_setup_data(user)
+      create(:garment, user: user, category: "top")
+      create(:garment, user: user, category: "bottom")
+      create(:garment, user: user, category: "dress")
+      user.update!(google_calendar_connected_at: Time.current)
+      plan = create(:week_plan, user: user, week_start: Planner::Week.current_start(user), source: "demo")
+      create(:week_event, week_plan: plan, event_type: "work_meeting")
+      create(:outfit_recommendation, week_plan: plan)
+    end
 
-    let(:user) { create(:user) }
+    context "when onboarding_step is 0" do
+      let(:user) { create(:user, onboarding_step: 0) }
 
-    describe "wardrobe_complete" do
-      it "is false with no garments" do
-        expect(progress.wardrobe_complete).to be false
-      end
+      it "is false for every flag even with garments, a demo week, and a Google connection" do
+        attach_setup_data(user)
 
-      it "is false with only a top" do
-        create(:garment, user: user, category: "top")
-        expect(progress.wardrobe_complete).to be false
-      end
-
-      it "is true with a top and a bottom" do
-        create(:garment, user: user, category: "top")
-        create(:garment, user: user, category: "bottom")
-        expect(Navigation.build(user).wardrobe_complete).to be true
-      end
-
-      it "is true with just a dress" do
-        create(:garment, user: user, category: "dress")
-        expect(Navigation.build(user).wardrobe_complete).to be true
-      end
-
-      it "is false when top+bottom are hidden" do
-        create(:garment, user: user, category: "top", hidden_from_recommendations: true)
-        create(:garment, user: user, category: "bottom", hidden_from_recommendations: true)
-        expect(Navigation.build(user).wardrobe_complete).to be false
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: false,
+          wardrobe_complete: false,
+          calendar_complete: false,
+          outfits_complete: false
+        )
       end
     end
 
-    describe "calendar_complete" do
-      it "is false with no week plan" do
-        expect(progress.calendar_complete).to be false
-      end
+    context "when onboarding_step is 2" do
+      let(:user) { create(:user, onboarding_step: 2) }
 
-      it "is false when all events are none" do
-        plan = create(:week_plan, user: user, week_start: Planner::Week.current_start(user))
-        create(:week_event, week_plan: plan, event_type: "none")
-        expect(Navigation.build(user).calendar_complete).to be false
-      end
+      it "marks only the profile complete, even with that same setup data" do
+        attach_setup_data(user)
 
-      it "is true when at least one event is non-none for the current week" do
-        plan = create(:week_plan, user: user, week_start: Planner::Week.current_start(user))
-        create(:week_event, week_plan: plan, event_type: "work_meeting")
-        expect(Navigation.build(user).calendar_complete).to be true
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: true,
+          wardrobe_complete: false,
+          calendar_complete: false,
+          outfits_complete: false
+        )
       end
     end
 
-    describe "outfits_complete" do
-      it "is false with no recommendations" do
-        expect(progress.outfits_complete).to be false
-      end
+    context "when onboarding_step is 3" do
+      let(:user) { create(:user, onboarding_step: 3) }
 
-      it "is true when outfit recommendations exist" do
-        plan = create(:week_plan, user: user)
-        create(:outfit_recommendation, week_plan: plan)
-        expect(Navigation.build(user).outfits_complete).to be true
+      it "keeps the wardrobe open while the profile stays complete" do
+        attach_setup_data(user)
+
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: true,
+          wardrobe_complete: false,
+          calendar_complete: false,
+          outfits_complete: false
+        )
+      end
+    end
+
+    context "when onboarding_step is 4" do
+      let(:user) { create(:user, onboarding_step: 4) }
+
+      it "checks profile and wardrobe and leaves calendar and outfits open" do
+        attach_setup_data(user)
+
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: true,
+          wardrobe_complete: true,
+          calendar_complete: false,
+          outfits_complete: false
+        )
+      end
+    end
+
+    context "when onboarding_step is 5 and onboarding is not finished" do
+      let(:user) { create(:user, :onboarded_step_5) }
+
+      it "checks profile and wardrobe and leaves calendar and outfits open" do
+        attach_setup_data(user)
+
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: true,
+          wardrobe_complete: true,
+          calendar_complete: false,
+          outfits_complete: false
+        )
+      end
+    end
+
+    context "when onboarding is complete" do
+      let(:user) { create(:user, :onboarded) }
+
+      it "marks every flag complete with no garments and no week plan" do
+        expect(user.garments).to be_empty
+        expect(user.week_plans).to be_empty
+
+        expect(described_class.build(user)).to have_attributes(
+          profile_complete: true,
+          wardrobe_complete: true,
+          calendar_complete: true,
+          outfits_complete: true
+        )
       end
     end
   end
