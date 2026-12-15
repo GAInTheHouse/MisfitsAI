@@ -141,6 +141,36 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include("Please double-check", "Add selected")
     end
 
+    it "offers labeled color and formality fields, including a blank formality when none was detected" do
+      batch = ready_batch
+      flagged, blank = batch.garment_drafts.ordered
+      flagged.update!(attrs: flagged.attrs.merge("formality" => "smart_casual", "needs_confirmation" => true))
+
+      get wardrobe_photo_intake_path(batch)
+
+      doc = Nokogiri::HTML5(response.body)
+      [ flagged, blank.reload ].each do |draft|
+        article = doc.at_css("#garment_draft_#{draft.id}")
+        color_label = article.at_css("label[for='draft_#{draft.id}_color']")
+        expect(color_label.text).to eq("Color")
+        color = article.at_css("##{color_label["for"]}")
+        expect(color["name"]).to eq("drafts[#{draft.id}][color_primary]")
+        expect(color["value"]).to eq("blue")
+
+        formality_label = article.at_css("label[for='draft_#{draft.id}_formality']")
+        expect(formality_label.text).to eq("Formality")
+        formality = article.at_css("##{formality_label["for"]}")
+        expect(formality["name"]).to eq("drafts[#{draft.id}][formality]")
+        expect(formality.at_css("option[selected]")["value"]).to eq(draft.attrs["formality"].to_s)
+      end
+
+      expect(doc.at_css("#garment_draft_#{flagged.id}").text).to include("Please double-check")
+      blank_formality = doc.at_css("#draft_#{blank.id}_formality")
+      expect(blank_formality.at_css("option[selected]").text).to eq("Unknown")
+      expect(blank_formality.at_css("option[selected]")["value"]).to eq("")
+      expect(blank_formality.css("option[selected]").map(&:text)).not_to include("Casual")
+    end
+
     it "shows the error and Try again when failed" do
       batch = create(:intake_batch, :failed, user: user)
       get wardrobe_photo_intake_path(batch)
@@ -222,6 +252,39 @@ RSpec.describe "Photo intake", type: :request do
       expect(batch.garment_drafts.reload.map(&:status)).to all(eq("ready"))
     end
 
+    it "saves a corrected color and formality on the garment and the committed draft" do
+      batch = ready_batch(drafts: 1)
+      draft = batch.garment_drafts.first
+      post commit_wardrobe_intake_batch_path(batch), params: { drafts: {
+        draft.id => { selected: "1", color_primary: "Light Gray", formality: "business" }
+      } }
+
+      expect(user.garments.sole).to have_attributes(color_primary: "light gray", formality: "business", source: "photo")
+      expect(draft.reload.attrs).to include("color_primary" => "light gray", "formality" => "business")
+    end
+
+    it "clears color and formality when the review fields are blank" do
+      batch = ready_batch(drafts: 1)
+      draft = batch.garment_drafts.first
+      draft.update!(attrs: draft.attrs.merge("color_primary" => "blue", "formality" => "casual"))
+      post commit_wardrobe_intake_batch_path(batch), params: { drafts: {
+        draft.id => { selected: "1", color_primary: "", formality: "" }
+      } }
+
+      expect(user.garments.sole).to have_attributes(color_primary: nil, formality: nil)
+    end
+
+    it "rolls the batch back when formality is not a known key" do
+      batch = ready_batch
+      post commit_wardrobe_intake_batch_path(batch), params: { drafts: {
+        batch.garment_drafts.first.id => { formality: "fancy" }
+      } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(user.garments).to be_empty
+      expect(batch.garment_drafts.reload.map(&:status)).to all(eq("ready"))
+    end
+
     it "ignores edits for drafts of other batches" do
       other_draft = ready_batch(owner: create(:user), drafts: 1).garment_drafts.first
       post commit_wardrobe_intake_batch_path(ready_batch), params: { drafts: { other_draft.id => { name: "Hijacked" } } }
@@ -265,6 +328,12 @@ RSpec.describe "Photo intake", type: :request do
                                         headers: { "Accept" => "text/vnd.turbo-stream.html" }
       expect(draft.reload).to have_attributes(selected: false, name: "Blue Jeans", category: "bottom")
       expect(response.body).to include(%(target="garment_draft_#{draft.id}"))
+    end
+
+    it "updates color and formality" do
+      draft = ready_batch.garment_drafts.first
+      patch wardrobe_draft_path(draft), params: { draft: { color_primary: " Light Gray ", formality: "business" } }
+      expect(draft.reload.attrs).to include("color_primary" => "light gray", "formality" => "business")
     end
 
     it "refuses a committed draft" do
