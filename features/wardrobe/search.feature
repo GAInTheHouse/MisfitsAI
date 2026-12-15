@@ -61,10 +61,13 @@ Feature: Add a garment from an image search
     When I search for garments with keywords "white shirt"
     Then I should see "Garment search provider failed. Try again later."
 
+  @javascript
   Scenario: The search provider times out
     Given the image search times out
-    When I search for garments with keywords "white shirt"
-    Then I should see "Garment search request failed. Please retry."
+    When I search for garments with brand "Levi's" and keywords "501 jeans"
+    Then I should see "Search didn't respond. Your words are still here, so choose Search to try again."
+    And the "Brand" field should contain "Levi's"
+    And the "Keywords" field should contain "501 jeans"
 
   Scenario: Search is not configured
     Given image search is not configured
@@ -108,7 +111,7 @@ Feature: Add a garment from an image search
     Then the card for "Uniqlo Oxford Shirt White" should update to its imported image
 
   @javascript
-  Scenario: Search shows a searching status until results arrive, including a second search
+  Scenario: A slow search says it is searching, then the button reads Search again, including a second search
     Given the image search pauses before returning:
       | title                     | original                              | thumbnail                               | link                            |
       | Uniqlo Oxford Shirt White | https://images.example.com/oxford.jpg | https://images.example.com/oxford_t.jpg | https://shop.example.com/oxford |
@@ -123,6 +126,7 @@ Feature: Add a garment from an image search
     When the paused search responds
     Then I should see 4 search results
     And the pending search status should be hidden
+    And the search button should read "Search" again
     When I search again while the search is paused
     Then the search button should read "Searching…"
     And the search results frame should be busy
@@ -130,3 +134,4 @@ Feature: Add a garment from an image search
     When the paused search responds
     Then I should see 4 search results
     And the pending search status should be hidden
+    And the search button should read "Search" again

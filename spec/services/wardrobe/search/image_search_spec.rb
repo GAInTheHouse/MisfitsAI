@@ -204,12 +204,17 @@ RSpec.describe Wardrobe::Search::ImageSearch do
     it "reports a timeout as a failed request" do
       stub_request(:get, endpoint).to_timeout
       error = error_for { search }
-      expect([ error.user_message, error.status ]).to eq([ "Garment search request failed. Please retry.", :gateway_timeout ])
+      expect([ error.user_message, error.status ]).to eq([
+        "Search didn't respond. Your words are still here, so choose Search to try again.", :gateway_timeout
+      ])
     end
 
     it "reports a connection failure as a failed request" do
       stub_request(:get, endpoint).to_raise(Faraday::ConnectionFailed.new("connection refused"))
-      expect(error_for { search }.user_message).to eq("Garment search request failed. Please retry.")
+      error = error_for { search }
+      expect([ error.user_message, error.status ]).to eq([
+        "Search didn't respond. Your words are still here, so choose Search to try again.", :gateway_timeout
+      ])
     end
 
     it "reports invalid JSON and SerpAPI error answers as provider failures" do
