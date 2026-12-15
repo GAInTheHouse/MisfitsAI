@@ -36,6 +36,11 @@ When("I upload a non-image file on the Photo AI tab") do
   upload_photo(Rails.root.join("spec/fixtures/files/not_an_image.txt"))
 end
 
+When("I submit the outfit photo form without a file") do
+  expect(page).to have_css("#photo_intake_form", wait: 5)
+  within("#photo_intake_form") { click_button "Analyze photos of clothes" }
+end
+
 When("I deselect {string}") do |name|
   within(%(article.garment-draft[data-name="#{name}"])) { uncheck("Add this item") }
 end

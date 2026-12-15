@@ -172,6 +172,35 @@ Then("I should see the button {string}") do |label|
   expect(page).to have_button(label)
 end
 
+Then("the {string} button should be enabled") do |label|
+  expect(page).to have_button(label, disabled: false)
+end
+
+# Issue #118: the message is the next element under the control, and the browser has no native bubble to show.
+Then("the {string} field should explain {string} without a browser validation bubble") do |label, message|
+  alert = find("[role=alert]", text: message)
+  field = find_field(label)
+  field_id = field["id"]
+
+  expect(field_id).to be_present
+  expect(field.evaluate_script("this.validationMessage")).to eq("")
+  expect(field["aria-invalid"]).to eq("true")
+  expect(field["aria-describedby"].to_s.split).to include(alert["id"])
+  # Rails wraps an invalid model field in .field_with_errors. The alert is the next element under that box.
+  # evaluate_script must be an expression: Ferrum returns its value, so a const statement is a syntax error.
+  beside = field.evaluate_script(
+    "(this.closest('.field_with_errors') || this).nextElementSibling && (this.closest('.field_with_errors') || this).nextElementSibling.id"
+  )
+  expect(beside).to eq(alert["id"])
+  expect(field.evaluate_script("getComputedStyle(this).scrollMarginTop")).not_to eq("0px")
+  expect(page).to have_css("##{field_id}:focus")
+
+  fully_visible = field.evaluate_script(
+    "(function(){ var rect = this.getBoundingClientRect(); return rect.height > 0 && rect.top >= 8 && rect.bottom <= window.innerHeight - 8 }).call(this)"
+  )
+  expect(fully_visible).to be(true)
+end
+
 Then("I should see the tab {string}") do |label|
   expect(page).to have_css("[role=tab]", exact_text: label)
 end

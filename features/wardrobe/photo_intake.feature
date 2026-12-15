@@ -109,6 +109,14 @@ Feature: Add garments from an outfit photo
     Then I should see "Please upload a JPEG, PNG, WebP or HEIC image"
     And no AI analysis should have been requested
 
+  @javascript
+  Scenario: An empty outfit photo is explained on the file field
+    Given I am on the wardrobe page
+    When I open the "Photo AI" tab
+    And I submit the outfit photo form without a file
+    Then the "Photos of clothes" field should explain "Choose a photo to upload" without a browser validation bubble
+    And the "Analyze photos of clothes" button should be enabled
+
   Scenario: The Photo AI tab is hidden when the feature is switched off
     Given the "photo_intake" feature is disabled
     When I am on the wardrobe page

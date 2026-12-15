@@ -41,6 +41,13 @@ Feature: Add a garment manually
     Then I should see "Name can't be blank"
     And my wardrobe should be empty
 
+  @javascript
+  Scenario: An empty name is explained on the name field
+    When I choose the category "Top"
+    And I click "Add to wardrobe"
+    Then the "Name" field should explain "Name can't be blank" without a browser validation bubble
+    And my wardrobe should be empty
+
   Scenario: A name longer than 80 characters is rejected
     When I fill in "Name" with a name of 81 characters
     And I choose the category "Top"
