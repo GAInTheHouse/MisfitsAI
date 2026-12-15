@@ -18,7 +18,8 @@ Feature: Email sign up
     And I fill in "Password" with "short"
     And I fill in "Password confirmation" with "short"
     And I click "Sign up"
-    Then I should see "Password is too short"
+    Then I should see "Password is too short (minimum is 8 characters)"
+    And I should not see "minimum is 6"
 
   Scenario: Duplicate email is rejected
     Given a user exists with email "taken@example.com"
