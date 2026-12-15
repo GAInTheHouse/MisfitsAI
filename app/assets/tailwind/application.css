@@ -53,6 +53,13 @@
     color: var(--ink);
   }
 
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-full border px-5 py-2.5 text-sm font-medium;
+    background: transparent;
+    color: var(--error);
+    border-color: color-mix(in oklab, var(--error) 40%, var(--line));
+  }
+
   .atmosphere {
     position: fixed;
     inset: 0;

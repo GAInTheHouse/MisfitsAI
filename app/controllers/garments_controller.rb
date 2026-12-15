@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class GarmentsController < ApplicationController
-  include ComingSoon
-
   # Manual add defaults (design doc 6.4).
   MANUAL_DEFAULTS = { formality: "casual", seasonality: "all_season" }.freeze
   MANUAL_FIELDS = %i[name category color_primary formality seasonality brand size fit_notes].freeze
@@ -47,11 +45,22 @@ class GarmentsController < ApplicationController
   end
 
   def edit
-    render_coming_soon(title: "Edit garment")
   end
 
   def update
-    render_coming_soon(title: "Edit garment")
+    # Manual fields only. Do not stamp source or image_status, and do not queue a product image.
+    if @garment.update(editable_garment_attributes)
+      redirect_to wardrobe_path, notice: "Updated #{@garment.name}."
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("manual_garment_form", partial: "garments/form",
+                                                                           locals: { garment: @garment }),
+                 status: :unprocessable_entity
+        end
+        format.html { render :edit, status: :unprocessable_entity }
+      end
+    end
   end
 
   def destroy
@@ -106,9 +115,14 @@ class GarmentsController < ApplicationController
   end
 
   def manual_garment_attributes
+    editable_garment_attributes.merge(source: "manual", image_status: "placeholder")
+  end
+
+  # Blank formality and seasonality fall back the same way as create.
+  def editable_garment_attributes
     attrs = params.fetch(:garment, {}).permit(*MANUAL_FIELDS).to_h.symbolize_keys
     MANUAL_DEFAULTS.each { |field, default| attrs[field] = attrs[field].presence || default }
-    attrs.merge(source: "manual", image_status: "placeholder")
+    attrs
   end
 
   def added_notice

@@ -261,21 +261,95 @@ RSpec.describe "Garments", type: :request do
   end
 
   describe "edit and update" do
-    let!(:garment) { create(:garment, user: user, name: "Wool Coat") }
+    let!(:garment) do
+      create(:garment, user: user, name: "Wool Coat", category: "outerwear", source: "photo",
+                       image_status: "ready", fit_notes: "snug", formality: "business", seasonality: "cold")
+    end
 
-    it "shows a coming-soon state for edit" do
+    it "shows the edit form inside the app layout" do
       get edit_garment_path(garment)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Edit garment", "Coming soon")
+      expect(response.body).to include("Edit garment", "Wool Coat", "Save changes", "Back to wardrobe", "misfit")
+      expect(response.body).not_to include("Coming soon", "Generate a product image", "Add to wardrobe")
     end
 
-    it "shows a coming-soon state for update" do
-      patch garment_path(garment), params: { garment: { name: "Renamed" } }
+    it "updates name, category, and fit notes and leaves source and image status alone" do
+      expect do
+        patch garment_path(garment), params: {
+          generate_image: "1",
+          garment: { name: "Navy Peacoat", category: "outerwear", fit_notes: "room in the shoulders",
+                     formality: "business", seasonality: "cold" }
+        }
+      end.not_to have_enqueued_job(Wardrobe::GenerateGarmentImageJob)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Edit garment", "Coming soon")
+      expect(response).to redirect_to(wardrobe_path)
+      expect(flash[:notice]).to eq("Updated Navy Peacoat.")
+      expect(garment.reload).to have_attributes(
+        name: "Navy Peacoat", category: "outerwear", fit_notes: "room in the shoulders",
+        source: "photo", image_status: "ready", formality: "business", seasonality: "cold"
+      )
+    end
+
+    it "redirects a Turbo Stream save back to the wardrobe" do
+      patch garment_path(garment),
+            params: { garment: { name: "Navy Peacoat", category: "outerwear", formality: "business",
+                                 seasonality: "cold" } },
+            headers: turbo_stream
+
+      expect(response).to redirect_to(wardrobe_path)
+      expect(flash[:notice]).to eq("Updated Navy Peacoat.")
+    end
+
+    it "uses the manual defaults when formality and season are blank" do
+      patch garment_path(garment), params: { garment: { name: "Wool Coat", formality: "", seasonality: "" } }
+
+      expect(response).to redirect_to(wardrobe_path)
+      expect(garment.reload).to have_attributes(name: "Wool Coat", formality: "casual", seasonality: "all_season")
+    end
+
+    it "rejects a blank name and leaves the name unchanged" do
+      patch garment_path(garment), params: { garment: { name: "" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Name can&#39;t be blank")
       expect(garment.reload.name).to eq("Wool Coat")
+    end
+
+    it "replaces the form when a Turbo Stream save is invalid" do
+      patch garment_path(garment), params: { garment: { name: "" } }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include('action="replace" target="manual_garment_form"', "Name can&#39;t be blank")
+      expect(garment.reload.name).to eq("Wool Coat")
+    end
+
+    it "ignores posted source, image status, and user id" do
+      garment.update!(price_cents: 4200, hidden_from_recommendations: true, laundry_status: "in_laundry", wear_count: 4)
+      other = create(:user)
+      expect do
+        patch garment_path(garment), params: {
+          generate_image: "1",
+          garment: { name: "Still Mine", source: "manual", image_status: "placeholder", user_id: other.id,
+                     price_cents: 1, hidden_from_recommendations: false, laundry_status: "clean", wear_count: 0,
+                     formality: "business", seasonality: "cold" }
+        }
+      end.not_to have_enqueued_job(Wardrobe::GenerateGarmentImageJob)
+
+      expect(garment.reload).to have_attributes(
+        name: "Still Mine", source: "photo", image_status: "ready", user_id: user.id,
+        price_cents: 4200, hidden_from_recommendations: true, laundry_status: "in_laundry", wear_count: 4
+      )
+      expect(other.garments).to be_empty
+    end
+
+    it "links the wardrobe card to edit and styles delete as secondary" do
+      get wardrobe_path
+
+      expect(response.body).to include(%(href="#{edit_garment_path(garment)}"), ">Edit</a>")
+      expect(response.body).to match(/class="btn-ghost px-3 py-1 text-xs"[^>]*>Hide from outfits/)
+      expect(response.body).to match(/class="btn-danger px-3 py-1 text-xs"[^>]*>Delete/)
+      expect(response.body).to include('data-turbo-confirm="Remove this item from your wardrobe?"')
     end
   end
 

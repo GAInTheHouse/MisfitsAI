@@ -39,7 +39,8 @@
       <% if garment.image_status == "failed" %>
         <%= button_to "Retry image", retry_image_garment_path(garment), class: "btn-ghost px-3 py-1 text-xs" %>
       <% end %>
-      <%= button_to "Delete", garment_path(garment), method: :delete, class: "btn-ghost px-3 py-1 text-xs",
+      <%= link_to "Edit", edit_garment_path(garment), class: "btn-ghost px-3 py-1 text-xs" %>
+      <%= button_to "Delete", garment_path(garment), method: :delete, class: "btn-danger px-3 py-1 text-xs",
                     form: { data: { turbo_confirm: "Remove this item from your wardrobe?" } } %>
     </div>
   </div>
