@@ -2,8 +2,8 @@
 
 module Receipts
   # Creates receipt batches and their drafts (design doc 6.12). Parsed items become garment_drafts whose
-  # attrs hold name, brand, size, color_primary, category, price_cents, confidence, needs_confirmation and
-  # source_line.
+  # attrs hold name, brand, size, color_primary, category, price_cents, currency, confidence,
+  # needs_confirmation and source_line.
   module Intake
     NO_ITEMS = "We couldn't find any clothing items on that receipt."
 
@@ -38,7 +38,7 @@ module Receipts
     end
 
     def draft_attrs(item)
-      {
+      attrs = {
         "name" => item["name"].to_s.first(Garment::NAME_MAX_LENGTH),
         "brand" => item["brand"], "size" => item["size"],
         "color_primary" => item["color"].to_s.downcase.presence,
@@ -47,6 +47,8 @@ module Receipts
         "confidence" => item["confidence"], "needs_confirmation" => item["needs_confirmation"],
         "source_line" => item["source_line"]
       }
+      attrs["currency"] = item["currency"] if item["currency"]
+      attrs
     end
   end
 end

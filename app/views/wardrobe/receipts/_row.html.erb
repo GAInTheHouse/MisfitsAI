@@ -2,7 +2,8 @@
 <%# One editable receipt item (design doc 6.12). Inputs name the review form (form="receipt_review_form"). %>
 <% prefix = "drafts[#{draft.id}]" %>
 <% field_id = ->(name) { "receipt_draft_#{draft.id}_#{name}" } %>
-<% price = draft.attrs["price_cents"] && format("%.2f", draft.attrs["price_cents"] / 100.0) %>
+<% amount = draft.attrs["price_cents"] && format("%.2f", draft.attrs["price_cents"] / 100.0) %>
+<% price = draft.attrs["currency"] == "USD" && amount ? "$" + amount : amount %>
 <article id="<%= dom_id(draft) %>" class="receipt-row space-y-2 rounded-[var(--radius-lg)] border p-3"
          style="background: var(--panel-strong); border-color: <%= draft.needs_confirmation? ? 'var(--ink)' : 'var(--line)' %>;"
          data-name="<%= draft.name %>">
