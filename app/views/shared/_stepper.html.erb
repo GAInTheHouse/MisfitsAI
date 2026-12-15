@@ -1,6 +1,6 @@
 <% if user_signed_in? %>
   <% progress = Navigation.build(current_user) %>
-  <div class="border-b px-4 py-2" style="border-color: var(--line); background: var(--panel-strong);">
+  <div class="md:hidden border-b px-4 py-2" style="border-color: var(--line); background: var(--panel-strong);">
     <div class="mx-auto max-w-5xl flex items-center justify-center gap-6 text-sm">
       <%= stepper_step("Wardrobe", :wardrobe, progress.wardrobe_complete, wardrobe_path) %>
       <span class="text-[var(--muted)]">›</span>

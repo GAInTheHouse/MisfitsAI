@@ -1,0 +1,5 @@
+<div class="rounded-[var(--radius-lg)] border p-10 text-center" style="background: var(--panel); border-color: var(--line);">
+  <h1 class="font-display text-2xl mb-2"><%= @onboarding_lock_section.capitalize %></h1>
+  <p class="text-[var(--muted)] mb-6"><%= @onboarding_lock_message %></p>
+  <%= link_to "Continue", onboarding_path, class: "btn-primary" %>
+</div>
