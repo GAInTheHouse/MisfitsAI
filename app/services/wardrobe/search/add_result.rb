@@ -53,9 +53,11 @@ module Wardrobe
 
       private
 
-      # "the title trimmed to 80 characters, or the keywords" (design doc 6.5)
+      # A cleaned product name, trimmed to 80 characters, or the keywords (design doc 6.5).
+      # Cleaning here too covers a cached page that still posts the raw SEO title.
       def name
-        (@title.presence || @attrs[:keywords].to_s.squish).first(Garment::NAME_MAX_LENGTH).strip
+        title = ProductTitle.clean(@title)
+        (title.presence || @attrs[:keywords].to_s.squish).first(Garment::NAME_MAX_LENGTH).strip
       end
 
       # The form's category, else the category of the chosen kind, else a garment noun in the title or

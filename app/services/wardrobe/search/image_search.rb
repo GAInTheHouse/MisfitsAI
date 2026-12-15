@@ -7,7 +7,7 @@ module Wardrobe
     #
     #   ImageSearch.call(query: "Uniqlo white shirt", color: "White", material: nil, kind: "Oxford shirt",
     #                    gender: "men", limit: 8)
-    #   # => [{ image_url:, thumbnail_url:, title:, source_url: }, ...]
+    #   # => [{ image_url:, thumbnail_url:, title:, raw_title:, source_url: }, ...]
     #   raises Wardrobe::Search::Error with one of the messages below
     #
     # The API key only ever goes into the outgoing request's query string: it is never logged, put in an
@@ -44,7 +44,7 @@ module Wardrobe
         api_key = ENV["SERPAPI_KEY"].presence
         raise Error.new(NOT_CONFIGURED, status: :service_unavailable) unless api_key
 
-        Rails.cache.fetch([ "garment-image-search/v1", Digest::SHA256.hexdigest([ q, @limit ].join("|")) ],
+        Rails.cache.fetch([ "garment-image-search/v2", Digest::SHA256.hexdigest([ q, @limit ].join("|")) ],
                           expires_in: CACHE_TTL) { search(api_key) }
       end
 
@@ -76,8 +76,9 @@ module Wardrobe
         end
 
         filtered.map do |result|
+          raw_title = result["title"].to_s.squish
           { image_url: image_url(result), thumbnail_url: preview_url(result),
-            title: result["title"].to_s.squish, source_url: result["link"].presence }
+            title: ProductTitle.clean(raw_title), raw_title: raw_title, source_url: result["link"].presence }
         end
       end
 

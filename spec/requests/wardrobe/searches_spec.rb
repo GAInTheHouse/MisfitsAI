@@ -49,6 +49,32 @@ RSpec.describe "Wardrobe searches", type: :request do
         .to have_been_made.at_least_once
     end
 
+    it "collapses duplicate product photos and shows a cleaned name" do
+      raw = "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines"
+      link = "https://www.zalora.com.ph/cos-cotton-oxford-shirt"
+      rows = Array.new(5) do |i|
+        { title: raw, link: link, original: "https://images.example.com/cos-#{i}.jpg",
+          thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=cos#{i}" }
+      end
+      stub_request(:get, endpoint).to_return(status: 200, body: { images_results: rows }.to_json,
+                                             headers: { "Content-Type" => "application/json" })
+
+      post wardrobe_searches_path, params: { search: { keywords: "white oxford shirt" } }
+
+      doc = Nokogiri::HTML5(response.body)
+      cards = doc.css("article.search-result")
+      expect(cards.size).to eq(1)
+      card = cards.first
+      name = card.at_css("p.line-clamp-2")
+      expect(card["data-title"]).to eq("COS COTTON OXFORD SHIRT 2026")
+      expect(card.at_css("img")["alt"]).to eq("COS COTTON OXFORD SHIRT 2026")
+      expect(name.text).to eq("COS COTTON OXFORD SHIRT 2026")
+      expect(name["title"]).to eq(raw)
+      expect(card.at_css("input[name=title]")["value"]).to eq("COS COTTON OXFORD SHIRT 2026")
+      expect(card.text).to include("www.zalora.com.ph")
+      expect(doc.at_css("#garment_search_results_body").text).to include("1 result")
+    end
+
     it "escapes provider text, so a title cannot inject HTML or script" do
       evil = { images_results: [ { title: %(Shirt"><script>alert(1)</script><img src=x onerror=alert(2)>),
                                    link: "https://shop.example.com/x", original: "https://images.example.com/x.jpg",
