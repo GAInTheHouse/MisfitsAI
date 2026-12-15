@@ -1,4 +1,4 @@
-<%= render layout: "devise/shared/card", locals: { title: "Sign up" } do %>
+<%= render layout: "devise/shared/card", locals: { title: "Create account" } do %>
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
     <%= render "devise/shared/error_messages", resource: resource %>
 
@@ -19,7 +19,7 @@
       <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true, class: "input" %>
     </div>
 
-    <%= f.submit "Sign up", class: "btn-primary w-full" %>
+    <%= f.submit "Create account", class: "btn-primary w-full" %>
   <% end %>
 
   <%= render "devise/shared/links" %>

@@ -1,4 +1,4 @@
-<%= render layout: "devise/shared/card", locals: { title: "Log in" } do %>
+<%= render layout: "devise/shared/card", locals: { title: "Sign in" } do %>
   <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
     <div class="space-y-1">
       <%= f.label :email, class: "text-sm font-medium" %>
@@ -17,7 +17,7 @@
       </div>
     <% end %>
 
-    <%= f.submit "Log in", class: "btn-primary w-full" %>
+    <%= f.submit "Sign in", class: "btn-primary w-full" %>
   <% end %>
 
   <%= render "devise/shared/links" %>
