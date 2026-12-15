@@ -143,3 +143,24 @@ Feature: Profile
     Then the "Blue" favorite color swatch should not be highlighted
     When I click the "Red" avoided color swatch
     Then the "Red" avoided color swatch should be highlighted before saving
+
+  @javascript
+  Scenario: Color swatches show their names
+    Given I visit "/profile"
+    Then each profile color row shows these names under the dots:
+      | Black  |
+      | White  |
+      | Grey   |
+      | Navy   |
+      | Blue   |
+      | Green  |
+      | Olive  |
+      | Brown  |
+      | Beige  |
+      | Red    |
+      | Pink   |
+      | Yellow |
+    And the unchecked white swatches should have a darker border
+    When I click the "White" favorite color swatch
+    Then the "White" favorite color swatch should be highlighted before saving
+    And the "White" favorite color should submit "white"
