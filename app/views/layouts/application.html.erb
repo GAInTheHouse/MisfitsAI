@@ -49,7 +49,7 @@
       <% end %>
 
       <main class="flex-1 mx-auto w-full max-w-5xl px-4 py-6">
-        <div id="flash"><%= render "shared/flash" %></div>
+        <div id="flash" data-controller="shared--flash"><%= render "shared/flash" %></div>
         <%= yield %>
       </main>
 

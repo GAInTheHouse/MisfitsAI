@@ -59,6 +59,22 @@ Then("I should be on the wardrobe page") do
   expect(page.current_path).to eq(wardrobe_path)
 end
 
+Then("the flash alert {string} is focused") do |text|
+  expect(page).to have_css("#flash [role=alert]:focus", text: text)
+end
+
+Then("the flash status {string} is focused") do |text|
+  expect(page).to have_css("#flash [role=status]:focus", text: text)
+end
+
+Then("the email field is focused") do
+  expect(page).to have_css("input#user_email:focus")
+end
+
+Then("there is no flash alert") do
+  expect(page).not_to have_css("#flash [role=alert]")
+end
+
 Then("the user {string} should have Google linked") do |email|
   user = User.find_by!(email: email)
   expect(user.provider).to eq("google_oauth2")

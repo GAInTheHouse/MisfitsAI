@@ -1,9 +1,16 @@
-<% if flash.any? %>
+<% messages = flash.select { |_type, message| message.is_a?(String) } %>
+<% if messages.any? %>
   <div class="mb-4 space-y-2">
-    <% flash.each do |type, message| %>
-      <div class="rounded-[var(--radius-md)] px-4 py-3 text-sm border" style="background: var(--panel); border-color: var(--line); color: <%= type.to_s == 'alert' ? 'var(--error)' : 'var(--ink)' %>;">
-        <%= message %>
-      </div>
+    <% messages.each do |type, message| %>
+      <% if type.to_s == "notice" %>
+        <div role="status" aria-live="polite" tabindex="-1" class="rounded-[var(--radius-md)] px-4 py-3 text-sm border" style="background: var(--panel); border-color: var(--line); color: var(--ink);">
+          <%= message %>
+        </div>
+      <% else %>
+        <div role="alert" tabindex="-1" autofocus data-shared--flash-target="alert" class="rounded-[var(--radius-md)] px-4 py-3 text-sm border" style="background: var(--panel); border-color: var(--line); color: <%= type.to_s == 'alert' ? 'var(--error)' : 'var(--ink)' %>;">
+          <%= message %>
+        </div>
+      <% end %>
     <% end %>
   </div>
 <% end %>

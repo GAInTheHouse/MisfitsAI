@@ -128,7 +128,10 @@ Then("{word} should be saved as {string}") do |day_name, event_type|
 end
 
 Then("my week plan source should be {string}") do |source|
-  expect(Planner::WeekPlanner.ensure_week!(user: @user).source).to eq(source)
+  plan = Planner::WeekPlanner.ensure_week!(user: @user)
+  # The event type is saved first, then the plan source, in two writes.
+  Timeout.timeout(Capybara.default_max_wait_time) { sleep 0.05 until plan.reload.source == source }
+  expect(plan.source).to eq(source)
 end
 
 Then(/^I should see (\w+)'s day legend$/) do |day_name|
