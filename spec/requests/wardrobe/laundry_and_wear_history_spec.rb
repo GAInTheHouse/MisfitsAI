@@ -23,8 +23,39 @@ RSpec.describe "Laundry and Wear History", type: :request do
     get wear_history_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Linen Shirt")
+    basket_id = %(id="#{ActionView::RecordIdentifier.dom_id(top)}")
+    history_id = %(id="#{ActionView::RecordIdentifier.dom_id(top, :history)}")
+    expect(response.body).to include(basket_id)
+    expect(response.body).to include(history_id)
+    expect(response.body.scan(basket_id).size).to eq(1)
 
     post wash_all_wardrobe_path
     expect(top.reload).to be_clean
+  end
+
+  it "explains an empty basket and each garment's wash limit" do
+    create(:garment, :top, user:, name: "Oxford Shirt")
+    create(:garment, :bottom, user:, name: "Wool Trousers")
+    create(:garment, :outerwear, user:, name: "Rain Jacket")
+
+    get wear_history_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Nothing in laundry")
+    expect(response.body).to include("Oxford Shirt", "Wool Trousers", "Rain Jacket")
+    expect(response.body).to include("0/1", "0/3", "0/6")
+    expect(response.body).to include("wears since wash / wash limit")
+    expect(response.body).not_to include("hamper")
+    expect(response.body).to include("Laundry Basket (0)")
+  end
+
+  it "labels the wash limit on a wardrobe card" do
+    create(:garment, :bottom, user:, name: "Tan Trousers")
+
+    get wardrobe_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Clean · 0/3 until wash")
+    expect(response.body).to include("0 wears")
   end
 end
