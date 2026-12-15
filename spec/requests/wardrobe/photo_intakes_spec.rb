@@ -32,6 +32,8 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include('data-turbo-frame="_top"')
       expect(response.body).to include('name="photo[]"')
       expect(response.body).to include("Up to 30 photos")
+      expect(response.body).to include('data-controller="shared--file-upload"')
+      expect(response.body).to include('data-shared--file-upload-target="status"')
     end
 
     it "names the library file input so every selected photo is submitted" do
@@ -43,6 +45,8 @@ RSpec.describe "Photo intake", type: :request do
 
       expect(response.body).to include('id="library_photos"')
       expect(response.body).to include('name="photos[]"')
+      expect(response.body).to include('action="/wardrobe/photo_libraries"')
+      expect(response.body).to include('data-shared--file-upload-target="status"')
     end
   end
 

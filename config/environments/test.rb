@@ -55,4 +55,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Product-image jobs wait when a recent image call is inside IMAGE_GEN_SPACING_SEC.
+  # Specs call the model immediately unless an example sets the interval itself.
+  ENV["IMAGE_GEN_SPACING_SEC"] = "0"
 end

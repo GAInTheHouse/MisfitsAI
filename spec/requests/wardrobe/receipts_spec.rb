@@ -20,6 +20,14 @@ RSpec.describe "Receipts", type: :request do
 
   before { sign_in user }
 
+  it "shows upload progress on the receipt form" do
+    get new_wardrobe_receipt_path
+
+    expect(response.body).to include('data-controller="shared--file-upload"')
+    expect(response.body).to include('data-shared--file-upload-target="status"')
+    expect(response.body).to include("Read receipt")
+  end
+
   describe "POST /wardrobe/receipts" do
     it "parses pasted text in the request into ready drafts (text_rules)" do
       post wardrobe_receipts_path, params: { receipt_text: receipt_text }

@@ -7,6 +7,8 @@ module Wardrobe
   # became (the one in attrs["garment_id"], while that garment still waits for an image), so the AI call is
   # not wasted. The batch source photo is purged once every draft has left pending.
   class GenerateDraftImageJob < ApplicationJob
+    include ImageCallPacing
+
     queue_as :ai_images
 
     limits_concurrency key: ->(draft_id) { "draft-image-#{draft_id}" }, to: 1, duration: 10.minutes
@@ -17,10 +19,14 @@ module Wardrobe
       finish(error: IMAGE_UNAVAILABLE)
       raise error
     end
-    rescue_from(Ai::DisabledError, Ai::QuotaExceededError, Ai::ContentBlockedError) { finish(error: IMAGE_UNAVAILABLE) }
-    retry_on Ai::TransientError, wait: :polynomially_longer, attempts: 3 do |job, _error|
+    # A 429 retries after the minute refills. Three-second and 18-second waits all land in the same minute.
+    retry_on Ai::TransientError, wait: 60.seconds, attempts: 5 do |job, _error|
       job.send(:finish, error: IMAGE_UNAVAILABLE)
     end
+    retry_on Ai::InvalidResponseError, wait: 60.seconds, attempts: 2 do |job, _error|
+      job.send(:finish, error: IMAGE_UNAVAILABLE)
+    end
+    rescue_from(Ai::DisabledError, Ai::QuotaExceededError, Ai::ContentBlockedError) { finish(error: IMAGE_UNAVAILABLE) }
     discard_on ActiveRecord::RecordNotFound
 
     def perform(draft_id)
@@ -35,6 +41,7 @@ module Wardrobe
         finish(error: IMAGE_UNAVAILABLE)
         return
       end
+      return if defer_image_call?
 
       image = Ai::Client.current.generate_image_multimodal(
         kind: :garment_image,

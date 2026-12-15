@@ -145,10 +145,10 @@ RSpec.describe Wardrobe::GenerateGarmentImageJob do
       expect(garment.reload.image_status).to eq("pending")
     end
 
-    it "marks the garment failed after three attempts, so the card offers Retry image" do
+    it "marks the garment failed after five attempts, so the card offers Retry image" do
       perform_enqueued_jobs { described_class.perform_later(garment.id) }
 
-      expect(image_calls.size).to eq(3)
+      expect(image_calls.size).to eq(5)
       expect(garment.reload.image_status).to eq("failed")
       expect(garment.image).not_to be_attached
     end

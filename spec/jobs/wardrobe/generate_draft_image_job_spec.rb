@@ -71,11 +71,22 @@ RSpec.describe Wardrobe::GenerateDraftImageJob do
     end
   end
 
-  it "retries temporary failures three times, then leaves the placeholder" do
+  it "retries temporary failures five times, then leaves the placeholder" do
     Ai::Client::Fake.stub(:garment_image, Ai::TransientError.new("503"))
     perform_enqueued_jobs { described_class.perform_later(draft.id) }
-    expect(multimodal_calls.size).to eq(3)
+    expect(multimodal_calls.size).to eq(5)
     expect(draft.reload).to have_attributes(status: "ready", error: "Product image unavailable")
+  end
+
+  it "waits out the image spacing before calling the model and leaves the draft pending" do
+    create(:ai_call, kind: "garment_image", created_at: Time.current)
+    with_env("IMAGE_GEN_SPACING_SEC" => "35") do
+      expect { described_class.perform_now(draft.id) }.to have_enqueued_job(described_class).with(draft.id)
+    end
+    expect(multimodal_calls).to be_empty
+    expect(draft.reload).to be_pending
+    job = enqueued_jobs.find { _1["job_class"] == described_class.name }
+    expect(Time.zone.parse(job["scheduled_at"].to_s)).to be_within(2.seconds).of(35.seconds.from_now)
   end
 
   it "makes no AI call for a draft that was committed or discarded meanwhile" do
