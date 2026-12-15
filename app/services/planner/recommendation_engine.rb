@@ -97,8 +97,9 @@ module Planner
         outerwear = pick_outerwear(pool, top:, displayed:, day_index:)
         if weather
           temp = (weather[:temp_f] || weather[:temp]).to_i
+          # Hot days drop a layer. A cold forecast must not attach outerwear pick_outerwear
+          # would skip, so gym stays jacket-free.
           outerwear = nil if temp > 80
-          outerwear ||= pool.select { |g| g.category == "outerwear" }.first if temp < 60
         end
         shoes     = pick_shoes(pool, type:, chain:, label:, used:)
         @week_counts[shoes.id] += 1 if shoes

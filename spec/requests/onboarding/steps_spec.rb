@@ -198,4 +198,116 @@ RSpec.describe "Onboarding steps", type: :request do
       expect(user.reload.onboarding_step).to eq(5)
     end
   end
+
+  describe "first week of outfits" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:zone) { ActiveSupport::TimeZone["America/New_York"] }
+    let(:monday) { Date.new(2026, 12, 14) }
+    let(:range) { "December 14\u201320" }
+    let(:streaming) { "We're putting together 7 looks for #{range}. Explanations stream in as they're ready." }
+    let(:demo_types) { %w[work_meeting work_meeting gym work_meeting date_night casual none] }
+
+    def week_intro_text
+      Nokogiri::HTML(response.body).at("#onboarding_week_intro").text
+    end
+
+    around { |example| travel_to(zone.parse("2026-12-14 10:00")) { example.run } }
+
+    it "replaces a past week with the current demo week and does not generate twice" do
+      user.update!(onboarding_step: 5)
+      old = create(:week_plan, user:, week_start: Date.new(2026, 11, 30), source: "demo")
+      old.update_columns(created_at: zone.parse("2026-11-30 10:00"))
+
+      expect { get onboarding_path }.to have_enqueued_job(Planner::ExplainOutfitJob).exactly(7).times
+
+      plan = user.week_plans.find_by!(week_start: monday)
+      expect(plan.outfit_recommendations.order(:date).pluck(:event_type)).to eq(demo_types)
+      expect(response.body).to include(range, "Work meeting", "Gym", "Date night", "December 16")
+      expect(response.body).not_to include("November 30")
+      expect(week_intro_text).to eq(streaming)
+
+      expect { get onboarding_path }.not_to have_enqueued_job(Planner::ExplainOutfitJob)
+    end
+
+    it "keeps the week step 3 just generated when step 6 opens the same day" do
+      user.update!(onboarding_step: 3)
+
+      expect {
+        patch onboarding_path, params: {
+          custom_items: { "0" => { name: "Linen Shirt", category: "top", color: "white", formality: "casual" } }
+        }
+      }.to have_enqueued_job(Planner::ExplainOutfitJob).exactly(7).times
+
+      expect(user.reload.onboarding_step).to eq(4)
+      user.update!(onboarding_step: 5)
+
+      expect { get onboarding_path }.not_to have_enqueued_job(Planner::ExplainOutfitJob)
+      expect(response.body).to include(range)
+      expect(user.week_plans.find_by!(week_start: monday).outfit_recommendations.count).to eq(7)
+    end
+
+    it "says the week is ready once explanations are saved, including a failed one" do
+      user.update!(onboarding_step: 5)
+      plan = create(:week_plan, user:, week_start: monday, source: "demo")
+      demo_types.each_with_index do |event_type, offset|
+        create(:outfit_recommendation, week_plan: plan, date: monday + offset, event_type:,
+               explanation: offset == 6 ? nil : "A finished look.",
+               explanation_status: offset == 6 ? "failed" : "ready")
+      end
+
+      get onboarding_path
+
+      expect(week_intro_text).to eq("Your looks for #{range} are ready.")
+      expect(week_intro_text).not_to include("Explanations stream in")
+    end
+
+    it "keeps the streaming sentence while an explanation is still pending" do
+      user.update!(onboarding_step: 5)
+      plan = create(:week_plan, user:, week_start: monday, source: "demo")
+      demo_types.each_with_index do |event_type, offset|
+        create(:outfit_recommendation, week_plan: plan, date: monday + offset, event_type:,
+               explanation: offset == 2 ? nil : "A finished look.",
+               explanation_status: offset == 2 ? "pending" : "ready")
+      end
+
+      get onboarding_path
+
+      expect(week_intro_text).to eq(streaming)
+    end
+
+    it "shows the missing-slot banner without praising an outerwear-only outfit" do
+      user.update!(onboarding_step: 5)
+      plan = create(:week_plan, user:, week_start: monday, source: "demo")
+      jacket = create(:garment, :outerwear, user:, name: "Nehru Jacket")
+      rec = create(:outfit_recommendation, week_plan: plan, date: monday, event_type: "work_meeting",
+                   outerwear: jacket, explanation: "The Nehru jacket is perfect for the meeting.",
+                   explanation_status: "ready")
+
+      get onboarding_path
+
+      expect(rec.reload.explanation).to include("perfect for the meeting")
+      expect(response.body).to include("Missing top and bottom")
+      expect(response.body).to include("add to wardrobe")
+      expect(response.body).not_to include("perfect for the meeting")
+    end
+
+    it "does not replace a Google calendar week with the demo schedule" do
+      user.update!(onboarding_step: 5)
+      current = create(:week_plan, user:, week_start: monday, source: "google")
+      current.update_columns(created_at: zone.parse("2026-12-13 10:00"))
+      top = create(:garment, :top, user:, name: "Calendar Oxford", formality: "business")
+      bottom = create(:garment, :bottom, user:, formality: "business")
+      create(:outfit_recommendation, week_plan: current, date: monday, event_type: "date_night",
+             top:, bottom:, explanation: "Calendar look.", explanation_status: "ready")
+      old = create(:week_plan, user:, week_start: Date.new(2026, 11, 30), source: "demo")
+      old.update_columns(created_at: zone.parse("2026-12-14 09:00"))
+
+      expect { get onboarding_path }.not_to have_enqueued_job(Planner::ExplainOutfitJob)
+
+      expect(current.reload.source).to eq("google")
+      expect(response.body).to include("Calendar look.", range)
+      expect(response.body).not_to include("November 30")
+    end
+  end
 end

@@ -1,5 +1,5 @@
 <h1 class="text-2xl font-semibold mb-2">Your first week of outfits</h1>
-<p class="text-[var(--muted)] mb-6">We're putting together 7 looks for you. Explanations stream in as they're ready.</p>
+<%= render "onboarding/week_intro", week_plan: %>
 
 <%= turbo_stream_from current_user, :planner %>
 <%= turbo_stream_from current_user, :wardrobe %>

@@ -10,4 +10,8 @@ class WeekPlan < ApplicationRecord
   validates :week_start, presence: true
   validates :week_start, uniqueness: { scope: :user_id }
   validates :source, inclusion: { in: SOURCES }, allow_nil: true
+
+  def explanations_still_streaming?
+    outfit_recommendations.where(explanation_status: "pending").any? { |rec| rec.explanation.blank? }
+  end
 end

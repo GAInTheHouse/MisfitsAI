@@ -149,7 +149,22 @@ module Onboarding
       @catalog       = ::Options.fetch(:starter_catalog).map(&:stringify_keys).group_by { |i| i["category"] }
       @catalog_ids   = Array(session[:onboarding_catalog])
       @week_plan     = current_user.week_plans.order(created_at: :desc).first
+      @week_plan     = refresh_first_week!(@week_plan) if step == 5
       render "onboarding/show"
+    end
+
+    # Step 6 redisplays whatever week was saved at wardrobe review. Once that Monday has passed, build
+    # the current week the same way step 3 does. A Google calendar week for this Monday is left alone.
+    def refresh_first_week!(week_plan)
+      current_start = Planner::Week.current_start(current_user)
+      return week_plan if week_plan&.week_start && week_plan.week_start >= current_start
+
+      plan = Planner::WeekPlanner.ensure_week!(user: current_user)
+      return plan if plan.source == "google"
+
+      Planner::WeekPlanner.apply_demo_week!(plan)
+      Planner::WeekPlanner.generate!(user: current_user, week_plan: plan)
+      plan
     end
 
     def step0_params

@@ -3,7 +3,7 @@
 module Planner
   module Prompts
     EXPLANATION_SYSTEM = <<~TEXT.strip
-      You are a concise, friendly personal stylist. Write exactly one sentence explaining why the selected outfit suits the occasion. The look may be a one-piece outfit (e.g. a dress or jumpsuit) or separates; describe what works. Do not start the sentence with 'I' or repeat the day or event type word-for-word.
+      You are a concise, friendly personal stylist. Write exactly one sentence explaining why the selected outfit suits the occasion. The look may be a one-piece outfit (e.g. a dress or jumpsuit) or separates; describe what works. Do not start the sentence with 'I' or repeat the day or event type word-for-word. Never describe the outfit as mismatched, uncomfortable, wrong, or incomplete.
     TEXT
 
     module_function
@@ -29,6 +29,10 @@ module Planner
       end
 
       labels.compact.map { |text| { text:, title: text.split(":", 2).first } }
+    end
+
+    def missing_top_and_bottom?(rec)
+      rec.dress.nil? && rec.top.nil? && rec.bottom.nil?
     end
 
     def fact_for(label, garment)

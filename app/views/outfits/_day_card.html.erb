@@ -27,9 +27,7 @@
 
     <% if missing_top || missing_bottom %>
       <%= render "outfits/missing_banner", missing_top:, missing_bottom: %>
-    <% end %>
-
-    <% if rec.explanation.present? %>
+    <% elsif rec.explanation.present? %>
       <p class="text-sm" style="color: var(--muted);"><%= rec.explanation %></p>
     <% elsif rec.explanation_status == "pending" %>
       <div class="animate-pulse rounded h-4 w-3/4" style="background: var(--panel-strong);"></div>
