@@ -56,7 +56,12 @@
 
     <fieldset class="space-y-2">
       <legend class="text-sm font-medium">Gender</legend>
-      <%= render "shared/pill_group", name: "search[gender]", options: [ [ "", "Any" ], [ "men", "Men" ], [ "women", "Women" ] ],
+      <%= render "shared/pill_group", name: "search[gender]",
+                                      options: [
+                                        [ "", "Any" ],
+                                        [ "men", garment_option_label(:genders, "male") ],
+                                        [ "women", garment_option_label(:genders, "female") ]
+                                      ],
                                       selected: search[:gender].to_s, multiple: false %>
     </fieldset>
 

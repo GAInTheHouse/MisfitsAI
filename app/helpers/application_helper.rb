@@ -23,4 +23,10 @@ module ApplicationHelper
   def mobile_tab_class(key)
     current_nav == key ? "font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
   end
+
+  # Page name from the view, then the wordmark. Views pass the page name only.
+  def document_title
+    page = content_for(:title).to_s.strip
+    page.present? ? "#{page} · misfitAI" : "misfitAI"
+  end
 end

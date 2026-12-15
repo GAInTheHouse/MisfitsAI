@@ -152,8 +152,8 @@ profile_sizes:
   - XXL
 
 genders:
-  - { key: female, label: Female }
-  - { key: male, label: Male }
+  - { key: female, label: Women }
+  - { key: male, label: Men }
   - { key: other, label: Other }
 
 photo_scanning_messages:

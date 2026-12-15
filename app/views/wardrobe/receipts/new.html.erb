@@ -1,3 +1,4 @@
+<% content_for :title, "Receipt" %>
 <%= turbo_frame_tag "receipt_intake" do %>
   <%= render "wardrobe/receipts/upload_form", error: @error %>
 <% end %>

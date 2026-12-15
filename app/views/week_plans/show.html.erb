@@ -1,8 +1,8 @@
-<% content_for :title, "Week Plan" %>
+<% content_for :title, "Calendar" %>
 <%= turbo_stream_from current_user, :planner %>
 
 <div class="max-w-3xl mx-auto px-4 py-8">
-  <h1 class="text-2xl font-semibold mb-2">Week Plan</h1>
+  <h1 class="text-2xl font-semibold mb-2">Calendar</h1>
   <p class="text-[var(--muted)] mb-2">Set your events for the week, then generate outfits.</p>
   <%= render "shared/forecast", forecast: @forecast %>
 
