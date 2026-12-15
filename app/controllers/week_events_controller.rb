@@ -14,7 +14,8 @@ class WeekEventsController < ApplicationController
           render turbo_stream: turbo_stream.replace(
             helpers.dom_id(@event),
             partial: "week_plans/day_row",
-            locals: { event: @event, event_options: @event_options }
+            locals: { event: @event, event_options: @event_options },
+            method: :morph
           )
         end
         format.html { redirect_to week_plan_path }

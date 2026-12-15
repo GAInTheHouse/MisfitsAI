@@ -131,6 +131,12 @@ Then("my week plan source should be {string}") do |source|
   expect(Planner::WeekPlanner.ensure_week!(user: @user).source).to eq(source)
 end
 
+Then(/^I should see (\w+)'s day legend$/) do |day_name|
+  plan = Planner::WeekPlanner.ensure_week!(user: @user)
+  event = plan.week_events.detect { _1.date.strftime("%A") == day_name }
+  expect(page).to have_css("legend", text: event.date.strftime("%A, %b %-d"), visible: :all)
+end
+
 # Issue #8: the /outfits/today timeline.
 When("I open today's outfits") do
   visit today_outfits_path
