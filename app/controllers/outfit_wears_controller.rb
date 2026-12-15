@@ -12,10 +12,16 @@ class OutfitWearsController < ApplicationController
         render turbo_stream: turbo_stream.replace(
           helpers.dom_id(@outfit, :timeline),
           partial: "today_outfits/segment",
-          locals: { outfit: @outfit, forecast: }
+          locals: { outfit: @outfit, forecast:, marker: timeline_marker?(@outfit) }
         )
       end
       format.html { redirect_to today_outfits_path(date: @outfit.date.iso8601) }
     end
+  end
+
+  private
+
+  def timeline_marker?(outfit)
+    outfit.week_plan.outfit_recommendations.where(date: outfit.date).many?
   end
 end

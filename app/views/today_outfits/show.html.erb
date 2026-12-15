@@ -4,20 +4,18 @@
 <%= turbo_stream_from current_user, :planner %>
 
 <div class="max-w-3xl mx-auto px-4 py-8">
-  <div class="flex items-center justify-between gap-3 mb-2">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h1 class="text-2xl font-semibold"><%= heading %></h1>
-    <%= link_to "Back to calendar", week_plan_path, class: "text-sm underline underline-offset-4 shrink-0" %>
+    <%= link_to "Back to outfits", outfits_path, class: "text-sm underline underline-offset-4 shrink-0" %>
   </div>
-  <p class="text-[var(--muted)] mb-2"><%= @date.strftime("%A, %B %-d") %></p>
   <%= render "shared/forecast", forecast: @forecast %>
 
-  <nav class="flex items-center justify-between mb-8 text-sm" aria-label="Day">
+  <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-8 text-sm" aria-label="Day">
     <% if @previous_date %>
       <%= link_to "← #{@previous_date.strftime('%A')}", today_outfits_path(date: @previous_date.iso8601),
                   class: "btn-ghost px-3 py-1.5" %>
-    <% else %>
-      <span></span>
     <% end %>
+    <span class="text-[var(--muted)] whitespace-nowrap"><%= @date.strftime("%A, %B %-d") %></span>
     <% if @next_date %>
       <%= link_to "#{@next_date.strftime('%A')} →", today_outfits_path(date: @next_date.iso8601),
                   class: "btn-ghost px-3 py-1.5" %>
@@ -30,12 +28,14 @@
       <%= link_to "Go to Calendar", week_plan_path, class: "btn-primary px-5 py-2" %>
     </div>
   <% else %>
-    <% if @outfits.size > 1 %>
+    <% marker = @outfits.size > 1 %>
+    <% if marker %>
       <p class="text-sm mb-4"><%= pluralize(@outfits.size, "outfit") %> today: change between your events.</p>
     <% end %>
-    <ol class="relative border-l border-[var(--line)] ml-2 space-y-6" aria-label="Outfit timeline">
+    <% rail = marker ? "relative border-l border-[var(--line-strong)] ml-2 space-y-6" : "space-y-6" %>
+    <ol class="<%= rail %>" aria-label="Outfit timeline">
       <% @outfits.each do |outfit| %>
-        <%= render "today_outfits/segment", outfit:, time_zone: current_user.time_zone, forecast: @forecast %>
+        <%= render "today_outfits/segment", outfit:, time_zone: current_user.time_zone, forecast: @forecast, marker: %>
       <% end %>
     </ol>
   <% end %>
