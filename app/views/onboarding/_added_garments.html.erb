@@ -1,0 +1,12 @@
+<%# locals: (garments:) %>
+<div id="onboarding_added_garments" class="w-full mb-6 <%= "hidden" if garments.none? %>">
+  <div class="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+    <div class="flex items-center justify-between mb-3">
+      <p class="text-sm font-semibold">Added to your wardrobe (<span id="onboarding_garments_count"><%= garments.size %></span>)</p>
+      <span class="text-xs text-[var(--muted)]">Included when you build your wardrobe</span>
+    </div>
+    <div id="wardrobe_grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <%= render partial: "garments/garment", collection: garments %>
+    </div>
+  </div>
+</div>

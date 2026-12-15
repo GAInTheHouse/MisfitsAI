@@ -168,6 +168,22 @@ RSpec.describe "Wardrobe searches", type: :request do
     it "prepends the card with a Turbo Stream response" do
       post select_wardrobe_searches_path, params: pick, headers: turbo_stream
       expect(response.body).to include('action="prepend" target="garments"', "Added Uniqlo Oxford Shirt White to your wardrobe.")
+      expect(response.body).to include('action="replace" target="onboarding_added_garments"')
+      expect(response.body).not_to include('action="prepend" target="wardrobe_grid"')
+      panel = onboarding_added_panel(response.body)
+      expect(panel.css('article[data-name="Uniqlo Oxford Shirt White"]').size).to eq(1)
+    end
+
+    it "replaces the closet panel when the closet step is still open" do
+      sign_in create(:user, :new_user, onboarding_step: 2)
+
+      post select_wardrobe_searches_path, params: pick, headers: turbo_stream
+
+      expect(response.body).to include('action="prepend" target="garments"',
+                                       'action="replace" target="onboarding_added_garments"')
+      panel = onboarding_added_panel(response.body)
+      expect(panel["class"].to_s.split).not_to include("hidden")
+      expect(panel.css('article[data-name="Uniqlo Oxford Shirt White"]').size).to eq(1)
     end
 
     it "refuses an unusable image link without saving" do
@@ -182,5 +198,10 @@ RSpec.describe "Wardrobe searches", type: :request do
       expect(response).to redirect_to(wardrobe_path)
       expect(flash[:alert]).to eq("Category can't be blank")
     end
+  end
+
+  def onboarding_added_panel(body)
+    stream = Nokogiri::HTML5.fragment(body).at_css('turbo-stream[action="replace"][target="onboarding_added_garments"]')
+    Nokogiri::HTML5.fragment(stream.at("template").inner_html).at_css("#onboarding_added_garments")
   end
 end
