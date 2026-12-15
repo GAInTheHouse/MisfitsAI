@@ -22,8 +22,12 @@ RSpec.describe ApplicationController, type: :controller do
     stream = Nokogiri::HTML5.fragment(response.body).at("turbo-stream")
     expect(stream["action"]).to eq("update") # regression: was "replace", which removed #flash
     expect(stream["target"]).to eq("flash")
-    expect(stream.at("template").text).to include("Garment search provider failed. Try again later.")
-    expect(stream.at("template").at("#flash")).to be_nil
+    template = stream.at("template")
+    expect(template.text).to include("Garment search provider failed. Try again later.")
+    message = Nokogiri::HTML5.fragment(template.inner_html).at("[role=alert]")
+    expect(message.text).to include("Garment search provider failed. Try again later.")
+    expect(message["tabindex"]).to eq("-1")
+    expect(template.at("#flash")).to be_nil
   end
 
   it "keeps showing later errors after a first one (the container survives)" do

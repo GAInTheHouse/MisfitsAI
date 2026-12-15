@@ -79,6 +79,8 @@ RSpec.describe "Onboarding steps", type: :request do
 
     expect(response).to redirect_to(wardrobe_path)
     expect(flash[:notice]).to eq("Welcome to your wardrobe!")
+    follow_redirect!
+    expect(Nokogiri::HTML5(response.body).at_css("#flash [role=status]").text).to include("Welcome to your wardrobe!")
     expect(user.reload.onboarding_completed_at).to be_present
     expect(user.onboarding_step).to eq(5)
   end
