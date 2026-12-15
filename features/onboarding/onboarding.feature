@@ -68,3 +68,15 @@ Feature: Onboarding
     Then I should see "Photos of your face"
     And I should not see "Content missing"
     And I should be on the onboarding page
+
+  @javascript
+  Scenario: The closet panel says Collapse while it is open
+    Given I am on step 2 of onboarding
+    Then I should see "Expand"
+    And I should not see "Collapse"
+    When I expand "Add your own items"
+    Then I should see "Collapse"
+    And I should not see "Expand"
+    When I expand "Add your own items"
+    Then I should see "Expand"
+    And I should not see "Collapse"
