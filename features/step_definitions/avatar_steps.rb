@@ -66,10 +66,16 @@ end
 
 Given("I have outfit recommendations for this week") do
   start = Planner::Week.current_start(@user)
-  plan = @user.week_plans.create!(week_start: start, source: "demo")
+  # Opening the first-week screen already builds this Monday. Reuse that plan.
+  plan = @user.week_plans.find_by(week_start: start) || @user.week_plans.create!(week_start: start, source: "demo")
   7.times do |i|
-    plan.week_events.create!(date: start + i, event_type: "casual")
-    plan.outfit_recommendations.create!(date: start + i, event_type: "casual", explanation_status: "ready", preview_status: "none")
+    date = start + i
+    plan.week_events.find_or_create_by!(date: date) { |event| event.event_type = "casual" }
+    plan.outfit_recommendations.find_or_create_by!(date: date, segment_index: 0) do |rec|
+      rec.event_type = "casual"
+      rec.explanation_status = "ready"
+      rec.preview_status = "none"
+    end
   end
 end
 
