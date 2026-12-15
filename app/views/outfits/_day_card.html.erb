@@ -1,4 +1,4 @@
-<%# locals: (rec:, avatar_ready: nil, preview_enabled: nil) %>
+<%# locals: (rec:, avatar_ready: nil, preview_enabled: nil, forecast: nil) %>
 <% _preview_enabled = preview_enabled.nil? ? Feature.enabled?(:outfit_preview) : preview_enabled %>
 <% _avatar_ready    = if avatar_ready.nil?
                          profile = rec.week_plan.user.profile
@@ -24,6 +24,12 @@
       </div>
       <span class="text-xs shrink-0" style="color: var(--muted);"><%= rec.date.strftime("%B %-d") %></span>
     </div>
+
+    <%= render "shared/forecast", forecast: %>
+    <% note = shorts_weather_note(bottom: rec.bottom, forecast:) %>
+    <% if note %>
+      <p class="text-sm" role="note"><%= note %></p>
+    <% end %>
 
     <% if missing_top || missing_bottom %>
       <%= render "outfits/missing_banner", missing_top:, missing_bottom: %>

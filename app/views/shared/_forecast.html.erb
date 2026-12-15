@@ -1,0 +1,7 @@
+<%# locals: (forecast: nil) %>
+<% data = forecast.is_a?(Hash) ? forecast.with_indifferent_access : nil %>
+<% if data && data[:fallback] == false %>
+  <p class="text-sm mb-4" style="color: var(--muted);">
+    Current conditions in <%= data[:location] %> · <%= data[:condition] %> · <%= data[:temp_f] %>°F
+  </p>
+<% end %>

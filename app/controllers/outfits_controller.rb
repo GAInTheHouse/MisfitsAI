@@ -4,6 +4,7 @@ class OutfitsController < ApplicationController
   before_action :authenticate_user!
 
   def index
+    @forecast = Planner::Weather.current_for(current_user)
     @week_plan = Planner::WeekPlanner.ensure_week!(user: current_user)
     recs = @week_plan.outfit_recommendations
                      .includes(:top, :bottom, :dress, :outerwear, :shoes)
@@ -21,6 +22,7 @@ class OutfitsController < ApplicationController
   end
 
   def show
+    @forecast = Planner::Weather.current_for(current_user)
     @outfit = OutfitRecommendation.joins(:week_plan)
                                   .where(week_plans: { user: current_user })
                                   .includes(:top, :bottom, :dress, :outerwear, :shoes)

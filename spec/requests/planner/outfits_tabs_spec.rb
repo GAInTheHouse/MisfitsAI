@@ -32,4 +32,28 @@ RSpec.describe "Outfits day tabs", type: :request do
     expect(response.body).to include('aria-selected="true"')
     expect(response.body).to include('data-shared--tabs-index-param="2"')
   end
+
+  let(:reading) do
+    { temp_f: 60, condition: "Rain", location: "New York", date: Date.new(2026, 12, 15), fallback: false }
+  end
+
+  it "shows current conditions and skips the shorts note for chinos" do
+    allow(Planner::Weather).to receive(:current_for).and_return(reading)
+
+    get outfits_path
+
+    expect(response.body).to include("Current conditions in New York · Rain · 60°F")
+    expect(response.body).not_to include("shorts are a light pick for this weather")
+  end
+
+  it "notes a shorts recommendation in the rain" do
+    allow(Planner::Weather).to receive(:current_for).and_return(reading)
+    shorts = create(:garment, user:, category: "bottom", name: "Pink Shorts", sub_category: "shorts")
+    Planner::WeekPlanner.ensure_week!(user:).outfit_recommendations.order(:date).first.update!(bottom: shorts)
+
+    get outfits_path
+
+    expect(response.body).to include("Current conditions in New York · Rain · 60°F")
+    expect(response.body).to include("Rain, 60°F — shorts are a light pick for this weather.")
+  end
 end

@@ -60,18 +60,19 @@ module Planner
 
     def broadcast_card(rec, user)
       rec.reload
+      forecast = Planner::Weather.current_for(user)
       Turbo::StreamsChannel.broadcast_replace_to(
         [ user, :planner ],
         target: ActionView::RecordIdentifier.dom_id(rec),
         partial: "outfits/day_card",
-        locals: { rec: }
+        locals: { rec:, forecast: }
       )
       # Issue #8: the same outfit on the /outfits/today timeline.
       Turbo::StreamsChannel.broadcast_replace_to(
         [ user, :planner ],
         target: ActionView::RecordIdentifier.dom_id(rec, :timeline),
         partial: "today_outfits/segment",
-        locals: { outfit: rec }
+        locals: { outfit: rec, forecast: }
       )
     end
   end

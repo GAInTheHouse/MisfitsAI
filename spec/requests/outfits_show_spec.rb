@@ -20,6 +20,21 @@ RSpec.describe "Outfit show and regenerate", type: :request do
     expect(response.body).to include("Crisp Tee", "On Me", "Back to outfits")
   end
 
+  it "notes shorts when the day's conditions are rainy or cool" do
+    plan = create(:week_plan, user:)
+    bottom = create(:garment, :bottom, user:, name: "Pink Shorts", sub_category: "shorts")
+    rec = create(:outfit_recommendation, week_plan: plan, bottom:, event_type: "date_night")
+    allow(Planner::Weather).to receive(:current_for).and_return(
+      temp_f: 60, condition: "Rain", location: "New York", date: Date.new(2026, 12, 15), fallback: false
+    )
+
+    get outfit_path(rec)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Current conditions in New York · Rain · 60°F")
+    expect(response.body).to include("Rain, 60°F — shorts are a light pick for this weather.")
+  end
+
   it "refuses to regenerate until the closet can make an outfit" do
     expect(Planner::WeekPlanner).not_to receive(:generate!)
 

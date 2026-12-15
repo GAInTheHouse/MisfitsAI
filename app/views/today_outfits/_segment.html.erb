@@ -1,4 +1,5 @@
-<%# locals: outfit, time_zone (optional). Replaced by OutfitWearsController and Planner::ExplainOutfitJob. %>
+<%# locals: (outfit:, time_zone: nil, forecast: nil) %>
+<%# Replaced by OutfitWearsController and Planner::ExplainOutfitJob. %>
 <% time_zone ||= outfit.week_plan.user.time_zone %>
 <% event_label = Planner::Prompts.event_label(outfit.event_type) %>
 <li id="<%= dom_id(outfit, :timeline) %>" class="ml-5 timeline-segment">
@@ -46,6 +47,12 @@
       <p class="text-sm text-[var(--muted)] mb-3">
         No item found. <%= link_to "Add more pieces to your wardrobe.", wardrobe_path, class: "underline" %>
       </p>
+    <% end %>
+
+    <%= render "shared/forecast", forecast: %>
+    <% note = shorts_weather_note(bottom: outfit.bottom, forecast:) %>
+    <% if note %>
+      <p class="text-sm mb-3" role="note"><%= note %></p>
     <% end %>
 
     <% if outfit.explanation.present? %>

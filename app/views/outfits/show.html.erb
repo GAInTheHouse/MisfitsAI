@@ -12,6 +12,8 @@
     <% end %>
   </p>
 
+  <%= render "shared/forecast", forecast: @forecast %>
+
   <div class="flex flex-wrap gap-3 mb-6">
     <% @outfit.garments_in_display_order.each do |g| %>
       <div class="w-20 h-20 rounded-xl border overflow-hidden" style="border-color: var(--line);">
@@ -19,6 +21,11 @@
       </div>
     <% end %>
   </div>
+
+  <% note = shorts_weather_note(bottom: @outfit.bottom, forecast: @forecast) %>
+  <% if note %>
+    <p class="text-sm mb-6" role="note"><%= note %></p>
+  <% end %>
 
   <% if @outfit.explanation.present? %>
     <p class="text-sm mb-6" style="color: var(--muted);"><%= @outfit.explanation %></p>
