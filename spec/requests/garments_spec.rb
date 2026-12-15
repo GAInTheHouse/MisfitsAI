@@ -145,7 +145,32 @@ RSpec.describe "Garments", type: :request do
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(response.body).to include('action="prepend" target="garments"', 'action="replace" target="wardrobe_status"',
                                        'action="replace" target="manual_garment_form"', 'action="update" target="flash"',
+                                       'action="replace" target="onboarding_added_garments"',
                                        "Added White Oxford Shirt to your wardrobe.")
+      expect(response.body.scan('action="update" target="onboarding_garments_count"')).to be_empty
+    end
+
+    context "when the closet step is still open" do
+      let(:user) { create(:user, :new_user, onboarding_step: 2) }
+
+      it "replaces the closet panel so the first card is visible" do
+        post garments_path, params: params, headers: turbo_stream
+
+        panel = onboarding_added_panel(response.body)
+        expect(panel["class"].to_s.split).not_to include("hidden")
+        expect(panel.at_css("#wardrobe_grid")).to be_present
+        expect(panel.at_css("#onboarding_garments_count").text).to eq("1")
+        expect(panel.at_css('#wardrobe_grid [data-name="White Oxford Shirt"]')).to be_present
+      end
+
+      it "lists the new garment ahead of one already in the closet" do
+        create(:garment, user: user, name: "Navy Crewneck", created_at: 1.hour.ago)
+
+        post garments_path, params: params, headers: turbo_stream
+
+        names = onboarding_added_panel(response.body).css("#wardrobe_grid article").map { _1["data-name"] }
+        expect(names).to eq([ "White Oxford Shirt", "Navy Crewneck" ])
+      end
     end
 
     it "re-renders the form with errors for invalid input" do
@@ -277,6 +302,11 @@ RSpec.describe "Garments", type: :request do
       expect(response.body).to include("Edit garment", "Coming soon")
       expect(garment.reload.name).to eq("Wool Coat")
     end
+  end
+
+  def onboarding_added_panel(body)
+    stream = Nokogiri::HTML5.fragment(body).at_css('turbo-stream[action="replace"][target="onboarding_added_garments"]')
+    Nokogiri::HTML5.fragment(stream.at("template").inner_html).at_css("#onboarding_added_garments")
   end
 
   def count_queries(&block)
