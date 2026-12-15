@@ -157,8 +157,24 @@ end
 
 When("I remove a saved face photo") do
   within "#face_references" do
-    click_button "Remove"
+    click_button "Remove photo 1 of 1", exact: true
   end
+end
+
+When("I remove face photo {int} of {int}") do |position, total|
+  ordered = @user.profile.reload.face_references.attachments.order(:id).to_a
+  expect(ordered.size).to eq(total)
+  @removed_face_attachment_id = ordered.fetch(position - 1).id
+  @kept_face_attachment_ids = ordered.map(&:id) - [ @removed_face_attachment_id ]
+  within "#face_references" do
+    click_button "Remove photo #{position} of #{total}", exact: true
+  end
+end
+
+Then("only the earlier face photo should remain") do
+  remaining = @user.profile.reload.face_references.attachments.order(:id).map(&:id)
+  expect(remaining).to eq(@kept_face_attachment_ids)
+  expect(remaining).not_to include(@removed_face_attachment_id)
 end
 
 Then("I should have {int} saved face photo(s)") do |count|

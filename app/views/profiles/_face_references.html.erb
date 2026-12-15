@@ -5,25 +5,27 @@
     We keep them so we can recognize you in pictures you upload. Only you can delete them.
   </p>
 
-  <% attachments = profile.face_references.attachments %>
-  <% if attachments.any? %>
-    <p class="text-xs text-[var(--muted)] mb-3"><%= attachments.size %> of <%= Profiles::FaceReferences::LIMIT %> saved</p>
+  <% attachments = profile.face_references.attachments.order(:id).to_a %>
+  <% total = attachments.size %>
+  <% if total.positive? %>
+    <p class="text-xs text-[var(--muted)] mb-3"><%= total %> of <%= Profiles::FaceReferences::LIMIT %> saved</p>
     <ul class="flex flex-wrap gap-3 mb-4">
-      <% attachments.each do |attachment| %>
+      <% attachments.each_with_index do |attachment, index| %>
+        <% position = index + 1 %>
         <li class="space-y-1">
           <%= image_tag rails_blob_path(attachment, disposition: "inline"),
-                alt: "Photo of your face",
+                alt: "Photo #{position} of #{total} of your face",
                 class: "w-20 h-20 rounded-lg object-cover",
                 data: { face_reference: true } %>
-          <%= button_to "Remove", face_reference_path(attachment), method: :delete,
-                class: "btn-ghost text-xs px-2 py-1",
+          <%= button_to "Remove photo #{position} of #{total}", face_reference_path(attachment), method: :delete,
+                class: "btn-ghost text-xs px-2 py-1 whitespace-nowrap",
                 form: { data: { turbo: false } } %>
         </li>
       <% end %>
     </ul>
   <% end %>
 
-  <% if attachments.size < Profiles::FaceReferences::LIMIT %>
+  <% if total < Profiles::FaceReferences::LIMIT %>
     <%= form_with url: face_references_path, method: :post, multipart: true, class: "space-y-3",
           data: { turbo: false, controller: "shared--file-upload", shared__file_upload_mode_value: "message",
                   action: "submit->shared--file-upload#submit" } do %>

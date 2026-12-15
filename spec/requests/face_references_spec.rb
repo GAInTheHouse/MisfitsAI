@@ -23,7 +23,10 @@ RSpec.describe "Face references", type: :request do
     expect(response).to redirect_to(profile_path)
     follow_redirect!
     expect(response.body).to include("Added 1 photo of your face.")
-    expect(response.body).to include("Photo of your face")
+    expect(response.body).to include('alt="Photo 1 of 1 of your face"')
+    expect(response.body).to include("Remove photo 1 of 1")
+    expect(face_photo_button_labels).to eq([ "Remove photo 1 of 1" ])
+    expect(face_reference_submit_labels).not_to include("Remove")
     expect(user.profile.face_references.attachments.count).to eq(1)
   end
 
@@ -63,8 +66,60 @@ RSpec.describe "Face references", type: :request do
     expect(newcomer.profile.face_references).to be_attached
   end
 
+  it "names each of four saved photos by its position" do
+    4.times do |index|
+      user.profile.face_references.attach(
+        io: File.open(Rails.root.join("spec/fixtures/files/outfit.jpg")),
+        filename: "face-#{index}.jpg", content_type: "image/jpeg"
+      )
+    end
+
+    get profile_path
+
+    ordered = user.profile.face_references.attachments.order(:id)
+    expect(face_photo_button_labels).to eq([
+      "Remove photo 1 of 4",
+      "Remove photo 2 of 4",
+      "Remove photo 3 of 4",
+      "Remove photo 4 of 4"
+    ])
+    expect(face_photo_alts).to eq([
+      "Photo 1 of 4 of your face",
+      "Photo 2 of 4 of your face",
+      "Photo 3 of 4 of your face",
+      "Photo 4 of 4 of your face"
+    ])
+    expect(face_photo_remove_actions).to eq(ordered.map { |attachment| face_reference_path(attachment) })
+    expect(face_reference_submit_labels).to eq(face_photo_button_labels)
+    expect(face_reference_submit_labels).not_to include("Remove")
+  end
+
   def face_photo
     Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/outfit.jpg"), "image/jpeg")
+  end
+
+  def face_references_html
+    Nokogiri::HTML(response.body)
+  end
+
+  def face_reference_submit_labels
+    face_references_html.css("#face_references button, #face_references input[type='submit']").map do |node|
+      (node.name == "input" ? node["value"] : node.text).to_s.strip
+    end
+  end
+
+  def face_photo_button_labels
+    face_reference_submit_labels.grep(/\ARemove photo /)
+  end
+
+  def face_photo_alts
+    face_references_html.css("#face_references img[data-face-reference]").map { _1["alt"] }
+  end
+
+  def face_photo_remove_actions
+    face_references_html.css("#face_references form").filter_map do |form|
+      form["action"] if form.at_css("button")&.text&.strip&.start_with?("Remove photo")
+    end
   end
 
   it "starts the portrait when photos are saved" do

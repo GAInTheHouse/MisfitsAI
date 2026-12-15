@@ -12,7 +12,9 @@
             class: "w-32 h-32 rounded-full object-cover",
             data: { avatar_image: true } %>
       <div>
-        <p class="text-sm text-[var(--muted)] mb-3">Your illustrated avatar is ready.</p>
+        <p class="text-sm text-[var(--muted)] mb-3">
+          Your illustrated avatar is ready. Regenerating replaces the current picture.
+        </p>
         <%= render "avatars/upload_form", profile: profile %>
       </div>
     </div>

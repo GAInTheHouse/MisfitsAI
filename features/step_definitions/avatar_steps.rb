@@ -39,6 +39,14 @@ When("I upload an oversized file as my avatar selfie") do
   end
 end
 
+Then("I should see the exact button {string}") do |label|
+  expect(page).to have_button(label, exact: true)
+end
+
+Then("I should not see the exact button {string}") do |label|
+  expect(page).to have_no_button(label, exact: true)
+end
+
 Then("I should see my avatar image") do
   expect(page).to have_css("img[data-avatar-image]")
 end
