@@ -32,7 +32,8 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
 
     expect(batch).to have_attributes(status: "ready", error: nil)
     expect(batch.garment_drafts.ordered.map(&:name)).to eq([ "Crewneck Sweater", "Straight Jeans" ])
-    expect(batch.extracted_text_preview).to include("Checked 2 of 2 photos")
+    expect(batch.extracted_text_preview).to eq("Checked 2 of 2 photos. Found 2 garments.")
+    expect(batch.extracted_text_preview).not_to include("had no clothes")
     expect(extraction_calls.size).to eq(2)
     expect(extraction_calls).to all(include(images_in: 2, user_id: user.id))
     expect(extraction_calls.first[:prompt]).to include("confirmed photos of one person's face")
@@ -48,6 +49,22 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
     run
 
     expect(batch.garment_drafts.map(&:name)).to eq([ "Straight Jeans" ])
+    expect(batch.extracted_text_preview).to eq("Checked 2 of 2 photos. Found 1 garment.")
+  end
+
+  it "notes a photo that had no clothes the user was wearing" do
+    responses = Queue.new
+    responses << { "items" => [] }
+    responses << JSON.parse(File.read(Rails.root.join("spec/fixtures/ai/garment_extraction.json")))
+    mutex = Mutex.new
+    Ai::Client::Fake.stub(:garment_extraction, -> { mutex.synchronize { responses.pop } })
+
+    run
+
+    expect(batch.garment_drafts.ordered.map(&:name)).to eq([ "Crewneck Sweater", "Straight Jeans" ])
+    expect(batch.extracted_text_preview).to eq(
+      "Checked 2 of 2 photos. Found 2 garments. 1 had no clothes you were wearing."
+    )
   end
 
   it "fails when the user has no face photo" do
@@ -94,7 +111,7 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
       expect(peak).to be >= 2
       expect(previews).to include("Checked 1 of 2")
       expect(batch).to have_attributes(status: "ready")
-      expect(batch.extracted_text_preview).to include("Checked 2 of 2 photos")
+      expect(batch.extracted_text_preview).to eq("Checked 2 of 2 photos. Found 2 garments.")
     end
   end
 
@@ -104,5 +121,7 @@ RSpec.describe Wardrobe::ExtractLibraryJob do
     run
 
     expect(batch).to have_attributes(status: "failed", error: described_class::NO_GARMENTS)
+    expect(batch.extracted_text_preview.to_s).not_to include("Found")
+    expect(batch.extracted_text_preview.to_s).not_to include("had no clothes")
   end
 end
