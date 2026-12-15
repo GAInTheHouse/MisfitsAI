@@ -24,6 +24,7 @@ class UserProfile < ApplicationRecord
   normalizes :shoe_size_system, with: ->(value) { value.strip.presence }
 
   validates :gender, inclusion: { in: GENDERS }, allow_nil: true
+  validate :gender_selected_for_onboarding, on: :onboarding
   validates :skin_tone, inclusion: { in: SKIN_TONES }, allow_nil: true
   validates :color_tone, inclusion: { in: COLOR_TONES }, allow_nil: true
   validates :top_size, :bottom_size, inclusion: { in: SIZES }, allow_nil: true
@@ -66,6 +67,13 @@ class UserProfile < ApplicationRecord
     return if overlap.empty?
 
     errors.add(:base, "A color can't be both favorite and avoided")
+  end
+
+  # Signup creates a profile before onboarding has an answer, so nil stays valid outside this context.
+  def gender_selected_for_onboarding
+    return if gender.present?
+
+    errors.add(:gender, "Choose Women's, Men's, or Non-binary")
   end
 
   def birthday_format_valid

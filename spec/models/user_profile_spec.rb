@@ -3,6 +3,30 @@
 require "rails_helper"
 
 RSpec.describe UserProfile do
+  describe "gender on onboarding (issue #163)" do
+    it "allows a blank gender on save and rejects it for onboarding" do
+      profile = build(:user_profile, gender: nil)
+
+      expect(profile).to be_valid
+      expect(profile).not_to be_valid(:onboarding)
+      expect(profile.errors[:gender]).to eq([ "Choose Women's, Men's, or Non-binary" ])
+    end
+
+    it "accepts Women's, Men's, and Non-binary for onboarding" do
+      %w[female male other].each do |gender|
+        expect(build(:user_profile, gender: gender)).to be_valid(:onboarding)
+      end
+    end
+
+    it "still creates a profile with no gender on signup" do
+      expect(build(:user_profile)).to be_valid
+
+      user = create(:user)
+      expect(user.profile).to be_persisted
+      expect(user.profile.gender).to be_nil
+    end
+  end
+
   it "rejects overlapping favorite and avoided colors" do
     profile = build(:user_profile, favorite_colors: %w[blue], avoided_colors: %w[blue])
     expect(profile).not_to be_valid

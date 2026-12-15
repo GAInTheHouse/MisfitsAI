@@ -38,7 +38,8 @@ module Onboarding
       profile = current_user.profile
       profile.assign_attributes(step0_params)
       m_params = measurement_params
-      if profile.valid?
+      # save! does not run the :onboarding context, so the dress-for check has to happen here.
+      if profile.valid?(:onboarding)
         profile.save!
         if measurement_entered?(m_params)
           measurement = current_user.body_measurement || current_user.build_body_measurement

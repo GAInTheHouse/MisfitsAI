@@ -27,6 +27,7 @@ end
 
 When("I continue through step 0") do
   visit onboarding_path
+  find("input[value='female']", visible: :any).ancestor("label").click
   click_button "Continue"
 end
 
