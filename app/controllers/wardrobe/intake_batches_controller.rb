@@ -17,7 +17,7 @@ module Wardrobe
           Receipts::Commit.call(batch: @batch, edits: draft_edits, generate_images: params[:generate_images] == "1")
         end
       notice = garments.any? ? "#{garments.size} #{garments.size == 1 ? 'item' : 'items'} added" : "No new items to add."
-      redirect_to (current_user.onboarding_complete? ? wardrobe_path : onboarding_path), notice: notice
+      redirect_to commit_return_path, notice: notice
     rescue ActiveRecord::RecordInvalid, Receipts::InvalidEditError => e
       @error = e.is_a?(ActiveRecord::RecordInvalid) ? e.record.errors.full_messages.to_sentence : e.user_message
       @batch.reload
@@ -40,6 +40,14 @@ module Wardrobe
       return wardrobe_photo_library_path(@batch) if @batch.library?
 
       @batch.photo? ? wardrobe_photo_intake_path(@batch) : wardrobe_receipt_path(@batch)
+    end
+
+    # A finished user goes back to the wardrobe. Someone still onboarding returns to the closet step
+    # with the add panel open on the tab they just used. Library imports live on Photo.
+    def commit_return_path
+      return wardrobe_path if current_user.onboarding_complete?
+
+      onboarding_path(intake: @batch.receipt? ? "receipt" : "photo")
     end
 
     # Outfit photos and photos of you both already have a generated picture on the draft. A receipt does not.

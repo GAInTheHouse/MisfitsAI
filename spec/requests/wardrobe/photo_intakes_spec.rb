@@ -157,6 +157,32 @@ RSpec.describe "Photo intake", type: :request do
       expect(second.reload).to have_attributes(status: "ready", selected: false)
     end
 
+    it "returns to the open Photo tab when onboarding is unfinished" do
+      newcomer = create(:user, :new_user, onboarding_step: 2)
+      sign_in newcomer
+      batch = ready_batch(owner: newcomer)
+      first, second = batch.garment_drafts.ordered
+
+      post commit_wardrobe_intake_batch_path(batch), params: { drafts: {
+        first.id => { selected: "1", name: "Cream Sweater", category: "top" },
+        second.id => { selected: "0", name: "Item 1", category: "bottom" }
+      } }
+
+      expect(response).to redirect_to(onboarding_path(intake: "photo"))
+      expect(flash[:notice]).to eq("1 item added")
+
+      follow_redirect!
+      doc = Nokogiri::HTML5(response.body)
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="2"')
+      expect(doc.at_css('button[data-tab="photo"]')["aria-selected"]).to eq("true")
+      expect(doc.at_css('[data-shared--tabs-target="panel"][data-tab="photo"]')["hidden"]).to be_nil
+      %w[search manual receipt].each do |tab|
+        expect(doc.at_css(%([data-shared--tabs-target="panel"][data-tab="#{tab}"]))["hidden"]).not_to be_nil
+      end
+      expect(doc.at_css("#wardrobe_grid").text).to include("Cream Sweater")
+    end
+
     it "never creates a garment twice when committed again" do
       batch = ready_batch
       2.times { post commit_wardrobe_intake_batch_path(batch) }

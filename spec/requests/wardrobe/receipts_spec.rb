@@ -152,6 +152,34 @@ RSpec.describe "Receipts", type: :request do
       )
     end
 
+    it "returns to the open Receipt tab when onboarding is unfinished" do
+      newcomer = create(:user, :new_user, onboarding_step: 2)
+      sign_in newcomer
+      post wardrobe_receipts_path, params: { receipt_text: receipt_text }
+      batch = newcomer.intake_batches.receipts.order(:created_at).last
+      shirt, chinos = batch.garment_drafts.ordered
+
+      post commit_wardrobe_intake_batch_path(batch), params: { generate_images: "1", drafts: {
+        shirt.id => { selected: "1", name: "Oxford Shirt", brand: "Uniqlo", size: "M", color_primary: "White",
+                      category: "top", price: "$42.50" },
+        chinos.id => { selected: "0" }
+      } }
+
+      expect(response).to redirect_to(onboarding_path(intake: "receipt"))
+      expect(flash[:notice]).to eq("1 item added")
+
+      follow_redirect!
+      doc = Nokogiri::HTML5(response.body)
+      expect(response.body).to match(/<details\b[^>]*\sopen[\s>]/)
+      expect(response.body).to include('data-shared--tabs-index-value="3"')
+      expect(doc.at_css('button[data-tab="receipt"]')["aria-selected"]).to eq("true")
+      expect(doc.at_css('[data-shared--tabs-target="panel"][data-tab="receipt"]')["hidden"]).to be_nil
+      %w[search manual photo].each do |tab|
+        expect(doc.at_css(%([data-shared--tabs-target="panel"][data-tab="#{tab}"]))["hidden"]).not_to be_nil
+      end
+      expect(doc.at_css("#wardrobe_grid").text).to include("Oxford Shirt")
+    end
+
     it "queues product images by default and skips them when unchecked" do
       expect { post commit_wardrobe_intake_batch_path(batch), params: { generate_images: "1" } }
         .to have_enqueued_job(Wardrobe::GenerateGarmentImageJob).exactly(2).times
