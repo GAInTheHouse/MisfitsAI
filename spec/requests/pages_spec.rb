@@ -3,19 +3,52 @@
 require "rails_helper"
 
 RSpec.describe "Public pages", type: :request do
-  it "renders the privacy policy without the app layout" do
-    get privacy_path
+  {
+    privacy: { heading: "Privacy Policy", title: "MisfitAI Privacy Policy" },
+    terms: { heading: "Terms of Service", title: "MisfitAI Terms of Service" }
+  }.each do |page, copy|
+    describe "GET /#{page}" do
+      let(:path) { public_send(:"#{page}_path") }
 
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("MisfitAI Privacy Policy")
-    expect(response.body).not_to include("stylesheet")
-  end
+      it "renders in the app layout for a signed-out visitor, with a way back" do
+        get path
 
-  it "renders the terms of service without the app layout" do
-    get terms_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to match(%r{<h1[^>]*>#{copy[:heading]}</h1>})
+        expect(response.body).to include("misfitai2000@gmail.com")
+        expect(response.body).to include("<title>#{copy[:title]}</title>")
+        expect(response.body).to match(%r{<a[^>]*href="#{Regexp.escape(root_path)}"[^>]*>Back to Welcome</a>})
+        expect(response.body).to match(%r{<a[^>]*href="#{Regexp.escape(new_user_session_path)}"[^>]*>Sign in</a>})
+        expect(response.body).to include("stylesheet")
+        expect(response.body).not_to include("Sign out")
+        expect(response.body.scan(/<!DOCTYPE/i).size).to eq(1)
+      end
 
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("MisfitAI Terms of Service")
-    expect(response.body).not_to include("stylesheet")
+      it "keeps the signed-in header and a Home link after onboarding" do
+        sign_in create(:user, :onboarded)
+
+        get path
+
+        expect(response).to have_http_status(:ok)
+        expect(response).not_to be_redirect
+        expect(response.body).to include("Sign out")
+        expect(response.body).to include("Wardrobe")
+        expect(response.body).to match(%r{<a[^>]*href="#{Regexp.escape(root_path)}"[^>]*>Home</a>})
+        expect(response.body).to match(%r{<h1[^>]*>#{copy[:heading]}</h1>})
+        expect(response.body).to include("misfitai2000@gmail.com")
+      end
+
+      it "stays reachable for a signed-in user who has not finished onboarding" do
+        allow(Feature).to receive(:enabled?).and_call_original
+        allow(Feature).to receive(:enabled?).with(:onboarding).and_return(true)
+        sign_in create(:user, :new_user)
+
+        get path
+
+        expect(response).to have_http_status(:ok)
+        expect(response).not_to redirect_to(onboarding_path)
+        expect(response.body).to include("Sign out")
+      end
+    end
   end
 end
