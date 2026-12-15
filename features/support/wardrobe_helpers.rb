@@ -43,9 +43,10 @@ module WardrobeHelpers
       find("[role=tab]", exact_text: "Photo AI").click
     end
     visit new_wardrobe_photo_intake_path unless page.has_css?("#photo_intake_form", visible: true, wait: 2)
-    within("#photo_intake_form") do
-      attach_file "Outfit photo", path.to_s
-      click_button "Analyze photos"
+    # The library form is nested inside #photo_intake_form, so attach only the clothes form.
+    within("#photo_intake_form > form") do
+      attach_file "Photos of clothes", path.to_s
+      click_button "Analyze photos of clothes"
     end
     # In a browser the click returns before the upload finishes: wait until the batch card (or an upload
     # error) is shown, so later steps (e.g. running the jobs) see the request's effects.

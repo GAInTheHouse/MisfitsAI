@@ -28,9 +28,15 @@ RSpec.describe "Photo intake", type: :request do
   describe "GET /wardrobe/photo_intakes/new" do
     it "sends Photos of you to Profile outside the photo frame" do
       get new_wardrobe_photo_intake_path
+      expect(response.body).to include("<h2 class=\"font-semibold\">Photos of clothes</h2>")
+      expect(response.body).to match(/class="btn-primary[^"]*"[^>]*>Analyze photos of clothes/)
+      expect(response.body).to include("<h2 class=\"font-semibold\">Photos of you wearing clothes</h2>")
+      expect(response.body).not_to include('id="library_photos"')
+      expect(response.body).to include(">Photos of you</a>")
       expect(response.body).to include('href="/profile#face_references"')
       expect(response.body).to include('data-turbo-frame="_top"')
       expect(response.body).to include('name="photo[]"')
+      expect(response.body).to include('action="/wardrobe/photo_intakes"')
       expect(response.body).to include("Up to 30 photos")
       expect(response.body).to include('data-controller="shared--file-upload"')
       expect(response.body).to include('data-shared--file-upload-target="status"')
@@ -43,9 +49,15 @@ RSpec.describe "Photo intake", type: :request do
 
       get new_wardrobe_photo_intake_path
 
+      expect(response.body).to include("<h2 class=\"font-semibold\">Photos of clothes</h2>")
+      expect(response.body).to match(/class="btn-primary[^"]*"[^>]*>Analyze photos of clothes/)
+      expect(response.body).to include("<h2 class=\"font-semibold\">Photos of you wearing clothes</h2>")
+      expect(response.body).to match(/class="btn-ghost[^"]*"[^>]*>Analyze photos of you wearing clothes/)
       expect(response.body).to include('id="library_photos"')
       expect(response.body).to include('name="photos[]"')
       expect(response.body).to include('action="/wardrobe/photo_libraries"')
+      expect(response.body).to include('name="photo[]"')
+      expect(response.body).to include('action="/wardrobe/photo_intakes"')
       expect(response.body).to include('data-shared--file-upload-target="status"')
     end
   end
