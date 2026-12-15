@@ -11,7 +11,7 @@ module Shopping
         color_primary: "black",
         formality: "business",
         seasonality: "all_season",
-        occasions: %w[work_meeting date_night],
+        occasions: %w[work_meeting],
         base_impact: 90,
         matcher: ->(g) { g.category == "outerwear" && %w[business formal smart_casual].include?(g.formality) && %w[black navy charcoal grey gray].include?(g.color_primary) },
         options: [
@@ -24,7 +24,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist classic business],
             "url" => "https://www.everlane.com/search?q=black+blazer",
-            "image_url" => "/assets/placeholders/blazer.png"
+            "shape" => "blazer"
           },
           {
             "brand" => "Banana Republic",
@@ -35,7 +35,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://bananarepublic.gap.com/browse/search.do?searchText=black+blazer",
-            "image_url" => "/assets/placeholders/blazer.png"
+            "shape" => "blazer"
           },
           {
             "brand" => "Uniqlo",
@@ -46,7 +46,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=black+blazer",
-            "image_url" => "/assets/placeholders/blazer.png"
+            "shape" => "blazer"
           },
           {
             "brand" => "Zara",
@@ -57,7 +57,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[modern chic business],
             "url" => "https://www.zara.com/us/en/search?searchTerm=black+blazer",
-            "image_url" => "/assets/placeholders/blazer.png"
+            "shape" => "blazer"
           }
         ]
       },
@@ -82,7 +82,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist casual streetwear],
             "url" => "https://www.veja-store.com/en_us/search?q=campo+white",
-            "image_url" => "/assets/placeholders/sneakers.png"
+            "shape" => "sneaker"
           },
           {
             "brand" => "Adidas",
@@ -93,7 +93,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[casual classic athleisure],
             "url" => "https://www.adidas.com/us/search?q=stan+smith+white",
-            "image_url" => "/assets/placeholders/sneakers.png"
+            "shape" => "sneaker"
           },
           {
             "brand" => "Thursday Boot Co.",
@@ -104,7 +104,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual],
             "url" => "https://thursdayboots.com/search?q=premier+low+top+white",
-            "image_url" => "/assets/placeholders/sneakers.png"
+            "shape" => "sneaker"
           }
         ]
       },
@@ -116,7 +116,7 @@ module Shopping
         color_primary: "black",
         formality: "business",
         seasonality: "all_season",
-        occasions: %w[work_meeting date_night],
+        occasions: %w[work_meeting],
         base_impact: 84,
         matcher: ->(g) { g.category == "shoes" && %w[business formal].include?(g.formality) },
         options: [
@@ -129,7 +129,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic business smart_casual],
             "url" => "https://www.colehaan.com/search?q=penny+loafer",
-            "image_url" => "/assets/placeholders/loafers.png"
+            "shape" => "loafer"
           },
           {
             "brand" => "G.H. Bass",
@@ -140,7 +140,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy business],
             "url" => "https://www.ghbass.com/search?q=larson+loafer",
-            "image_url" => "/assets/placeholders/loafers.png"
+            "shape" => "loafer"
           },
           {
             "brand" => "Madewell",
@@ -151,7 +151,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[modern smart_casual business],
             "url" => "https://www.madewell.com/search?q=loafer",
-            "image_url" => "/assets/placeholders/loafers.png"
+            "shape" => "loafer"
           }
         ]
       },
@@ -176,7 +176,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.uniqlo.com/us/en/search?q=trench+coat",
-            "image_url" => "/assets/placeholders/coat.png"
+            "shape" => "coat"
           },
           {
             "brand" => "COS",
@@ -187,7 +187,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern chic],
             "url" => "https://www.cos.com/en_usd/search.html?q=wool+coat",
-            "image_url" => "/assets/placeholders/coat.png"
+            "shape" => "coat"
           },
           {
             "brand" => "J.Crew",
@@ -198,7 +198,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[classic preppy smart_casual],
             "url" => "https://www.jcrew.com/r/search/?q=trench+coat",
-            "image_url" => "/assets/placeholders/coat.png"
+            "shape" => "coat"
           }
         ]
       },
@@ -210,7 +210,7 @@ module Shopping
         color_primary: "navy",
         formality: "business",
         seasonality: "all_season",
-        occasions: %w[work_meeting date_night],
+        occasions: %w[work_meeting],
         base_impact: 80,
         matcher: ->(g) { g.category == "bottom" && %w[business formal smart_casual].include?(g.formality) },
         options: [
@@ -223,7 +223,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist business modern],
             "url" => "https://www.aritzia.com/us/en/search?q=effortless+pant",
-            "image_url" => "/assets/placeholders/trousers.png"
+            "shape" => "trouser"
           },
           {
             "brand" => "Lululemon",
@@ -234,7 +234,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[smart_casual business athleisure],
             "url" => "https://shop.lululemon.com/search?Ntt=abc+trouser",
-            "image_url" => "/assets/placeholders/trousers.png"
+            "shape" => "trouser"
           },
           {
             "brand" => "Uniqlo",
@@ -245,7 +245,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist smart_casual business],
             "url" => "https://www.uniqlo.com/us/en/search?q=pleated+trousers",
-            "image_url" => "/assets/placeholders/trousers.png"
+            "shape" => "trouser"
           }
         ]
       },
@@ -270,7 +270,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic smart_casual],
             "url" => "https://www.uniqlo.com/us/en/search?q=merino+crew+neck",
-            "image_url" => "/assets/placeholders/sweater.png"
+            "shape" => "sweater"
           },
           {
             "brand" => "Quince",
@@ -281,7 +281,7 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist classic],
             "url" => "https://www.quince.com/search?q=merino+crewneck",
-            "image_url" => "/assets/placeholders/sweater.png"
+            "shape" => "sweater"
           },
           {
             "brand" => "COS",
@@ -292,21 +292,21 @@ module Shopping
             "gender" => "unisex",
             "styles" => %w[minimalist modern],
             "url" => "https://www.cos.com/en_usd/search.html?q=merino+sweater",
-            "image_url" => "/assets/placeholders/sweater.png"
+            "shape" => "sweater"
           }
         ]
       },
       {
-        gap_key: "everyday_accessory",
-        title: "Minimalist Gold Hoops or Leather Belt",
+        gap_key: "gold_hoops",
+        title: "Minimalist Gold Hoops",
         category: "accessory",
-        sub_category: "jewelry",
+        sub_category: "hoops",
         color_primary: "gold",
         formality: "smart_casual",
         seasonality: "all_season",
         occasions: %w[work_meeting date_night casual],
         base_impact: 72,
-        matcher: ->(g) { g.category == "accessory" },
+        matcher: ->(g) { g.category == "accessory" && g.sub_category == "hoops" },
         options: [
           {
             "brand" => "Mejuri",
@@ -317,18 +317,7 @@ module Shopping
             "gender" => "women",
             "styles" => %w[minimalist modern chic],
             "url" => "https://mejuri.com/search?q=hoops",
-            "image_url" => "/assets/placeholders/jewelry.png"
-          },
-          {
-            "brand" => "Anderson's",
-            "name" => "Classic Smooth Leather Dress Belt",
-            "price_cents" => 11500,
-            "currency" => "USD",
-            "color" => "black",
-            "gender" => "unisex",
-            "styles" => %w[classic business smart_casual],
-            "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
-            "image_url" => "/assets/placeholders/jewelry.png"
+            "shape" => "hoops"
           },
           {
             "brand" => "Madewell",
@@ -339,8 +328,47 @@ module Shopping
             "gender" => "women",
             "styles" => %w[casual minimalist],
             "url" => "https://www.madewell.com/search?q=gold+hoops",
-            "image_url" => "/assets/placeholders/jewelry.png"
-          },
+            "shape" => "hoops"
+          }
+        ]
+      },
+      {
+        gap_key: "leather_belt",
+        title: "Classic Leather Belt",
+        category: "accessory",
+        sub_category: "belt",
+        color_primary: "black",
+        formality: "smart_casual",
+        seasonality: "all_season",
+        occasions: %w[work_meeting date_night casual],
+        base_impact: 72,
+        matcher: ->(g) { g.category == "accessory" && g.sub_category == "belt" },
+        options: [
+          {
+            "brand" => "Anderson's",
+            "name" => "Classic Smooth Leather Dress Belt",
+            "price_cents" => 11500,
+            "currency" => "USD",
+            "color" => "black",
+            "gender" => "unisex",
+            "styles" => %w[classic business smart_casual],
+            "url" => "https://www.mrporter.com/en-us/search/andersons+belt",
+            "shape" => "belt"
+          }
+        ]
+      },
+      {
+        gap_key: "minimalist_watch",
+        title: "Minimalist Leather Watch",
+        category: "accessory",
+        sub_category: "watch",
+        color_primary: "black",
+        formality: "smart_casual",
+        seasonality: "all_season",
+        occasions: %w[work_meeting date_night casual],
+        base_impact: 72,
+        matcher: ->(g) { g.category == "accessory" && g.sub_category == "watch" },
+        options: [
           {
             "brand" => "Timex",
             "name" => "Marlin Minimalist Leather Watch",
@@ -350,7 +378,7 @@ module Shopping
             "gender" => "men",
             "styles" => %w[classic minimalist business],
             "url" => "https://timex.com/search?q=marlin",
-            "image_url" => "/assets/placeholders/jewelry.png"
+            "shape" => "watch"
           }
         ]
       }
