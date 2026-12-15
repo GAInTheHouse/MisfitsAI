@@ -30,7 +30,7 @@
             <% end %>
             <nav class="hidden md:flex items-center gap-4 text-sm">
               <%= link_to "Wardrobe", wardrobe_path, class: nav_link_class(:wardrobe) %>
-          <%= link_to "Shop", shop_recommendations_path, class: "text-sm font-medium text-gray-700 hover:text-gray-900" %>
+              <%= link_to "Shop", shop_recommendations_path, class: nav_link_class(:shop) %>
               <%= link_to "Calendar", week_plan_path, class: nav_link_class(:calendar) %>
               <%= link_to "Outfits", outfits_path, class: nav_link_class(:outfits) %>
               <%= link_to "Profile", profile_path, class: nav_link_class(:profile) %>
@@ -55,10 +55,11 @@
 
       <% if user_signed_in? %>
         <nav class="md:hidden fixed bottom-0 inset-x-0 border-t px-2 py-2 flex justify-around text-xs" style="border-color: var(--line); background: var(--panel-strong);">
-          <%= link_to "Wardrobe", wardrobe_path, class: mobile_tab_class(:wardrobe) %>
-          <%= link_to "Calendar", week_plan_path, class: mobile_tab_class(:calendar) %>
-          <%= link_to "Outfits", outfits_path, class: mobile_tab_class(:outfits) %>
-          <%= link_to "Profile", profile_path, class: mobile_tab_class(:profile) %>
+          <%= link_to "Wardrobe", wardrobe_path, class: "#{mobile_tab_class(:wardrobe)} whitespace-nowrap" %>
+          <%= link_to "Shop", shop_recommendations_path, class: "#{mobile_tab_class(:shop)} whitespace-nowrap" %>
+          <%= link_to "Calendar", week_plan_path, class: "#{mobile_tab_class(:calendar)} whitespace-nowrap" %>
+          <%= link_to "Outfits", outfits_path, class: "#{mobile_tab_class(:outfits)} whitespace-nowrap" %>
+          <%= link_to "Profile", profile_path, class: "#{mobile_tab_class(:profile)} whitespace-nowrap" %>
         </nav>
         <div class="h-14 md:hidden"></div>
       <% end %>

@@ -9,10 +9,10 @@
 
 <section aria-label="Add to your wardrobe" class="rounded-[var(--radius-lg)] border p-4" style="background: var(--panel-strong); border-color: var(--line);"
          data-controller="shared--tabs" data-shared--tabs-index-value="<%= default_index %>">
-  <div role="tablist" aria-label="Ways to add garments" class="flex flex-wrap gap-2 mb-4">
+  <div role="tablist" aria-label="Ways to add garments" class="mb-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2">
     <% tabs.each_with_index do |(key, label), index| %>
       <button type="button" role="tab" id="add_tab_<%= key %>" aria-controls="add_panel_<%= key %>"
-              aria-selected="<%= index == default_index %>" class="tab <%= 'active' if index == default_index %>"
+              aria-selected="<%= index == default_index %>" class="tab whitespace-nowrap shrink-0 max-sm:px-3 <%= 'active' if index == default_index %>"
               data-shared--tabs-target="tab" data-action="shared--tabs#select"><%= label %></button>
     <% end %>
   </div>
@@ -32,11 +32,11 @@
         <% end %>
       <% when "describe" %>
         <div data-controller="shared--tabs">
-          <div role="tablist" aria-label="Describe an item" class="flex gap-2 mb-4">
+          <div role="tablist" aria-label="Describe an item" class="mb-4 flex flex-nowrap gap-2">
             <button type="button" role="tab" id="describe_tab_manual" aria-controls="describe_panel_manual" aria-selected="true"
-                    class="tab active" data-shared--tabs-target="tab" data-action="shared--tabs#select">Manual</button>
+                    class="tab active whitespace-nowrap" data-shared--tabs-target="tab" data-action="shared--tabs#select">Manual</button>
             <button type="button" role="tab" id="describe_tab_search" aria-controls="describe_panel_search" aria-selected="false"
-                    class="tab" data-shared--tabs-target="tab" data-action="shared--tabs#select">Search</button>
+                    class="tab whitespace-nowrap" data-shared--tabs-target="tab" data-action="shared--tabs#select">Search</button>
           </div>
           <div role="tabpanel" id="describe_panel_manual" aria-labelledby="describe_tab_manual" data-shared--tabs-target="panel">
             <%= render "garments/form", garment: garment %>
