@@ -30,28 +30,16 @@
       class="input w-48" />
   </div>
 
-  <details class="group">
+  <details class="group" data-controller="profile--measurement-units" <%= "open" if measurement_form.errors.any? %>>
     <summary class="cursor-pointer text-sm font-medium text-[var(--muted)] list-none flex items-center gap-1">
       <span class="group-open:hidden">+ Add measurements (optional)</span>
       <span class="hidden group-open:inline">− Hide measurements</span>
     </summary>
-    <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
-      <% [
-        ["height_cm", "Height (cm)"],
-        ["weight_kg", "Weight (kg)"],
-        ["chest_cm",  "Chest / Bust (cm)"],
-        ["waist_cm",  "Waist (cm)"],
-        ["hips_cm",   "Hips (cm)"],
-        ["inseam_cm", "Inseam (cm)"]
-      ].each do |field, label| %>
-        <div>
-          <label class="block text-xs font-medium mb-1" for="m_<%= field %>"><%= label %></label>
-          <input type="number" step="0.1" min="0" max="300"
-            name="<%= field %>" id="m_<%= field %>"
-            value="<%= measurement.public_send(field) %>"
-            class="input w-full" />
-        </div>
+    <div class="mt-4">
+      <% if measurement_form.errors.any? %>
+        <div class="mb-3 text-sm text-red-600"><%= measurement_form.errors.full_messages.to_sentence %></div>
       <% end %>
+      <%= render "profiles/measurement_inputs", form: measurement_form, track_dirty: false %>
     </div>
   </details>
 

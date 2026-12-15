@@ -1,0 +1,41 @@
+<%# locals: (form:, track_dirty: true) %>
+<%# Issue #57 / #171: metric and US/imperial inputs. Stored in cm/kg. Profile tracks unsaved edits; onboarding does not. %>
+<% metric = form.values("metric") %>
+<% imperial = form.values("imperial") %>
+
+<fieldset class="mb-4">
+  <legend class="block text-sm font-medium mb-2">Units</legend>
+  <div class="flex flex-wrap gap-2">
+    <% [ [ "metric", "Metric (cm, kg)" ], [ "imperial", "US / Imperial (ft, in, lb)" ] ].each do |value, label| %>
+      <label class="pill cursor-pointer">
+        <input type="radio" name="body_measurement[measurement_system]" id="measurement_system_<%= value %>"
+          value="<%= value %>" class="sr-only" <%= "checked" if form.system == value %>
+          data-action="change->profile--measurement-units#switch change->shared--dirty-form#changed" />
+        <span><%= label %></span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4" data-profile--measurement-units-target="group"
+     data-system="metric" <%= "hidden" unless form.system == "metric" %>>
+  <%= render "profiles/measurement_field", name: "height_cm", label: "Height (cm)", value: metric["height_cm"], active: form.system == "metric", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "weight_kg", label: "Weight (kg)", value: metric["weight_kg"], active: form.system == "metric", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "chest_cm", label: "Chest / Bust (cm)", value: metric["chest_cm"], active: form.system == "metric", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "waist_cm", label: "Waist (cm)", value: metric["waist_cm"], active: form.system == "metric", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "hips_cm", label: "Hips (cm)", value: metric["hips_cm"], active: form.system == "metric", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "inseam_cm", label: "Inseam (cm)", value: metric["inseam_cm"], active: form.system == "metric", track_dirty: %>
+</div>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4" data-profile--measurement-units-target="group"
+     data-system="imperial" <%= "hidden" unless form.system == "imperial" %>>
+  <div class="grid grid-cols-2 gap-2">
+    <%= render "profiles/measurement_field", name: "height_ft", label: "Height (ft)", value: imperial["height_ft"], active: form.system == "imperial", step: 1, track_dirty: %>
+    <%= render "profiles/measurement_field", name: "height_in", label: "Height (in)", value: imperial["height_in"], active: form.system == "imperial", track_dirty: %>
+  </div>
+  <%= render "profiles/measurement_field", name: "weight_lb", label: "Weight (lb)", value: imperial["weight_lb"], active: form.system == "imperial", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "chest_in", label: "Chest / Bust (in)", value: imperial["chest_in"], active: form.system == "imperial", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "waist_in", label: "Waist (in)", value: imperial["waist_in"], active: form.system == "imperial", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "hips_in", label: "Hips (in)", value: imperial["hips_in"], active: form.system == "imperial", track_dirty: %>
+  <%= render "profiles/measurement_field", name: "inseam_in", label: "Inseam (in)", value: imperial["inseam_in"], active: form.system == "imperial", track_dirty: %>
+</div>
