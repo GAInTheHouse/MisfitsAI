@@ -10,7 +10,7 @@ RSpec.describe "Onboarding steps", type: :request do
   it "saves optional measurements while leaving step 0" do
     patch onboarding_path, params: {
       user_profile: { gender: "female", birthday: "1990-01-15" },
-      height_cm: "170", weight_kg: "65"
+      body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" }
     }
 
     expect(response).to redirect_to(onboarding_path)
@@ -19,7 +19,9 @@ RSpec.describe "Onboarding steps", type: :request do
   end
 
   it "treats a step 0 submit without a profile payload as empty attributes" do
-    patch onboarding_path, params: { height_cm: "168" }
+    patch onboarding_path, params: {
+      body_measurement: { measurement_system: "metric", height_cm: "168" }
+    }
 
     expect(response).to redirect_to(onboarding_path)
     expect(user.reload.onboarding_step).to eq(1)
@@ -32,6 +34,70 @@ RSpec.describe "Onboarding steps", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Use YYYY-MM-DD format")
     expect(user.reload.onboarding_step).to eq(0)
+  end
+
+  it "offers metric and imperial units on step 0" do
+    get onboarding_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(
+      "Metric (cm, kg)", "US / Imperial (ft, in, lb)", "Height (cm)", "Height (ft)"
+    )
+  end
+
+  it "saves imperial measurements and shows them on the profile" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "female" },
+      body_measurement: { measurement_system: "imperial", height_ft: "5", height_in: "10", weight_lb: "165" }
+    }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(1)
+    expect(user.body_measurement).to have_attributes(
+      measurement_system: "imperial", height_cm: BigDecimal("177.8"), weight_kg: BigDecimal("74.84")
+    )
+
+    get profile_path
+    html = Nokogiri::HTML(response.body)
+    expect(html.at_css("#measurement_system_imperial").key?("checked")).to be(true)
+    expect(html.at_css("#height_ft")["value"]).to eq("5")
+  end
+
+  it "stays on step 0 when an imperial weight is out of range" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "female", birthday: "1990-01-15" },
+      body_measurement: { measurement_system: "imperial", weight_lb: "900" }
+    }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Weight must be between 44 and 661 lb")
+    expect(user.reload.onboarding_step).to eq(0)
+    expect(user.body_measurement).to be_nil
+  end
+
+  it "advances without a measurement when imperial is chosen and every field is blank" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "female" },
+      body_measurement: { measurement_system: "imperial", height_ft: "", weight_lb: "" }
+    }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(1)
+    expect(user.body_measurement).to be_nil
+  end
+
+  it "keeps typed feet on step 0 when the birthday is invalid" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "female", birthday: "not-a-date" },
+      body_measurement: { measurement_system: "imperial", height_ft: "5" }
+    }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Use YYYY-MM-DD format")
+    html = Nokogiri::HTML(response.body)
+    expect(html.at_css("#height_ft")["value"]).to eq("5")
+    expect(user.reload.onboarding_step).to eq(0)
+    expect(user.body_measurement).to be_nil
   end
 
   it "imports a custom item on step 3 and skips a blank one" do

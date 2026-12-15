@@ -37,15 +37,26 @@ module Onboarding
     def handle_step_0
       profile = current_user.profile
       profile.assign_attributes(step0_params)
+      m_params = measurement_params
       if profile.valid?
         profile.save!
-        if (m_params = measurement_params).any? { |_, v| v.present? }
-          m = current_user.body_measurement || current_user.build_body_measurement
-          m.update(m_params)
+        if measurement_entered?(m_params)
+          measurement = current_user.body_measurement || current_user.build_body_measurement
+          form = Profiles::MeasurementForm.new(measurement:, params: m_params)
+          unless form.save
+            @profile = profile
+            @measurement_form = form
+            render_step(0)
+            return
+          end
         end
         advance_to(1)
       else
         @profile = profile
+        @measurement_form = Profiles::MeasurementForm.new(
+          measurement: current_user.body_measurement || BodyMeasurement.new,
+          params: m_params
+        )
         render_step(0)
       end
     end
@@ -146,6 +157,9 @@ module Onboarding
     def render_step(step)
       @profile     ||= current_user.profile
       @measurement ||= current_user.body_measurement || BodyMeasurement.new
+      @measurement_form ||= Profiles::MeasurementForm.new(
+        measurement: current_user.body_measurement || BodyMeasurement.new
+      )
       @catalog       = ::Options.fetch(:starter_catalog).map(&:stringify_keys).group_by { |i| i["category"] }
       @catalog_ids   = Array(session[:onboarding_catalog])
       @week_plan     = current_user.week_plans.order(created_at: :desc).first
@@ -180,7 +194,16 @@ module Onboarding
     end
 
     def measurement_params
-      params.permit(:height_cm, :weight_kg, :chest_cm, :waist_cm, :hips_cm, :inseam_cm).to_h
+      return {} if params[:body_measurement].blank?
+
+      params.require(:body_measurement).permit(
+        :measurement_system, *Profiles::MeasurementForm::INPUT_FIELDS.values.flatten
+      )
+    end
+
+    # The unit radio alone is not a measurement. Choosing imperial and leaving every field blank stays optional.
+    def measurement_entered?(submitted)
+      Profiles::MeasurementForm::INPUT_FIELDS.values.flatten.any? { |field| submitted[field].present? }
     end
   end
 end
