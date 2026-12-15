@@ -21,8 +21,8 @@
       <%= link_to "Go to Calendar", week_plan_path, class: "btn-primary px-5 py-2" %>
     </div>
   <% else %>
-    <% if @non_rotating_slots.any? %>
-      <%= render "outfits/small_wardrobe_banner", non_rotating_slots: @non_rotating_slots %>
+    <% if @limited_wardrobe_note %>
+      <%= render "outfits/small_wardrobe_banner", note: @limited_wardrobe_note %>
     <% end %>
 
     <div data-controller="shared--tabs" data-shared--tabs-index-value="<%= @selected_day %>">

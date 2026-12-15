@@ -40,6 +40,9 @@ module Planner
     STRUCTURED_TOP_RE = /\b(blazer|sport coat|suit jacket|suit coat|double-breasted|peacoat)\b/i
     DRESS_SHOE_RE     = /\b(heel|pump|stiletto|oxford|loafer|wingtip|brogue)s?\b/i
     OUTERWEAR_EVENTS  = %w[work_meeting casual].to_set
+    # Shared with LimitedWardrobeNote. Hotter than this clears a jacket.
+    # A cold forecast does not add outerwear pick_outerwear would skip.
+    HOT_OUTERWEAR_ABOVE_F = 80
     SLEEPWEAR_RE      = /\b(pj|pjs|pajama|pyjama|pajamas|pyjamas|sleepwear|nightwear|loungewear)\b/i
     SLEEPWEAR_EVENTS  = %w[work_meeting date_night].to_set
 
@@ -48,6 +51,18 @@ module Planner
     # recently_worn_ids: garment ids the user confirmed wearing lately; they lose ties to unworn pieces.
     def self.call(garments:, events:, context:, recently_worn_ids: Set.new, forecasts: {})
       new(garments:, events:, context:, recently_worn_ids:, forecasts:).call
+    end
+
+    # Drops the opposite department. Male wardrobes skip women's pieces, and the reverse.
+    # Nil and other genders keep every piece. LimitedWardrobeNote uses the same filter.
+    def self.wearable(garments, gender)
+      opposite = case gender.to_s.downcase
+      when "male" then "women"
+      when "female" then "men"
+      end
+      return garments unless opposite
+
+      garments.reject { |garment| garment.gender == opposite }
     end
 
     def initialize(garments:, events:, context:, recently_worn_ids: Set.new, forecasts: {})
@@ -99,7 +114,7 @@ module Planner
           temp = (weather[:temp_f] || weather[:temp]).to_i
           # Hot days drop a layer. A cold forecast must not attach outerwear pick_outerwear
           # would skip, so gym stays jacket-free.
-          outerwear = nil if temp > 80
+          outerwear = nil if temp > HOT_OUTERWEAR_ABOVE_F
         end
         shoes     = pick_shoes(pool, type:, chain:, label:, used:)
         @week_counts[shoes.id] += 1 if shoes
@@ -212,14 +227,7 @@ module Planner
     end
 
     def apply_gender_filter(garments)
-      gender = @context.gender&.to_s&.downcase
-      opposite = case gender
-      when "male" then "women"
-      when "female" then "men"
-      end
-      return garments unless opposite
-
-      garments.reject { _1.gender == opposite }
+      self.class.wearable(garments, @context.gender)
     end
 
     def pick(pool, type_fn, chain, used:, event_type:, label:, extra: nil, tiebreak: nil, allow_reuse: true)
