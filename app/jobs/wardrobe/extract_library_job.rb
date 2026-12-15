@@ -52,7 +52,9 @@ module Wardrobe
       unique = PhotoIntake::Dedupe.call(collected, user: @batch.user)
       return fail_batch(ALREADY_OWNED) if unique.empty?
 
-      summary = "Checked #{checked} of #{@batch.source_photos.count} photos. #{skipped} had no clothes you were wearing."
+      summary = library_summary(
+        checked: checked, total: @batch.source_photos.count, found: unique.size, skipped: skipped
+      )
       drafts = create_drafts(unique, summary)
       return if drafts.nil?
 
@@ -86,6 +88,15 @@ module Wardrobe
         on_checked: method(:report_photo_progress)
       )
       [ result.items, result.checked, result.skipped, result.stopped_for_quota ]
+    end
+
+    def library_summary(checked:, total:, found:, skipped:)
+      parts = [
+        "Checked #{checked} of #{total} photos.",
+        "Found #{found} #{'garment'.pluralize(found)}."
+      ]
+      parts << "#{skipped} had no clothes you were wearing." if skipped.positive?
+      parts.join(" ")
     end
 
     def create_drafts(items, summary)
