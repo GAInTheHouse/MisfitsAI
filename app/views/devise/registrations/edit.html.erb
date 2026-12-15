@@ -1,0 +1,42 @@
+<%= render layout: "devise/shared/card", locals: { title: "Account" } do %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <div class="space-y-1">
+      <%= f.label :email, class: "text-sm font-medium" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, class: "input" %>
+    </div>
+
+    <div class="space-y-1">
+      <%= f.label :password, "New password", class: "text-sm font-medium" %>
+      <%= f.password_field :password, autocomplete: "new-password", class: "input",
+            aria: { describedby: "account_password_hint" } %>
+      <p id="account_password_hint" class="text-xs text-[var(--muted)]">Leave this blank to keep your password, 8 characters minimum.</p>
+    </div>
+
+    <div class="space-y-1">
+      <%= f.label :password_confirmation, "Password confirmation", class: "text-sm font-medium" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "input" %>
+    </div>
+
+    <div class="space-y-1">
+      <%= f.label :current_password, class: "text-sm font-medium" %>
+      <%= f.password_field :current_password, autocomplete: "current-password", required: true, class: "input",
+            aria: { describedby: "account_current_password_hint" } %>
+      <p id="account_current_password_hint" class="text-xs text-[var(--muted)]">We need your current password to save any change.</p>
+    </div>
+
+    <%= f.button "Update", class: "btn-primary w-full", value: "Update" %>
+  <% end %>
+
+  <%= link_to "Back to profile", profile_path, class: "text-sm text-[var(--ink)] underline underline-offset-2" %>
+<% end %>
+
+<section class="max-w-md mx-auto mt-8 space-y-3">
+  <h2 class="font-display text-xl">Delete account</h2>
+  <p class="text-sm text-[var(--muted)]">This permanently deletes the account and wardrobe.</p>
+  <%= button_to "Cancel my account", registration_path(resource_name), method: :delete,
+        class: "btn-ghost",
+        style: "color: var(--error)",
+        form: { data: { turbo_confirm: "Cancel your account? This cannot be undone." } } %>
+</section>

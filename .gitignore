@@ -44,3 +44,4 @@
 /spec/examples.txt
 .DS_Store
 .env
+test-data/
