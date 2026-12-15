@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Sessions", type: :request do
+  before { Rack::Attack.reset! }
+
   it "re-renders a failed sign-in as an alert and keeps the email" do
     user = create(:user, :onboarded)
 
