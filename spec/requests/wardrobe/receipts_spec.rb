@@ -37,9 +37,9 @@ RSpec.describe "Receipts", type: :request do
       expect(batch).to have_attributes(status: "ready", parser_strategy: "text_rules")
       expect(batch.extracted_text_preview).to start_with("UNIQLO")
       expect(batch.source_file).not_to be_attached
-      expect(batch.garment_drafts.ordered.map { _1.attrs.slice("name", "price_cents", "brand") }).to eq([
-        { "name" => "Oxford Shirt White", "price_cents" => 3990, "brand" => "Uniqlo" },
-        { "name" => "Slim Fit Chinos Khaki", "price_cents" => 4990, "brand" => "Uniqlo" }
+      expect(batch.garment_drafts.ordered.map { _1.attrs.slice("name", "price_cents", "currency", "brand") }).to eq([
+        { "name" => "Oxford Shirt White", "price_cents" => 3990, "currency" => "USD", "brand" => "Uniqlo" },
+        { "name" => "Slim Fit Chinos Khaki", "price_cents" => 4990, "currency" => "USD", "brand" => "Uniqlo" }
       ])
     end
 
@@ -112,6 +112,26 @@ RSpec.describe "Receipts", type: :request do
   end
 
   describe "GET /wardrobe/receipts/:id" do
+    it "prefixes $ on a stored USD price and leaves a bare decimal unmarked" do
+      post wardrobe_receipts_path, params: { receipt_text: receipt_text }
+      get wardrobe_receipt_path(latest_receipt)
+
+      doc = Nokogiri::HTML5(response.body)
+      prices = doc.css("article.receipt-row input[name$='[price]']").map { _1["value"] }
+      expect(prices).to eq([ "$39.90", "$49.90" ])
+      expect(response.body).to include("From: Oxford Shirt White M $39.90")
+
+      post wardrobe_receipts_path, params: { receipt_text: "Wool scarf 25.50" }
+      draft = latest_receipt.garment_drafts.sole
+      expect(draft.attrs["price_cents"]).to eq(2550)
+      expect(draft.attrs).not_to have_key("currency")
+
+      get wardrobe_receipt_path(latest_receipt)
+      value = Nokogiri::HTML5(response.body).at_css("article.receipt-row input[name$='[price]']")["value"]
+      expect(value).to eq("25.50")
+      expect(value).not_to start_with("$")
+    end
+
     it "shows editable rows, the flags and the extracted text, escaped" do
       post wardrobe_receipts_path, params: { receipt_text: "Graphic tee <script>alert(1)</script>\n" }
       get wardrobe_receipt_path(latest_receipt)

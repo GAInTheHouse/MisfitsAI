@@ -21,8 +21,8 @@ Feature: Add garments from a receipt
       Total $96.98
       """
     Then I should see 2 receipt rows
-    And I should see a receipt row for "Oxford Shirt White" with price "39.90"
-    And I should see a receipt row for "Slim Fit Chinos Khaki" with price "49.90"
+    And I should see a receipt row for "Oxford Shirt White" with price "$39.90"
+    And I should see a receipt row for "Slim Fit Chinos Khaki" with price "$49.90"
     And I should not see a receipt row for "Subtotal"
 
   Scenario: Low-confidence items are flagged for review
@@ -68,7 +68,7 @@ Feature: Add garments from a receipt
 
   Scenario: A PDF receipt is parsed
     When I upload the receipt "receipt.pdf"
-    Then I should see a receipt row for "Oxford Shirt White" with price "39.90"
+    Then I should see a receipt row for "Oxford Shirt White" with price "$39.90"
 
   Scenario: An image receipt is read by the vision job
     Given the AI will read these items from my receipt image:

@@ -3,7 +3,7 @@
 module Receipts
   # Rule-based receipt parser, a port of receipt_parser.py as specified in design doc 6.12.
   #
-  #   TextParser.call(text) # => [{ "name", "brand", "size", "color", "category", "category_found", "price",
+  #   TextParser.call(text) # => [{ "name", "brand", "size", "color", "category", "category_found", "price", "currency",
   #                         #       "confidence", "needs_confirmation", "source_line" }, ...]
   #
   # [DEVIATION] Three bugs of the original are fixed (see docs/handoff/phase-2.md):
@@ -32,6 +32,7 @@ module Receipts
 
     PRICE_RE     = /(?:usd\s*)?\$\s*(\d{1,4}(?:[.,]\d{2})?)/i
     ALT_PRICE_RE = /\b(\d{1,4}[.,]\d{2})\b/
+    USD_WORD_RE  = /\busd\b/i
     SIZE_RE      = /\b(XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[0-9]{1,2}(?:\.[05])?|W[0-9]{2}L[0-9]{2})\b/i
     SKU_RE       = /\b(?:sku|item|style|id|#)[:\-\s]*[a-z0-9\-]+\b/i
     QTY_RE       = /\A(?:qty\s*)?[x*]?[0-9]+\s+/i
@@ -96,17 +97,19 @@ module Receipts
                  CATEGORY_KEYWORDS.find { |_c, hints| hints.any? { lowered_line.include?(_1) } }&.first || "top"
       category_found = CATEGORY_KEYWORDS.fetch(category).any? { lowered_line.include?(_1) }
 
-      price = price_in(line)
+      price, currency = price_in(line)
       size = size_in(line)
       color = line.split.map { _1.delete(COLOR_STRIP).downcase }.find { COLOR_WORDS.include?(_1) }
       brand = find_brand(lowered_line) || header_brand
       confidence = self.class.confidence_for(category_found:, price:, size:, color:, brand:)
 
-      {
+      item = {
         "name" => name, "brand" => brand, "size" => size, "color" => color, "category" => category,
         "category_found" => category_found, "price" => price, "confidence" => confidence,
         "needs_confirmation" => confidence < LOW_CONFIDENCE || !category_found, "source_line" => line
       }
+      item["currency"] = currency if currency
+      item
     end
 
     def clean_name(line)
@@ -122,9 +125,18 @@ module Receipts
       rest[SIZE_RE, 1]&.upcase
     end
 
+    # The amount, and the currency the marker identified. "$" (with or without "usd" before it) is USD.
+    # A bare decimal is USD only when the line has a whole-word "usd"; otherwise currency is omitted.
     def price_in(line)
-      raw = line[PRICE_RE, 1] || line[ALT_PRICE_RE, 1]
-      raw&.tr(",", ".")&.to_f&.round(2)
+      if (raw = line[PRICE_RE, 1])
+        [ amount_from(raw), "USD" ]
+      elsif (raw = line[ALT_PRICE_RE, 1])
+        [ amount_from(raw), ("USD" if line.match?(USD_WORD_RE)) ]
+      end
+    end
+
+    def amount_from(raw)
+      raw.tr(",", ".").to_f.round(2)
     end
 
     def find_brand(text)

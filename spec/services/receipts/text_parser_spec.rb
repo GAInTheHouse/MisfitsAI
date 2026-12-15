@@ -13,9 +13,11 @@ RSpec.describe Receipts::TextParser do
                   "Subtotal $89.80\nTax $7.18\nShipping $0.00\nTotal $96.98\nVisa ending 4242\nThank you!")
     expect(items.map { _1.except("source_line") }).to eq([
       { "name" => "Oxford Shirt White", "brand" => "Uniqlo", "size" => "M", "color" => "white", "category" => "top",
-        "category_found" => true, "price" => 39.9, "confidence" => 0.99, "needs_confirmation" => false },
+        "category_found" => true, "price" => 39.9, "currency" => "USD", "confidence" => 0.99,
+        "needs_confirmation" => false },
       { "name" => "Slim Fit Chinos Khaki", "brand" => "Uniqlo", "size" => "32", "color" => "khaki", "category" => "bottom",
-        "category_found" => true, "price" => 49.9, "confidence" => 0.99, "needs_confirmation" => false }
+        "category_found" => true, "price" => 49.9, "currency" => "USD", "confidence" => 0.99,
+        "needs_confirmation" => false }
     ])
     expect(items.first["source_line"]).to eq("Oxford Shirt White M $39.90")
   end
@@ -65,8 +67,11 @@ RSpec.describe Receipts::TextParser do
 
   describe "fields" do
     it "reads $ prices, USD prices and bare decimal prices with a comma" do
-      expect(one("Wool scarf USD 25.00")["price"]).to eq(25.0)
-      expect(one("Wool scarf 25,50")["price"]).to eq(25.5)
+      expect(one("Graphic tee $120").values_at("price", "currency", "confidence")).to eq([ 120.0, "USD", 0.75 ])
+      expect(one("Wool scarf USD 25.00").values_at("price", "currency")).to eq([ 25.0, "USD" ])
+      bare = one("Wool scarf 25,50")
+      expect(bare["price"]).to eq(25.5)
+      expect(bare).not_to have_key("currency")
     end
 
     it "upcases the size and finds W..L.. sizes" do
