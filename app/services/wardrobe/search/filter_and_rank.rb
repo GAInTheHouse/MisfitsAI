@@ -47,7 +47,9 @@ module Wardrobe
         kept = ranked.select { |result, _, _| garment_noun?(blob(result)) } if kept.empty?
         kept = ranked if kept.empty?
 
-        kept.map(&:first).uniq { image_url(_1) }.first(limit)
+        # Highest score first. Drop a later row that repeats a kept image, product URL, or SEO
+        # page title on the same host, so the limit counts products rather than gallery shots.
+        collapse(kept.map(&:first)).first(limit)
       end
 
       def score(blob)
@@ -71,6 +73,28 @@ module Wardrobe
 
       def image_url(result)
         result["original"].presence || result["thumbnail"]
+      end
+
+      def collapse(rows)
+        seen_images = {}
+        seen_products = {}
+        seen_seo_titles = {}
+
+        rows.each_with_object([]) do |row, kept|
+          identity = ResultIdentity.new(row)
+          image = image_url(row)
+          product = identity.product_key
+          seo = identity.seo_key
+          duplicate = seen_images.key?(image)
+          duplicate ||= product.present? && seen_products.key?(product)
+          duplicate ||= seo.present? && seen_seo_titles.key?(seo)
+          next if duplicate
+
+          seen_images[image] = true
+          seen_products[product] = true if product
+          seen_seo_titles[seo] = true if seo
+          kept << row
+        end
       end
     end
   end

@@ -36,6 +36,11 @@ RSpec.describe Wardrobe::Search::AddResult do
     expect(add(title: "  ", keywords: "white oxford shirt", category: "top").name).to eq("white oxford shirt")
   end
 
+  it "stores a cleaned product name and still infers the category" do
+    title = "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines"
+    expect(add(title: title)).to have_attributes(name: "COS COTTON OXFORD SHIRT 2026", category: "top")
+  end
+
   describe "category" do
     it "uses the chosen category" do
       expect(add(category: "outerwear").category).to eq("outerwear")

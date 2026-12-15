@@ -95,4 +95,67 @@ RSpec.describe Wardrobe::Search::FilterAndRank do
                 { "title" => "Shirt again", "thumbnail" => "https://t.example.com/1.jpg" } ]
     expect(described_class.call(results, base_query: "shirt", limit: 8).size).to eq(1)
   end
+
+  describe "collapsing the same product" do
+    let(:zalora) { "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines" }
+    let(:studio) { "https://img.example.com/white-cotton-regular-fit.jpg" }
+
+    it "keeps the higher-scored image of one product and a different product" do
+      link = "https://www.zalora.com.ph/cos-cotton-oxford-shirt"
+      results = [
+        result(zalora, link: link, original: "https://img.example.com/model-wearing-1.jpg"),
+        result(zalora, link: "#{link}?utm_source=google&gclid=abc", original: "https://img.example.com/model-wearing-2.jpg"),
+        result(zalora, link: "https://zalora.com.ph/cos-cotton-oxford-shirt/", original: "https://img.example.com/model-wearing-3.jpg"),
+        result(zalora, link: link, original: studio),
+        result(zalora, link: "#{link}#gallery", original: "https://img.example.com/model-wearing-4.jpg"),
+        result("Everlane White Oxford Shirt", link: "https://www.everlane.com/white-oxford",
+               original: "https://img.example.com/everlane.jpg")
+      ]
+
+      ranked = described_class.call(results, base_query: "white oxford shirt", limit: 8)
+
+      expect(ranked.size).to eq(2)
+      expect(ranked.select { _1["title"] == zalora }.map { _1["original"] }).to eq([ studio ])
+      expect(titles(ranked)).to include("Everlane White Oxford Shirt")
+    end
+
+    it "collapses an SEO title on one host when the paths differ" do
+      results = [
+        result(zalora, link: "https://www.zalora.com.ph/gallery-a", original: "https://img.example.com/model-wearing-a.jpg"),
+        result(zalora, link: "https://zalora.com.ph/gallery-b", original: studio)
+      ]
+
+      ranked = described_class.call(results, base_query: "white oxford shirt", limit: 8)
+
+      expect(ranked.map { _1["original"] }).to eq([ studio ])
+    end
+
+    it "keeps short titles that share a host" do
+      results = [
+        result("White shirt", link: "https://www.shop.example.com/a", original: "https://img.example.com/a.jpg"),
+        result("White shirt", link: "https://shop.example.com/b/", original: "https://img.example.com/b.jpg")
+      ]
+
+      expect(described_class.call(results, base_query: "white shirt", limit: 8).size).to eq(2)
+    end
+
+    it "keeps rows whose links differ by sku or color" do
+      results = [
+        result("White shirt", link: "https://shop.example.com/item?sku=1", original: "https://img.example.com/1.jpg"),
+        result("White shirt", link: "https://shop.example.com/item?sku=2&color=white", original: "https://img.example.com/2.jpg")
+      ]
+
+      expect(described_class.call(results, base_query: "white shirt", limit: 8).size).to eq(2)
+    end
+
+    it "does not merge rows with a blank or invalid link" do
+      results = [
+        result(zalora, link: "", original: "https://img.example.com/a.jpg"),
+        result(zalora, link: nil, original: "https://img.example.com/b.jpg"),
+        result(zalora, link: "not a url", original: "https://img.example.com/c.jpg")
+      ]
+
+      expect(described_class.call(results, base_query: "oxford shirt", limit: 8).size).to eq(3)
+    end
+  end
 end

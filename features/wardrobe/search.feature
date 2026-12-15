@@ -31,6 +31,18 @@ Feature: Add a garment from an image search
     When background jobs finish
     Then the garment "Uniqlo Oxford Shirt White" should have an imported image
 
+  Scenario: Duplicate photos of one product collapse to a cleaned name
+    Given the image search returns:
+      | title                                                         | original                             | thumbnail                              | link                                                   |
+      | Buy COS COTTON OXFORD SHIRT 2026 Online \| ZALORA Philippines | https://images.example.com/cos-1.jpg | https://images.example.com/cos-1_t.jpg | https://www.zalora.com.ph/cos-oxford                   |
+      | Buy COS COTTON OXFORD SHIRT 2026 Online \| ZALORA Philippines | https://images.example.com/cos-2.jpg | https://images.example.com/cos-2_t.jpg | https://www.zalora.com.ph/cos-oxford                   |
+      | Buy COS COTTON OXFORD SHIRT 2026 Online \| ZALORA Philippines | https://images.example.com/cos-3.jpg | https://images.example.com/cos-3_t.jpg | https://www.zalora.com.ph/cos-oxford?utm_source=google |
+    When I search for garments with keywords "white oxford shirt"
+    Then I should see 1 search result
+    And I should see the search result "COS COTTON OXFORD SHIRT 2026"
+    When I pick the search result "COS COTTON OXFORD SHIRT 2026"
+    Then my wardrobe should contain "COS COTTON OXFORD SHIRT 2026"
+
   Scenario: Off-topic results are filtered out
     Given the image search returns:
       | title              | original                             | thumbnail                              | link                            |

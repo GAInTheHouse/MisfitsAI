@@ -61,12 +61,48 @@ RSpec.describe Wardrobe::Search::ImageSearch do
         image_url: "https://image.uniqlo.com/oxford-white.jpg",
         thumbnail_url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:oxford",
         title: "Uniqlo Men's Oxford Shirt - White",
+        raw_title: "Uniqlo Men's Oxford Shirt - White",
         source_url: "https://www.uniqlo.com/us/en/products/oxford-shirt"
       )
       titles = results.map { _1[:title] }
       expect(titles).not_to include("White Laptop Stand", "Inline preview", "No image at all")
       expect(results.map { _1[:image_url] }).to all(start_with("https://"))
       expect(results.map { _1[:image_url] }.uniq.size).to eq(results.size)
+    end
+
+    it "cleans the page title and keeps the raw title" do
+      raw = "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines"
+      stub_page({ images_results: [ { title: raw, link: "https://www.zalora.com.ph/cos-oxford",
+                                      original: "https://img.example.com/cos.jpg" } ] }.to_json)
+      stub_page({ images_results: [] }.to_json, ijn: 1)
+
+      expect(search.first).to include(title: "COS COTTON OXFORD SHIRT 2026", raw_title: raw)
+    end
+
+    it "still ranks a later image of the same product URL" do
+      raw = "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines"
+      link = "https://www.zalora.com.ph/cos-oxford"
+      stub_page({ images_results: [
+        { title: raw, link: link, original: "https://img.example.com/model-wearing.jpg" },
+        { title: raw, link: link, original: "https://img.example.com/white-cotton-regular-fit.jpg" }
+      ] }.to_json)
+      stub_page({ images_results: [] }.to_json, ijn: 1)
+
+      expect(search.map { _1[:image_url] }).to eq([ "https://img.example.com/white-cotton-regular-fit.jpg" ])
+    end
+
+    it "asks for page 2 when duplicate products collapse below the backfill threshold" do
+      raw = "Buy COS COTTON OXFORD SHIRT 2026 Online | ZALORA Philippines"
+      page_one = { images_results: Array.new(8) { |i|
+        { title: raw, link: "https://www.zalora.com.ph/cos-oxford", original: "https://img.example.com/cos-#{i}.jpg" }
+      } }.to_json
+      stub_page(page_one)
+      page_two = stub_page(results_json(3, noun: "tee"), ijn: 1)
+
+      results = search
+
+      expect(page_two).to have_been_requested.once
+      expect(results.map { _1[:title] }).to include("COS COTTON OXFORD SHIRT 2026", "White tee 0")
     end
 
     it "treats SerpAPI's \"no results\" answer as an empty list" do
@@ -186,6 +222,19 @@ RSpec.describe Wardrobe::Search::ImageSearch do
   end
 
   describe "caching (design doc 11.5)" do
+    it "caches mapped results under garment-image-search/v2" do
+      stub_page(results_json(8))
+      cache_key = nil
+      allow(Rails.cache).to receive(:fetch).and_wrap_original do |method, key, **opts, &blk|
+        cache_key = key
+        method.call(key, **opts, &blk)
+      end
+
+      search
+
+      expect(cache_key.first).to eq("garment-image-search/v2")
+    end
+
     it "serves a repeated search from the cache for 24 hours" do
       request = stub_page(results_json(8))
       2.times { search }
