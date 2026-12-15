@@ -45,7 +45,7 @@
 
     <div data-shared--tabs-target="panel" data-tab="search" class="space-y-4" <%= "hidden" unless selected_key == "search" %>>
       <%= render "wardrobe/searches/form", search: {} %>
-      <%= turbo_frame_tag "garment_search_results" %>
+      <%= render "wardrobe/searches/results_frame" %>
     </div>
 
     <div data-shared--tabs-target="panel" data-tab="manual" <%= "hidden" unless selected_key == "manual" %>>

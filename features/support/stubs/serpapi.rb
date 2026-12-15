@@ -24,6 +24,17 @@ module SerpapiStubs
     stub_request(:get, ENDPOINT).to_timeout
   end
 
+  # Blocks inside the HTTP stub until the scenario releases the search gate, so the browser can see
+  # data-turbo-submits-with and the frame's [busy] state. Page 2, if requested, uses the same gate.
+  def stub_serpapi_paused(results:)
+    ENV["SERPAPI_KEY"] = "test-serpapi-key"
+    body = { images_results: results }.to_json
+    headers = { "Content-Type" => "application/json" }
+    stub_request(:get, ENDPOINT).to_return do
+      LoadingFeedback.while_paused(:search) { { status: 200, body:, headers: } }
+    end
+  end
+
   private
 
   def serpapi_json(results)

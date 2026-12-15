@@ -14,6 +14,37 @@ Given("the image search times out") do
   stub_serpapi_timeout
 end
 
+Given("the image search pauses before returning:") do |table|
+  stub_serpapi_paused(results: table.hashes)
+  LoadingFeedback.hold(:search)
+end
+
+When("the paused search responds") do
+  LoadingFeedback.release(:search)
+end
+
+When("I search again while the search is paused") do
+  Rails.cache.clear
+  LoadingFeedback.hold(:search)
+  within("#garment_search_form") { click_button "Search" }
+end
+
+Then("the search button should read {string}") do |label|
+  within("#garment_search_form") { expect(page).to have_button(label, disabled: true) }
+end
+
+Then("the search results frame should be busy") do
+  expect(page).to have_css(%(turbo-frame#garment_search_results[busy]), visible: :all)
+end
+
+Then("the pending search status should show {string}") do |text|
+  expect(page).to have_css(".search-pending", text:, visible: :visible)
+end
+
+Then("the pending search status should be hidden") do
+  expect(page).to have_css(".search-pending", visible: :hidden)
+end
+
 Given("image search is not configured") do
   ENV.delete("SERPAPI_KEY") # restored after the scenario (features/support/env_sandbox.rb)
 end
