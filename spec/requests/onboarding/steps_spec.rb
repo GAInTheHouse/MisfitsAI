@@ -82,6 +82,17 @@ RSpec.describe "Onboarding steps", type: :request do
     expect(user.reload.onboarding_completed_at).to be_present
     expect(user.onboarding_step).to eq(5)
   end
+  it "uses American spelling for the style step headings" do
+    user.update!(onboarding_step: 1)
+
+    get onboarding_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Favorite brands")
+    expect(response.body).to include("Color palette")
+    expect(response.body).not_to include("Favourite")
+  end
+
   # Regression & feature coverage for issue #50
   it "pluralizes category headings properly on step 2 without SHOESS or OUTERWEARS" do
     user.update!(onboarding_step: 2)
