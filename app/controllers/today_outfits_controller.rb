@@ -5,6 +5,7 @@ class TodayOutfitsController < ApplicationController
   before_action :authenticate_user!
 
   def show
+    @forecast = Planner::Weather.current_for(current_user)
     @week_plan = Planner::WeekPlanner.ensure_week!(user: current_user)
     week = @week_plan.week_start..(@week_plan.week_start + 6)
     today = Time.current.in_time_zone(current_user.time_zone).to_date

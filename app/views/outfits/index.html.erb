@@ -13,6 +13,8 @@
     </div>
   </div>
 
+  <%= render "shared/forecast", forecast: @forecast %>
+
   <% if @recs_by_day.empty? %>
     <div class="text-center py-16" style="color: var(--muted);">
       <p class="mb-4">No outfits yet. Generate outfits from the calendar page.</p>
@@ -60,7 +62,8 @@
               <% day_recs.each do |rec| %>
                 <%= render "outfits/day_card", rec:,
                       avatar_ready: @avatar_ready,
-                      preview_enabled: @preview_enabled %>
+                      preview_enabled: @preview_enabled,
+                      forecast: @forecast %>
               <% end %>
             </div>
           <% else %>

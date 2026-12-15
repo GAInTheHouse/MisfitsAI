@@ -58,6 +58,32 @@ RSpec.describe "Today's outfits timeline (issue #8)", type: :request do
     expect(Nokogiri::HTML(response.body).at_css(".timeline-segment").text).to include("Oxford Shirt", "In laundry")
   end
 
+  let(:reading) do
+    { temp_f: 60, condition: "Rain", location: "New York", date: Date.new(2026, 12, 15), fallback: false }
+  end
+
+  it "shows current conditions and a shorts note" do
+    allow(Planner::Weather).to receive(:current_for).and_return(reading)
+    shorts = create(:garment, :bottom, user:, name: "Pink Shorts", sub_category: "shorts")
+    outfit(date: Date.new(2026, 10, 21), event_type: "date_night", bottom: shorts)
+
+    get today_outfits_path
+
+    expect(response.body).to include("Current conditions in New York · Rain · 60°F")
+    expect(response.body).to include("Rain, 60°F — shorts are a light pick for this weather.")
+  end
+
+  it "shows current conditions without a shorts note for chinos" do
+    allow(Planner::Weather).to receive(:current_for).and_return(reading)
+    chinos = create(:garment, :bottom, user:, name: "Dark Chinos", sub_category: "chinos")
+    outfit(date: Date.new(2026, 10, 21), bottom: chinos)
+
+    get today_outfits_path
+
+    expect(response.body).to include("Current conditions in New York · Rain · 60°F")
+    expect(response.body).not_to include("shorts are a light pick for this weather")
+  end
+
   it "asks to plan the week when there are no outfits" do
     get today_outfits_path
     expect(response.body).to include("Plan your week first.")

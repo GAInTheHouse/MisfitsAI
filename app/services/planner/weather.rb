@@ -14,6 +14,12 @@ module Planner
       new(location: location, date: date).fetch_forecast
     end
 
+    # Today's conditions in the user's city. The request ignores date and stamps it onto the current
+    # reading, so planner pages share this one snapshot instead of a per-day forecast.
+    def self.current_for(user)
+      forecast_for(location: location_for(user))
+    end
+
     # The user's city from their time zone ("America/New_York" -> "New York"), the same rule the week plan,
     # outfits and weather controllers use. OpenWeatherMap's q= rejects "New York, NY" (404), which would
     # silently fall back to the default forecast.
@@ -45,7 +51,8 @@ module Planner
         temp_f: data.dig("main", "temp")&.round || DEFAULT_TEMP_F,
         condition: data.dig("weather", 0, "main") || DEFAULT_CONDITION,
         location: @location,
-        date: @date
+        date: @date,
+        fallback: false
       }
     rescue Faraday::Error, JSON::ParserError => e
       Rails.logger.warn("Planner::Weather API error: #{e.message}")
@@ -72,7 +79,8 @@ module Planner
         temp_f: DEFAULT_TEMP_F,
         condition: DEFAULT_CONDITION,
         location: @location,
-        date: @date
+        date: @date,
+        fallback: true
       }
     end
   end

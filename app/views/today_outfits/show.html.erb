@@ -8,7 +8,8 @@
     <h1 class="text-2xl font-semibold"><%= heading %></h1>
     <%= link_to "Back to calendar", week_plan_path, class: "text-sm underline underline-offset-4 shrink-0" %>
   </div>
-  <p class="text-[var(--muted)] mb-6"><%= @date.strftime("%A, %B %-d") %></p>
+  <p class="text-[var(--muted)] mb-2"><%= @date.strftime("%A, %B %-d") %></p>
+  <%= render "shared/forecast", forecast: @forecast %>
 
   <nav class="flex items-center justify-between mb-8 text-sm" aria-label="Day">
     <% if @previous_date %>
@@ -34,7 +35,7 @@
     <% end %>
     <ol class="relative border-l border-[var(--line)] ml-2 space-y-6" aria-label="Outfit timeline">
       <% @outfits.each do |outfit| %>
-        <%= render "today_outfits/segment", outfit:, time_zone: current_user.time_zone %>
+        <%= render "today_outfits/segment", outfit:, time_zone: current_user.time_zone, forecast: @forecast %>
       <% end %>
     </ol>
   <% end %>

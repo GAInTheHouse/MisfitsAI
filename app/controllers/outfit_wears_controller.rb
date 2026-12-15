@@ -6,8 +6,15 @@ class OutfitWearsController < ApplicationController
   def update
     @outfit = OutfitRecommendation.joins(:week_plan).where(week_plans: { user_id: current_user.id }).find(params[:id])
     @outfit.toggle_worn!
+    forecast = Planner::Weather.current_for(current_user)
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.replace(helpers.dom_id(@outfit, :timeline), partial: "today_outfits/segment", locals: { outfit: @outfit }) }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          helpers.dom_id(@outfit, :timeline),
+          partial: "today_outfits/segment",
+          locals: { outfit: @outfit, forecast: }
+        )
+      end
       format.html { redirect_to today_outfits_path(date: @outfit.date.iso8601) }
     end
   end

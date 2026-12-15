@@ -8,7 +8,9 @@ RSpec.describe Planner::Weather, type: :service do
     allow(ENV).to receive(:[]).with("WEATHER_API_KEY").and_return(nil)
 
     forecast = described_class.forecast_for(location: "New York")
-    expect(forecast).to include(temp_f: 72, condition: "Sunny", location: "New York", date: Date.current)
+    expect(forecast).to include(
+      temp_f: 72, condition: "Sunny", location: "New York", date: Date.current, fallback: true
+    )
   end
 
   it "parses temperature and condition from OpenWeatherMap responses" do
@@ -27,8 +29,19 @@ RSpec.describe Planner::Weather, type: :service do
       temp_f: 49,
       condition: "Clouds",
       location: "New York",
-      date: Date.new(2026, 11, 13)
+      date: Date.new(2026, 11, 13),
+      fallback: false
     )
+  end
+
+  describe ".current_for" do
+    it "reads current conditions for the user's city" do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("WEATHER_API_KEY").and_return(nil)
+      user = build(:user, time_zone: "America/Chicago")
+
+      expect(described_class.current_for(user)).to include(location: "Chicago", fallback: true, condition: "Sunny")
+    end
   end
 
   describe ".location_for" do
