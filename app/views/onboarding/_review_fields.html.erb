@@ -1,0 +1,44 @@
+<%# locals: (prefix:, id_base:, item_name:, name: nil, color: nil, size: nil, formality: nil, seasonality: nil, form: nil, name_placeholder: "Name", color_placeholder: "Color", size_placeholder: "Size", include_category: false, allow_blank_enums: false, removable: false) %>
+<% field_id = ->(field) { "#{id_base}_#{field}" } %>
+<% field_html = ->(field, css, **extra) do
+     html = { id: field_id.(field), class: css, **extra }
+     html[:form] = form if form.present?
+     html
+   end %>
+<% formality_options = [["Casual", "casual"], ["Smart casual", "smart_casual"], ["Business", "business"], ["Formal", "formal"]] %>
+<% season_options = [["All season", "all_season"], ["Hot", "hot"], ["Mild", "mild"], ["Cold", "cold"]] %>
+<% enum_select = lambda do |field, options, current, css|
+     value = current.to_s
+     choices = options.dup
+     choices.unshift([value, value]) if value.present? && choices.none? { |_label, choice| choice == value }
+     choices.unshift(["", ""]) if allow_blank_enums
+     selected = allow_blank_enums ? value : current.presence
+     select_tag "#{prefix}[#{field}]", options_for_select(choices, selected), field_html.(field, css)
+   end %>
+
+<%= label_tag field_id.("name"), "Name for #{item_name}", class: "sr-only" %>
+<%= text_field_tag "#{prefix}[name]", name, field_html.("name", "input flex-1 min-w-32", placeholder: name_placeholder) %>
+
+<%= label_tag field_id.("color"), "Color for #{item_name}", class: "sr-only" %>
+<%= text_field_tag "#{prefix}[color]", color, field_html.("color", "input w-24", placeholder: color_placeholder) %>
+
+<%= label_tag field_id.("size"), "Size for #{item_name}", class: "sr-only" %>
+<%= text_field_tag "#{prefix}[size]", size, field_html.("size", "input w-20", placeholder: size_placeholder) %>
+
+<% if include_category %>
+  <%= select_tag "#{prefix}[category]",
+        options_for_select([["Top", "top"], ["Bottom", "bottom"], ["Shoes", "shoes"], ["Outerwear", "outerwear"], ["Accessory", "accessory"]]),
+        field_html.("category", "input w-28", prompt: "Category") %>
+<% end %>
+
+<label for="<%= field_id.("formality") %>" class="text-xs text-[var(--muted)] whitespace-nowrap">Formality<span class="sr-only"> for <%= item_name %></span></label>
+<%= enum_select.("formality", formality_options, formality, "input w-32") %>
+
+<label for="<%= field_id.("seasonality") %>" class="text-xs text-[var(--muted)] whitespace-nowrap">Season<span class="sr-only"> for <%= item_name %></span></label>
+<%= enum_select.("seasonality", season_options, seasonality, "input w-28") %>
+
+<% if removable %>
+  <button type="button" class="text-[var(--muted)] hover:text-red-600 text-sm"
+    aria-label="Remove <%= item_name %>"
+    data-action="click->shared--nested-rows#remove">Remove</button>
+<% end %>

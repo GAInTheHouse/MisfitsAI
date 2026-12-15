@@ -74,6 +74,15 @@ module Onboarding
     end
 
     def handle_step_3
+      garments = assign_existing_garments
+      if existing_garment_edits_invalid?(garments)
+        @existing_garments = saved_garments_for_review(garments)
+        render_step(3)
+        return
+      end
+
+      Garment.transaction { garments.each(&:save!) } if garments.any?
+
       catalog_ids = Array(session[:onboarding_catalog])
       catalog     = ::Options.fetch(:starter_catalog).map(&:stringify_keys).select { |i| catalog_ids.include?(i["id"]) }
 
@@ -129,6 +138,40 @@ module Onboarding
     def handle_step_5
       current_user.update!(onboarding_completed_at: Time.current, onboarding_step: 5)
       redirect_to wardrobe_path, notice: "Welcome to your wardrobe!"
+    end
+
+    # Every id is loaded before any row is saved. An id left out of the payload is not a delete.
+    def assign_existing_garments
+      submitted = params[:existing_garments]
+      return [] if submitted.blank? || !submitted.respond_to?(:keys)
+
+      ids = submitted.keys
+      garments = ids.map { |id| current_user.garments.find(id) }
+      ids.zip(garments) do |id, garment|
+        assign_existing_garment(garment, submitted[id])
+      end
+      garments
+    end
+
+    def assign_existing_garment(garment, entry)
+      attrs = entry.permit(:name, :color, :size, :formality, :seasonality)
+      garment.assign_attributes(
+        name: attrs[:name],
+        color_primary: attrs[:color],
+        size: attrs[:size],
+        formality: attrs[:formality],
+        seasonality: attrs[:seasonality]
+      )
+    end
+
+    def existing_garment_edits_invalid?(garments)
+      garments.each(&:valid?)
+      garments.any? { |garment| garment.errors.any? }
+    end
+
+    def saved_garments_for_review(edited)
+      by_id = edited.index_by(&:id)
+      current_user.garments.recent.map { |garment| by_id.fetch(garment.id, garment) }
     end
 
     def build_items(catalog, reviewed, custom_items)
