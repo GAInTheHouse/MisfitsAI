@@ -20,7 +20,6 @@ class User < ApplicationRecord
   after_create :ensure_profile!
 
   validates :time_zone, presence: true
-  validates :password, length: { in: 8..72 }, allow_nil: true
 
   def self.from_omniauth(auth)
     where(provider: auth.provider, uid: auth.uid).first_or_initialize.tap do |user|

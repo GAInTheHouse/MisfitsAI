@@ -11,7 +11,7 @@
       <%= f.label :password, class: "text-sm font-medium" %>
       <%= f.password_field :password, autocomplete: "new-password", required: true, class: "input",
             aria: { describedby: "password_requirements" } %>
-      <p id="password_requirements" class="text-xs text-[var(--muted)]">8 characters minimum</p>
+      <p id="password_requirements" class="text-xs text-[var(--muted)]"><%= @minimum_password_length %> characters minimum</p>
     </div>
 
     <div class="space-y-1">
