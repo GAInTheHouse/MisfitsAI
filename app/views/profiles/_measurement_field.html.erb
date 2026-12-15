@@ -4,5 +4,5 @@
   <label class="block text-xs font-medium mb-1" for="<%= name %>"><%= label %></label>
   <input type="number" step="<%= step %>" min="0" name="body_measurement[<%= name %>]" id="<%= name %>"
     value="<%= value %>" class="input w-full" <%= "disabled" unless active %>
-    data-unit-field="<%= name %>"<%= ' data-action="input->shared--dirty-form#changed"' if track_dirty %> />
+    data-unit-field="<%= name %>"<% if track_dirty %> data-action="input->shared--dirty-form#changed"<% end %> />
 </div>
