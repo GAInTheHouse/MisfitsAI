@@ -1,21 +1,29 @@
 <%# locals: (garment:) %>
 <%# Manual add (design doc 6.4). The 80-character name limit is enforced by the model and shown as a hint;
     there is no maxlength, so an over-long name gets an explicit error instead of being cut off silently. %>
+<% name_messages = garment.errors.full_messages_for(:name) %>
+<% other_messages = garment.errors.reject { |error| error.attribute == :name }.map(&:full_message) %>
+<% name_describedby = [ ("garment_name_error" if name_messages.any?), "garment_name_hint" ].compact.join(" ") %>
 <div id="manual_garment_form">
   <%= form_with model: garment, class: "space-y-4" do |f| %>
-    <% if garment.errors.any? %>
+    <% if other_messages.any? %>
       <div role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);">
         <ul class="list-disc pl-5">
-          <% garment.errors.full_messages.each do |message| %>
+          <% other_messages.each do |message| %>
             <li><%= message %></li>
           <% end %>
         </ul>
       </div>
     <% end %>
 
-    <div class="space-y-1">
+    <div class="space-y-1" <% if name_messages.any? %>data-controller="shared--field-error"<% end %>>
       <%= f.label :name, class: "text-sm font-medium" %>
-      <%= f.text_field :name, required: true, class: "input", aria: { describedby: "garment_name_hint" } %>
+      <%= f.text_field :name, class: "input", style: "scroll-margin-top: 5rem",
+            aria: { describedby: name_describedby }.merge(name_messages.any? ? { invalid: true } : {}),
+            data: (name_messages.any? ? { shared__field_error_target: "control" } : {}) %>
+      <% if name_messages.any? %>
+        <p id="garment_name_error" role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);"><%= safe_join(name_messages, tag.br) %></p>
+      <% end %>
       <p id="garment_name_hint" class="text-xs text-[var(--muted)]">Up to <%= Garment::NAME_MAX_LENGTH %> characters, e.g. White Oxford Shirt</p>
     </div>
 

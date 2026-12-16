@@ -1,19 +1,27 @@
-<%# locals: (error: nil, face_photos_href: nil) %>
+<%# locals: (error: nil, failed_form: nil, face_photos_href: nil) %>
+<%# failed_form is "outfit" or "library". The alert sits under that file input, not once above both forms. %>
+<% outfit_error = failed_form.to_s == "outfit" ? error : nil %>
+<% library_error = failed_form.to_s == "library" ? error : nil %>
+<% outfit_describedby = [ ("outfit_photo_error" if outfit_error), "outfit_photo_hint" ].compact.join(" ") %>
+<% library_describedby = [ ("library_photos_error" if library_error), "library_photos_hint" ].compact.join(" ") %>
 <div id="photo_intake_form" class="space-y-4">
   <div class="space-y-1">
     <p class="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Recommended</p>
     <h2 class="font-semibold">Photos of clothes</h2>
     <p class="text-sm text-[var(--muted)]">Pictures of the garments themselves, on a hanger, laid flat, or a product shot. We'll pick out each piece for you to review.</p>
   </div>
-  <% if error %>
-    <p role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);"><%= error %></p>
-  <% end %>
   <%= form_with url: wardrobe_photo_intakes_path, multipart: true, class: "space-y-3",
         data: { controller: "shared--file-upload", action: "submit->shared--file-upload#submit" } do |f| %>
-    <div class="space-y-1">
+    <div class="space-y-1" <% if outfit_error %>data-controller="shared--field-error"<% end %>>
       <%= f.label :photo, "Photos of clothes", class: "text-sm font-medium" %>
-      <%= f.file_field :photo, multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic", required: true, class: "file-input" %>
-      <p class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoIntakesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
+      <%= f.file_field :photo, multiple: true, accept: "image/jpeg,image/png,image/webp,image/heic",
+            class: "file-input", style: "scroll-margin-top: 5rem",
+            aria: { describedby: outfit_describedby }.merge(outfit_error ? { invalid: true } : {}),
+            data: (outfit_error ? { shared__field_error_target: "control" } : {}) %>
+      <% if outfit_error %>
+        <p id="outfit_photo_error" role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);"><%= outfit_error %></p>
+      <% end %>
+      <p id="outfit_photo_hint" class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoIntakesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
     </div>
     <p class="text-sm" data-shared--file-upload-target="status" role="status" hidden></p>
     <progress class="w-full" data-shared--file-upload-target="bar" max="100" value="0" hidden>0%</progress>
@@ -30,11 +38,17 @@
     <% if current_user.profile.face_references.attached? %>
       <%= form_with url: wardrobe_photo_libraries_path, multipart: true, class: "space-y-3",
             data: { controller: "shared--file-upload", action: "submit->shared--file-upload#submit" } do %>
-        <div class="space-y-1">
+        <div class="space-y-1" <% if library_error %>data-controller="shared--field-error"<% end %>>
           <label for="library_photos" class="text-sm font-medium">Photos of you wearing clothes</label>
           <%= file_field_tag "photos[]", multiple: true, id: "library_photos",
-                accept: "image/jpeg,image/png,image/webp,image/heic", required: true, class: "file-input" %>
-          <p class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoLibrariesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
+                accept: "image/jpeg,image/png,image/webp,image/heic",
+                class: "file-input", style: "scroll-margin-top: 5rem",
+                aria: { describedby: library_describedby }.merge(library_error ? { invalid: true } : {}),
+                data: (library_error ? { shared__field_error_target: "control" } : {}) %>
+          <% if library_error %>
+            <p id="library_photos_error" role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);"><%= library_error %></p>
+          <% end %>
+          <p id="library_photos_hint" class="text-xs text-[var(--muted)]">Up to <%= Wardrobe::PhotoLibrariesController::MAX_PHOTOS %> photos. JPEG, PNG, WebP or HEIC, 15 MB each.</p>
         </div>
         <p class="text-sm" data-shared--file-upload-target="status" role="status" hidden></p>
         <progress class="w-full" data-shared--file-upload-target="bar" max="100" value="0" hidden>0%</progress>
@@ -43,6 +57,9 @@
               data: { shared__file_upload_target: "submit" } %>
       <% end %>
     <% else %>
+      <% if library_error %>
+        <p id="library_photos_error" role="alert" class="rounded-[var(--radius-md)] border px-4 py-3 text-sm" style="border-color: var(--error); color: var(--error);"><%= library_error %></p>
+      <% end %>
       <p class="text-sm text-[var(--muted)]">Add a few photos of your face first, so we know which person is you.</p>
       <% if face_photos_href %>
         <%= link_to "Photos of you", face_photos_href, data: { turbo: false }, class: "text-sm underline" %>

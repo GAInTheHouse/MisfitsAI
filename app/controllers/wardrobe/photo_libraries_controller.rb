@@ -60,8 +60,10 @@ module Wardrobe
       NOT_AN_IMAGE
     end
 
+    # @failed_form tells the upload partial to paint the alert under Photos of you wearing clothes, not Photos of clothes.
     def render_error(message)
       @error = message
+      @failed_form = "library"
       render "wardrobe/photo_intakes/new", status: :unprocessable_entity
     end
 

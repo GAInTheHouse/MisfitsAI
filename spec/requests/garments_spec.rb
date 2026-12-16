@@ -178,6 +178,19 @@ RSpec.describe "Garments", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("Name can&#39;t be blank", "Category can&#39;t be blank")
       expect(response.body).not_to include("Category is not included in the list")
+
+      form = Nokogiri::HTML5(response.body).at_css("#manual_garment_form")
+      name = form.at_css("#garment_name")
+      expect(form.text.scan("Name can't be blank").size).to eq(1)
+      expect(form.at_css("ul").text).to include("Category can't be blank")
+      expect(form.at_css("ul").text).not_to include("Name can't be blank")
+      # Rails wraps the invalid input in .field_with_errors, so the alert follows that wrapper.
+      anchor = name.parent["class"].to_s.split.include?("field_with_errors") ? name.parent : name
+      expect(anchor.next_element["id"]).to eq("garment_name_error")
+      expect(name["aria-invalid"]).to eq("true")
+      expect(name["aria-describedby"]).to eq("garment_name_error garment_name_hint")
+      expect(name["required"]).to be_nil
+      expect(name["style"]).to include("scroll-margin-top")
     end
 
     it "replaces only the form with errors for a Turbo Stream request" do
@@ -185,6 +198,9 @@ RSpec.describe "Garments", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include('action="replace" target="manual_garment_form"',
                                        "Name is too long (maximum is 80 characters)")
+      expect(response.body.scan("Name is too long (maximum is 80 characters)").size).to eq(1)
+      expect(response.body).to include('id="garment_name_error"', 'aria-invalid="true"',
+                                       'aria-describedby="garment_name_error garment_name_hint"')
     end
   end
 

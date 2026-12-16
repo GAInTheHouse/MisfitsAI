@@ -40,6 +40,7 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include("Up to 30 photos")
       expect(response.body).to include('data-controller="shared--file-upload"')
       expect(response.body).to include('data-shared--file-upload-target="status"')
+      expect(Nokogiri::HTML5(response.body).at_css("input[name='photo[]']")["required"]).to be_nil
     end
 
     it "names the library file input so every selected photo is submitted" do
@@ -59,6 +60,7 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include('name="photo[]"')
       expect(response.body).to include('action="/wardrobe/photo_intakes"')
       expect(response.body).to include('data-shared--file-upload-target="status"')
+      expect(Nokogiri::HTML5(response.body).at_css("#library_photos")["required"]).to be_nil
     end
   end
 
@@ -115,6 +117,14 @@ RSpec.describe "Photo intake", type: :request do
       expect(response.body).to include("Uploaded file is empty")
       post wardrobe_photo_intakes_path
       expect(response.body).to include("Choose a photo to upload")
+      document = Nokogiri::HTML5(response.body)
+      alert = document.at_css("#outfit_photo_error")
+      expect(alert.text).to include("Choose a photo to upload")
+      expect(alert.previous_element["id"]).to eq("photo")
+      expect(document.at_css("#photo")["aria-invalid"]).to eq("true")
+      expect(document.at_css("#photo")["aria-describedby"]).to include("outfit_photo_error", "outfit_photo_hint")
+      expect(document.at_css("#photo_library_form [role=alert]")).to be_nil
+      expect(document.css("[role=alert]").size).to eq(1)
       expect(IntakeBatch.count).to eq(0)
     end
 

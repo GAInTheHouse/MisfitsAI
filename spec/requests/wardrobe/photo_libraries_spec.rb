@@ -43,6 +43,21 @@ RSpec.describe "Photo library import", type: :request do
     expect(response).to redirect_to(wardrobe_photo_library_path(batch))
   end
 
+  it "explains a missing upload under Photos of you wearing clothes" do
+    post wardrobe_photo_libraries_path
+
+    expect(response).to have_http_status(:unprocessable_content)
+    document = Nokogiri::HTML5(response.body)
+    alert = document.at_css("#library_photos_error")
+    expect(alert.text).to include("Choose photos to upload")
+    expect(alert.previous_element["id"]).to eq("library_photos")
+    expect(document.at_css("#library_photos")["aria-invalid"]).to eq("true")
+    expect(document.at_css("#library_photos")["aria-describedby"]).to include("library_photos_error", "library_photos_hint")
+    expect(document.at_css("#outfit_photo_error")).to be_nil
+    expect(document.at_css("input[name='photo[]']")["aria-invalid"]).to be_nil
+    expect(user.intake_batches).to be_empty
+  end
+
   it "refuses the import until the user has saved a face photo" do
     user.profile.face_references.purge
 
