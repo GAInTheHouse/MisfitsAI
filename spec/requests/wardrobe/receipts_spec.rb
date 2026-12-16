@@ -147,6 +147,44 @@ RSpec.describe "Receipts", type: :request do
       get wardrobe_receipt_path(other)
       expect(response).to have_http_status(:not_found)
     end
+
+    it "names each row's fields by the item" do
+      post wardrobe_receipts_path, params: { receipt_text: receipt_text }
+      get wardrobe_receipt_path(latest_receipt)
+
+      rows = Nokogiri::HTML5(response.body).css("article.receipt-row")
+      expect(rows.size).to eq(2)
+
+      name_labels = rows.map do |row|
+        item_name = row["data-name"]
+        expect(row.at_css("h4").text.squish).to eq(item_name)
+
+        labels = row.css("label").map { _1.text.squish }
+        expect(labels).to include(
+          "Include #{item_name}",
+          "Name for #{item_name}",
+          "Brand for #{item_name}",
+          "Size for #{item_name}",
+          "Color for #{item_name}",
+          "Category for #{item_name}",
+          "Price for #{item_name}"
+        )
+
+        draft_id = row["id"].delete_prefix("garment_draft_")
+        %w[name brand size color_primary category price selected].each do |field|
+          expect(row.css(%([name="drafts[#{draft_id}][#{field}]"]))).not_to be_empty
+        end
+        expect(row.at_css(%([name="drafts[#{draft_id}][color_primary]"]))["id"]).to end_with("_color")
+
+        from = row.at_css("p")
+        expect(from.text).to include("From:")
+        expect(from.ancestors("label")).to be_empty
+
+        labels.find { _1.start_with?("Name for ") }
+      end
+
+      expect(name_labels.uniq.size).to eq(2)
+    end
   end
 
   describe "commit (POST /wardrobe/intake_batches/:id/commit)" do

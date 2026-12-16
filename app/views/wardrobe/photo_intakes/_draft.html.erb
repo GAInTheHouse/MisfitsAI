@@ -2,22 +2,28 @@
 <%# Inputs name the review form (form="draft_review_form"), so a re-rendered card still submits with it.
     Broadcasts replace only the image area (_draft_image), never the inputs the user may be editing. %>
 <% prefix = "drafts[#{draft.id}]" %>
+<% item_name = draft.name.to_s.strip.presence || "this item" %>
 <article id="<%= dom_id(draft) %>" class="garment-draft flex gap-3 rounded-[var(--radius-lg)] border p-3"
          style="border-color: var(--line); background: var(--panel-strong);" data-name="<%= draft.name %>">
   <div class="w-24 shrink-0"><%= render "wardrobe/photo_intakes/draft_image", draft: draft %></div>
   <div class="flex-1 space-y-2">
+    <h4 class="text-sm font-medium"><%= item_name %></h4>
     <label class="flex items-center gap-2 text-sm">
       <%= hidden_field_tag "#{prefix}[selected]", "0", id: nil, form: "draft_review_form" %>
       <%= check_box_tag "#{prefix}[selected]", "1", draft.selected, id: "draft_#{draft.id}_selected", form: "draft_review_form",
                         data: { wardrobe__draft_selection_target: "checkbox" } %>
-      Add this item
+      Add this item<span class="sr-only"> <%= item_name %></span>
     </label>
     <div class="space-y-1">
-      <%= label_tag "draft_#{draft.id}_name", "Name", class: "text-xs font-medium" %>
+      <%= label_tag "draft_#{draft.id}_name", class: "text-xs font-medium" do %>
+        Name<span class="sr-only"> for <%= item_name %></span>
+      <% end %>
       <%= text_field_tag "#{prefix}[name]", draft.name, id: "draft_#{draft.id}_name", class: "input", form: "draft_review_form" %>
     </div>
     <div class="space-y-1">
-      <%= label_tag "draft_#{draft.id}_category", "Category", class: "text-xs font-medium" %>
+      <%= label_tag "draft_#{draft.id}_category", class: "text-xs font-medium" do %>
+        Category<span class="sr-only"> for <%= item_name %></span>
+      <% end %>
       <%= select_tag "#{prefix}[category]", options_for_select(garment_category_options.map(&:reverse), draft.category),
                      id: "draft_#{draft.id}_category", class: "input", form: "draft_review_form" %>
     </div>
