@@ -90,7 +90,7 @@ module Planner
         [ user, :planner ],
         target: ActionView::RecordIdentifier.dom_id(rec, :timeline),
         partial: "today_outfits/segment",
-        locals: { outfit: rec, forecast: }
+        locals: { outfit: rec, forecast:, marker: timeline_marker?(rec) }
       )
     end
 
@@ -104,6 +104,10 @@ module Planner
         partial: "onboarding/week_intro",
         locals: { week_plan: plan }
       )
+    end
+
+    def timeline_marker?(rec)
+      rec.week_plan.outfit_recommendations.where(date: rec.date).many?
     end
   end
 end

@@ -26,6 +26,28 @@ RSpec.describe Planner::ExplainOutfitJob, type: :job do
     expect(rec.explanation_status).to eq("failed")
   end
 
+  it "broadcasts a timeline marker only when the day has more than one outfit" do
+    captured = []
+    allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to) do |*, **kwargs|
+      captured << kwargs
+    end
+
+    described_class.perform_now(rec.id)
+    single = captured.find { _1[:partial] == "today_outfits/segment" }
+    expect(single[:locals][:marker]).to be(false)
+    single_html = ApplicationController.render(partial: "today_outfits/segment", locals: single[:locals])
+    expect(single_html).to include("timeline-segment")
+    expect(single_html).not_to include("-left-[7px]")
+
+    create(:outfit_recommendation, week_plan: plan, date: rec.date, segment_index: 1, top:)
+    captured.clear
+    described_class.perform_now(rec.id)
+    several = captured.find { _1[:partial] == "today_outfits/segment" }
+    expect(several[:locals][:marker]).to be(true)
+    several_html = ApplicationController.render(partial: "today_outfits/segment", locals: several[:locals])
+    expect(several_html).to include("-left-[7px]")
+  end
+
   it "text fallback receives plain strings, not raw Hash objects" do
     allow_any_instance_of(Ai::Client::Fake).to receive(:grounded_text).and_raise(Ai::TransientError.new("down"))
 

@@ -56,4 +56,18 @@ RSpec.describe "Outfits day tabs", type: :request do
     expect(response.body).to include("Current conditions in New York · Rain · 60°F")
     expect(response.body).to include("Rain, 60°F — shorts are a light pick for this weather.")
   end
+
+  it "links to today's outfits from the header" do
+    get outfits_path
+    link = Nokogiri::HTML(response.body).at_css("a[href='#{today_outfits_path}']")
+    expect(link.text).to eq("Today's outfits")
+  end
+
+  it "links to today's outfits before the week has outfits" do
+    sign_in create(:user, :onboarded)
+    get outfits_path
+    html = Nokogiri::HTML(response.body)
+    expect(html.text).to include("No outfits yet")
+    expect(html.at_css("a[href='#{today_outfits_path}']").text).to eq("Today's outfits")
+  end
 end
