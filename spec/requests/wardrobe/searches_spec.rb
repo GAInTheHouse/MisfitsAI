@@ -25,12 +25,14 @@ RSpec.describe "Wardrobe searches", type: :request do
   it "GET /wardrobe/searches/new shows the search form" do
     get new_wardrobe_search_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('id="garment_search_form"', 'turbo-frame id="garment_search_results"')
+    expect(response.body).to include('id="garment_search_form"')
+    expect_search_loading_markup(response.body)
   end
 
   it "the wardrobe page's Search tab holds the same form" do
     get wardrobe_path
     expect(response.body).to include('id="garment_search_form"', "Any kind", "Oxford shirt")
+    expect_search_loading_markup(response.body)
   end
 
   describe "POST /wardrobe/searches" do
@@ -40,6 +42,16 @@ RSpec.describe "Wardrobe searches", type: :request do
       doc = Nokogiri::HTML5(response.body)
       expect(doc.css("turbo-frame#garment_search_results article.search-result").size).to eq(1)
       expect(response.body).to include("https://encrypted-tbn0.gstatic.com/images?q=1", 'referrerpolicy="no-referrer"')
+      expect(response.body).not_to include("search-pending")
+    end
+
+    it "shows an empty result set inside the frame without the pending status" do
+      stub_request(:get, endpoint).to_return(status: 200, body: { images_results: [] }.to_json,
+                                             headers: { "Content-Type" => "application/json" })
+      post wardrobe_searches_path, params: { search: { keywords: "white shirt" } }, headers: frame
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("No matching product photos. Try other keywords or a brand.")
+      expect(response.body).not_to include("search-pending")
     end
 
     it "sends the brand and keywords as the base query" do
@@ -128,6 +140,7 @@ RSpec.describe "Wardrobe searches", type: :request do
       post wardrobe_searches_path, params: { search: { keywords: "white shirt" } }, headers: frame
       expect(response).to have_http_status(:bad_gateway)
       expect(response.body).to include("Garment search provider failed. Try again later.")
+      expect(response.body).not_to include("search-pending")
     end
 
     it "shows timeouts with 504" do
@@ -203,5 +216,20 @@ RSpec.describe "Wardrobe searches", type: :request do
   def onboarding_added_panel(body)
     stream = Nokogiri::HTML5.fragment(body).at_css('turbo-stream[action="replace"][target="onboarding_added_garments"]')
     Nokogiri::HTML5.fragment(stream.at("template").inner_html).at_css("#onboarding_added_garments")
+  end
+
+  def expect_search_loading_markup(body)
+    doc = Nokogiri::HTML5(body)
+    submit = doc.at_css(%(#garment_search_form input[type="submit"]))
+    expect(submit["value"]).to eq("Search")
+    expect(submit["data-turbo-submits-with"]).to eq("Searching…")
+
+    frames = doc.css("turbo-frame#garment_search_results")
+    expect(frames.size).to eq(1)
+    slot = doc.at_css(".search-results-slot")
+    pending = slot.at_css(".search-pending")
+    expect(pending.parent).to eq(slot)
+    expect(frames.first.parent).to eq(slot)
+    expect(frames.first.at_css(".search-pending")).to be_nil
   end
 end

@@ -65,6 +65,6 @@
                                       selected: search[:gender].to_s, multiple: false %>
     </fieldset>
 
-    <%= f.submit "Search", class: "btn-primary" %>
+    <%= f.submit "Search", class: "btn-primary", data: { turbo_submits_with: "Searching…" } %>
   <% end %>
 </div>

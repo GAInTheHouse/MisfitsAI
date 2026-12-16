@@ -28,6 +28,32 @@ Feature: Weekly Outfit Planning
     When I visit "/week_plan"
     And I generate outfits for my week
     Then I should see "Add at least one top and one bottom"
+    And the generate button should read "Generate outfits"
+
+  @javascript
+  Scenario: Generate outfits shows a generating status until the outfits page appears
+    Given my wardrobe contains:
+      | name               | category | formality | color | hidden |
+      | White Oxford Shirt | top      | business  | white | false  |
+      | Navy Chinos        | bottom   | business  | navy  | false  |
+      | Brown Loafers      | shoes    | business  | brown | false  |
+    And outfit generation is paused
+    When I visit "/week_plan"
+    And I start generating outfits
+    Then the generate button should read "Generating your week…"
+    And the generating status should show "Generating your week…"
+    When outfit generation continues
+    Then I should see "Your Outfits"
+    And the generating status should be gone
+
+  @javascript
+  Scenario: A blocked generate leaves the button ready to try again
+    When I visit "/week_plan"
+    And I generate outfits for my week
+    Then I should see "Add at least one top and one bottom"
+    And the generate button should read "Generate outfits"
+    And the generate button should be enabled
+    And the generating status should be hidden
 
   Scenario: The guard links to the wardrobe
     When I visit "/week_plan"

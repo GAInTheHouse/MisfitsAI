@@ -214,6 +214,28 @@ label:has(input:focus-visible) .swatch {
       animation-duration: 2.4s;
     }
   }
+
+  /* Shown only while a search frame is in flight or Generate outfits is disabled.
+     Not the hidden attribute: Tailwind preflight uses display:none !important on [hidden]. */
+  .search-results-slot .search-pending {
+    display: none;
+  }
+
+  .search-results-slot:has(turbo-frame[busy]) .search-pending {
+    display: flex;
+  }
+
+  .search-results-slot:has(turbo-frame[busy]) turbo-frame {
+    display: none;
+  }
+
+  .generate-outfits-status {
+    display: none;
+  }
+
+  .generate-outfits:has(button:disabled) .generate-outfits-status {
+    display: flex;
+  }
 }
 
 @keyframes spinner-rotate {

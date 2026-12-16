@@ -33,6 +33,40 @@ When("I generate outfits for my week") do
   click_button "Generate outfits"
 end
 
+Given("outfit generation is paused") do
+  LoadingFeedback.install_generate_pause!
+  LoadingFeedback.hold(:generate)
+end
+
+When("I start generating outfits") do
+  button = find_button("Generate outfits")
+  page.execute_script("arguments[0].click()", button)
+end
+
+When("outfit generation continues") do
+  LoadingFeedback.release(:generate)
+end
+
+Then("the generate button should read {string}") do |label|
+  expect(page).to have_button(label, disabled: :all)
+end
+
+Then("the generate button should be enabled") do
+  expect(page).to have_button("Generate outfits", disabled: false)
+end
+
+Then("the generating status should show {string}") do |text|
+  expect(page).to have_css(".generate-outfits-status", text:, visible: :visible)
+end
+
+Then("the generating status should be hidden") do
+  expect(page).to have_css(".generate-outfits-status", visible: :hidden)
+end
+
+Then("the generating status should be gone") do
+  expect(page).to have_no_css(".generate-outfits-status")
+end
+
 When("I sync my calendar") do
   visit week_plan_path
   click_button(page.has_button?("Sync again") ? "Sync again" : "Connect Google Calendar")

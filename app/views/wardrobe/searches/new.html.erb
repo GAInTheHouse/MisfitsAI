@@ -4,6 +4,6 @@
   <%= render "shared/card" do %>
     <%= render "wardrobe/searches/form", search: @search %>
   <% end %>
-  <%= turbo_frame_tag "garment_search_results" %>
+  <%= render "wardrobe/searches/results_frame" %>
   <%= link_to "Back to wardrobe", wardrobe_path, class: "text-sm underline underline-offset-4" %>
 </div>

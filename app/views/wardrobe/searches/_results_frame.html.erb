@@ -1,0 +1,8 @@
+<%# The status stays outside the frame. The create response replaces the frame's children,
+    so a placeholder inside it would vanish after the first search. %>
+<div class="search-results-slot space-y-3">
+  <div class="search-pending">
+    <%= render "shared/spinner", message: "Searching…" %>
+  </div>
+  <%= turbo_frame_tag "garment_search_results" %>
+</div>

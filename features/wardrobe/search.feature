@@ -106,3 +106,27 @@ Feature: Add a garment from an image search
     And I should see "Added Uniqlo Oxford Shirt White to your wardrobe."
     When background jobs finish
     Then the card for "Uniqlo Oxford Shirt White" should update to its imported image
+
+  @javascript
+  Scenario: Search shows a searching status until results arrive, including a second search
+    Given the image search pauses before returning:
+      | title                     | original                              | thumbnail                               | link                            |
+      | Uniqlo Oxford Shirt White | https://images.example.com/oxford.jpg | https://images.example.com/oxford_t.jpg | https://shop.example.com/oxford |
+      | Uniqlo Linen Shirt White  | https://images.example.com/linen.jpg  | https://images.example.com/linen_t.jpg  | https://shop.example.com/linen  |
+      | Uniqlo Cotton Shirt White | https://images.example.com/cotton.jpg | https://images.example.com/cotton_t.jpg | https://shop.example.com/cotton |
+      | Uniqlo Poplin Shirt White | https://images.example.com/poplin.jpg | https://images.example.com/poplin_t.jpg | https://shop.example.com/poplin |
+    When I open the "Search" tab
+    And I search for garments with keywords "white shirt"
+    Then the search button should read "Searching…"
+    And the search results frame should be busy
+    And the pending search status should show "Searching…"
+    When the paused search responds
+    Then I should see 4 search results
+    And the pending search status should be hidden
+    When I search again while the search is paused
+    Then the search button should read "Searching…"
+    And the search results frame should be busy
+    And the pending search status should show "Searching…"
+    When the paused search responds
+    Then I should see 4 search results
+    And the pending search status should be hidden
