@@ -24,6 +24,10 @@ When("I click {string}") do |label|
   click_link_or_button(label)
 end
 
+When("I click the {string} button") do |label|
+  click_button(label)
+end
+
 When("I fill in {string} with {string}") do |field, value|
   fill_in field, with: value
 end
