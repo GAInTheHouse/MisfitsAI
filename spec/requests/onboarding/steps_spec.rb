@@ -252,6 +252,29 @@ RSpec.describe "Onboarding steps", type: :request do
     end
   end
 
+  it "labels the closet panel Expand while closed and Collapse in the open markup" do
+    user.update!(onboarding_step: 2)
+
+    get onboarding_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Add your own items")
+    closed = closet_panel(response.body)
+    expect(closed["class"].split).to include("group")
+    expect(closed.key?("open")).to be(false)
+    expect(summary_span(closed, "Expand")["class"].split).to eq(
+      %w[text-xs font-normal text-[var(--muted)] group-open:hidden]
+    )
+    expect(summary_span(closed, "Collapse")["class"].split).to eq(
+      %w[hidden group-open:inline text-xs font-normal text-[var(--muted)]]
+    )
+
+    get onboarding_path(intake: 1)
+
+    expect(response).to have_http_status(:ok)
+    expect(closet_panel(response.body).key?("open")).to be(true)
+  end
+
   it "allows adding a manual garment during onboarding and continuing past step 3 without starter catalog items" do
     user.update!(onboarding_step: 2)
 
@@ -466,5 +489,13 @@ RSpec.describe "Onboarding steps", type: :request do
       expect(response.body).to include("Calendar look.", range)
       expect(response.body).not_to include("November 30")
     end
+  end
+
+  def closet_panel(body)
+    Nokogiri::HTML5(body).css("details").find { |node| node.at_css("summary")&.text&.include?("Add your own items") }
+  end
+
+  def summary_span(details, text)
+    details.at_css("summary").css("span").find { |span| span.text == text }
   end
 end
