@@ -18,14 +18,55 @@ RSpec.describe "Onboarding steps", type: :request do
     expect(user.body_measurement).to have_attributes(height_cm: 170, weight_kg: 65)
   end
 
-  it "treats a step 0 submit without a profile payload as empty attributes" do
+  it "stays on step 0 when measurements are posted without a dress-for choice" do
     patch onboarding_path, params: {
       body_measurement: { measurement_system: "metric", height_cm: "168" }
     }
 
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Choose Women&#39;s, Men&#39;s, or Non-binary")
+    expect(response.body).to include("(required)")
+    user.reload
+    expect(user.onboarding_step).to eq(0)
+    expect(user.profile.gender).to be_nil
+    expect(user.body_measurement).to be_nil
+  end
+
+  it "stays on step 0 when a birthday is posted without a dress-for choice" do
+    patch onboarding_path, params: { user_profile: { birthday: "1990-01-15" } }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Choose Women&#39;s, Men&#39;s, or Non-binary")
+    expect(response.body).to include("(required)")
+    user.reload
+    expect(user.onboarding_step).to eq(0)
+    expect(user.profile.gender).to be_nil
+    expect(user.profile.birthday).to be_nil
+    expect(user.body_measurement).to be_nil
+  end
+
+  it "saves optional measurements while leaving step 0 with Men's" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "male", birthday: "1990-01-15" },
+      body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" }
+    }
+
     expect(response).to redirect_to(onboarding_path)
     expect(user.reload.onboarding_step).to eq(1)
-    expect(user.body_measurement.height_cm).to eq(168)
+    expect(user.profile.gender).to eq("male")
+    expect(user.body_measurement).to have_attributes(height_cm: 170, weight_kg: 65)
+  end
+
+  it "saves optional measurements while leaving step 0 with Non-binary" do
+    patch onboarding_path, params: {
+      user_profile: { gender: "other", birthday: "1990-01-15" },
+      body_measurement: { measurement_system: "metric", height_cm: "170", weight_kg: "65" }
+    }
+
+    expect(response).to redirect_to(onboarding_path)
+    expect(user.reload.onboarding_step).to eq(1)
+    expect(user.profile.gender).to eq("other")
+    expect(user.body_measurement).to have_attributes(height_cm: 170, weight_kg: 65)
   end
 
   it "re-renders step 0 when the birthday is invalid" do

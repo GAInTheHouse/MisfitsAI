@@ -27,6 +27,13 @@ Feature: Onboarding
     And I click "Continue"
     Then I should see "Use YYYY-MM-DD format"
 
+  Scenario: Continue with no dress-for choice stays on the step
+    Given I have just signed up with email "gender@example.com"
+    When I click "Continue"
+    Then I should see "Choose Women's, Men's, or Non-binary"
+    And I should see "Tell us about you"
+    And I should not see "Your style"
+
   Scenario: Building an empty wardrobe shows a validation message
     Given I have just signed up with email "empty@example.com"
     When I continue through step 0

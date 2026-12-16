@@ -7,12 +7,12 @@
   <% end %>
 
   <div>
-    <label class="block text-sm font-medium mb-2">I dress for</label>
+    <label class="block text-sm font-medium mb-2">I dress for <span class="text-[var(--muted)] font-normal">(required)</span></label>
     <div class="flex gap-3">
       <% Options.fetch(:genders).each do |option| %>
         <label class="pill cursor-pointer">
           <input type="radio" name="user_profile[gender]" value="<%= option[:key] %>"
-            class="sr-only" <%= "checked" if profile.gender == option[:key].to_s %> />
+            class="sr-only" <%= "checked" if profile.gender == option[:key].to_s %> required />
           <span><%= option[:label] %></span>
         </label>
       <% end %>
