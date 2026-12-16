@@ -7,6 +7,11 @@ Feature: Navigation stepper
     Given the "onboarding" feature is enabled
     And I am signed in as a new user
 
+  @javascript
+  Scenario: Desktop onboarding does not show the setup stepper
+    When I visit "/onboarding"
+    Then the setup stepper should not be visible
+
   Scenario: A new user at step 0 with a top and a bottom has no checks
     Given my wardrobe contains:
       | name               | category | formality | color |
@@ -46,6 +51,12 @@ Feature: Navigation stepper
     And I should see "Step 6 of 6"
 
   Scenario: Stepper is hidden after onboarding is complete
+    Given I am signed in as an onboarded user
+    When I visit "/wardrobe"
+    Then the setup stepper should not be visible
+
+  @mobile @javascript
+  Scenario: Stepper stays hidden on a phone after onboarding is complete
     Given I am signed in as an onboarded user
     When I visit "/wardrobe"
     Then the setup stepper should not be visible
