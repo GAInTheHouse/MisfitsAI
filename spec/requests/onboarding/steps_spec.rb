@@ -296,7 +296,12 @@ RSpec.describe "Onboarding steps", type: :request do
 
     patch onboarding_path, params: { reviewed_items: {}, custom_items: {} }
     expect(response).to redirect_to(onboarding_path)
+    expect(request.path).to eq(onboarding_path)
+    expect(request.request_method).to eq("PATCH")
     expect(user.reload.onboarding_step).to eq(4)
+    expect(user.garments.find_by!(name: "Navy Linen Blazer")).to have_attributes(
+      color_primary: "navy", formality: "casual", seasonality: "all_season"
+    )
   end
 
   describe "step 4 selfie upload" do
@@ -497,5 +502,163 @@ RSpec.describe "Onboarding steps", type: :request do
 
   def summary_span(details, text)
     details.at_css("summary").css("span").find { |span| span.text == text }
+  end
+
+  # Issue #161: correct saved garments on the review step, not on the unfinished edit page.
+  describe "step 3 saved garment edits" do
+    def select_white_tee
+      user.update!(onboarding_step: 2)
+      patch onboarding_path, params: { catalog_ids: [ "cat-white-tee" ] }
+      expect(user.reload.onboarding_step).to eq(3)
+    end
+
+    def review_row(garment)
+      Nokogiri::HTML5(response.body).at_css("#garment_#{garment.id}")
+    end
+
+    it "renders saved garments as fields on the review form" do
+      select_white_tee
+      garment = create(:garment, user: user, name: "Sunglasses", category: "accessory",
+        color_primary: "black", size: "OS", formality: "casual", seasonality: "all_season")
+
+      get onboarding_path
+
+      expect(response).to have_http_status(:ok)
+      html = Nokogiri::HTML5(response.body)
+      expect(html.at_css("label[for='existing_garment_#{garment.id}_color']").text).to eq("Color for Sunglasses")
+      expect(html.at_css("label[for='reviewed_item_0_color']").text).to eq("Color for White T-shirt")
+
+      row = review_row(garment)
+      expect(row.ancestors("form")).to be_empty
+      expect(row.at_css(".badge").text).to eq("Accessory")
+      expect(row.css("select[name*='[category]']")).to be_empty
+      expect(row.at_css("label[for$='_formality']").xpath("./text()").text.strip).to eq("Formality")
+      expect(row.at_css("label[for$='_formality'] .sr-only").text).to eq(" for Sunglasses")
+      expect(row.at_css("label[for$='_seasonality']").xpath("./text()").text.strip).to eq("Season")
+      expect(row.at_css("form.button_to button")["aria-label"]).to eq("Remove Sunglasses")
+      expect(row.at_css("form.button_to button").text.strip).to eq("Remove")
+
+      %w[name color size formality seasonality].each do |field|
+        control = row.at_css("[name='existing_garments[#{garment.id}][#{field}]']")
+        expect(control["form"]).to eq("wardrobe-review")
+      end
+      expect(row.at_css("input[name$='[name]']")["value"]).to eq("Sunglasses")
+      expect(row.at_css("input[name$='[color]']")["value"]).to eq("black")
+      expect(row.at_css("input[name$='[size]']")["value"]).to eq("OS")
+      expect(row.at_css("select[name$='[formality]'] option[selected]")["value"]).to eq("casual")
+      expect(row.at_css("select[name$='[seasonality]'] option[selected]")["value"]).to eq("all_season")
+
+      starter = html.at_css("#review-rows")
+      expect(starter.at_css("label[for='reviewed_item_0_formality']").xpath("./text()").text.strip).to eq("Formality")
+      expect(starter.at_css("label[for='reviewed_item_0_seasonality']").xpath("./text()").text.strip).to eq("Season")
+
+      template = html.at_css("template")
+      expect(template.at_css("input[name='custom_items[__IDX__][name]']")["placeholder"]).to eq("Item name")
+      expect(template.at_css("label[for='custom_item___IDX___color']").text).to eq("Color for custom item __IDX__")
+      expect(template.at_css("button")["aria-label"]).to eq("Remove custom item __IDX__")
+    end
+
+    it "keeps a blank formality and season from being replaced by the first option" do
+      user.update!(onboarding_step: 3)
+      garment = create(:garment, user: user, name: "Sunglasses", formality: nil, seasonality: nil, color_primary: "black", size: "OS")
+
+      get onboarding_path
+
+      row = review_row(garment)
+      expect(row.at_css("select[name$='[formality]'] option[selected]")["value"]).to eq("")
+      expect(row.at_css("select[name$='[seasonality]'] option[selected]")["value"]).to eq("")
+
+      patch onboarding_path, params: {
+        existing_garments: {
+          garment.id => { name: "Sunglasses", color: "", size: "", formality: "", seasonality: "" }
+        }
+      }
+
+      expect(response).to redirect_to(onboarding_path)
+      expect(user.reload.onboarding_step).to eq(4)
+      expect(garment.reload).to have_attributes(name: "Sunglasses", color_primary: nil, size: nil, formality: nil, seasonality: nil)
+    end
+
+    it "saves owned garment corrections before the wardrobe is built" do
+      user.update!(onboarding_step: 3)
+      garment = create(:garment, user: user, name: "Sunglasses", category: "accessory",
+        color_primary: "black", size: "OS", formality: "casual", seasonality: "all_season")
+      untouched = create(:garment, user: user, name: "Beanie", color_primary: "gray", formality: "casual")
+
+      patch onboarding_path, params: {
+        existing_garments: {
+          garment.id => { name: "Navy Sunglasses", color: "Navy", size: "L", formality: "formal", seasonality: "hot" }
+        }
+      }
+
+      expect(response).to redirect_to(onboarding_path)
+      expect(request.path).to eq(onboarding_path)
+      expect(request.request_method).to eq("PATCH")
+      expect(user.reload.onboarding_step).to eq(4)
+      expect(garment.reload).to have_attributes(
+        name: "Navy Sunglasses", color_primary: "navy", size: "L", formality: "formal", seasonality: "hot"
+      )
+      expect(untouched.reload).to have_attributes(name: "Beanie", color_primary: "gray", formality: "casual")
+    end
+
+    it "does not import starters or save when a corrected name is blank" do
+      select_white_tee
+      garment = create(:garment, user: user, name: "Sunglasses", color_primary: "black", formality: "casual")
+
+      expect {
+        patch onboarding_path, params: {
+          existing_garments: {
+            garment.id => { name: "", color: "Navy", size: "L", formality: "formal", seasonality: "hot" }
+          },
+          reviewed_items: { "0" => { id: "cat-white-tee", name: "White T-shirt", color: "white", formality: "casual" } }
+        }
+      }.not_to change(Garment, :count)
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.onboarding_step).to eq(3)
+      expect(garment.reload).to have_attributes(name: "Sunglasses", color_primary: "black")
+      row = review_row(garment)
+      expect(row.at_css("input[name$='[name]']")["value"].to_s).to eq("")
+      expect(row.at_css("input[name$='[color]']")["value"]).to eq("navy")
+      expect(row.text).to include("Name can't be blank")
+      expect(user.garments.pluck(:name)).not_to include("White T-shirt")
+    end
+
+    it "re-renders the review step when formality is not allowed" do
+      user.update!(onboarding_step: 3)
+      garment = create(:garment, user: user, name: "Sunglasses", color_primary: "black", formality: "casual", seasonality: "all_season")
+
+      patch onboarding_path, params: {
+        existing_garments: {
+          garment.id => { name: "Renamed", color: "Navy", size: "L", formality: "black_tie", seasonality: "cold" }
+        }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Review your wardrobe")
+      expect(user.reload.onboarding_step).to eq(3)
+      expect(garment.reload).to have_attributes(name: "Sunglasses", color_primary: "black", formality: "casual", seasonality: "all_season")
+      row = review_row(garment)
+      expect(row.at_css("select[name$='[formality]'] option[selected]")["value"]).to eq("black_tie")
+      expect(row.text).to include("Formality is not included in the list")
+    end
+
+    it "returns 404 for another user's garment and saves nothing" do
+      user.update!(onboarding_step: 3)
+      mine = create(:garment, user: user, name: "Sunglasses", color_primary: "black", formality: "casual")
+      foreign = create(:garment, name: "Foreign Coat", color_primary: "red", formality: "casual")
+
+      patch onboarding_path, params: {
+        existing_garments: {
+          mine.id => { name: "Changed", color: "navy", size: "L", formality: "formal", seasonality: "hot" },
+          foreign.id => { name: "Stolen", color: "green", size: "M", formality: "formal", seasonality: "cold" }
+        }
+      }
+
+      expect(response).to have_http_status(:not_found)
+      expect(user.reload.onboarding_step).to eq(3)
+      expect(mine.reload).to have_attributes(name: "Sunglasses", color_primary: "black", formality: "casual")
+      expect(foreign.reload).to have_attributes(name: "Foreign Coat", color_primary: "red", formality: "casual")
+    end
   end
 end
