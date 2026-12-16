@@ -17,8 +17,13 @@ class OutfitsController < ApplicationController
                        current_user.profile.avatar.attached?
     @preview_enabled = Feature.enabled?(:outfit_preview)
     @outfit_ready    = current_user.garments.visible.outfit_ready?
-    slot_counts      = current_user.garments.visible.group(:category).count
-    @non_rotating_slots = %w[top bottom outerwear shoes].select { |cat| slot_counts.fetch(cat, 0) == 1 }
+    if recs.any?
+      @limited_wardrobe_note = Planner::LimitedWardrobeNote.call(
+        garments: current_user.garments.visible,
+        recommendations: recs,
+        gender: current_user.profile.gender
+      )
+    end
   end
 
   def show

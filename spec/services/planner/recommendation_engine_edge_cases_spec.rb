@@ -184,4 +184,24 @@ RSpec.describe Planner::RecommendationEngine, "selection edge cases" do
     expect(outfit.top).to be_nil
     expect(outfit.bottom).to be_nil
   end
+
+  it "gates the only jacket on event type and temperature without stubbing the pick" do
+    tee = create(:garment, :top, user:, formality: "casual", name: "Striped T Shirt")
+    shorts = create(:garment, :bottom, user:, formality: "casual", name: "Pink Shorts")
+    jacket = create(:garment, :outerwear, user:, name: "Nehru jacket")
+    closet = [ tee, shorts, jacket ]
+    forecast = ->(temp_f) { { Date.current => { temp_f: } } }
+
+    mild = forecast.call(72)
+    expect(suggest(closet, event_type: "date_night", forecasts: mild).outerwear).to be_nil
+    expect(suggest(closet, event_type: "none", forecasts: mild).outerwear).to be_nil
+    expect(suggest(closet, event_type: "casual", forecasts: mild).outerwear).to eq(jacket)
+    expect(suggest(closet, event_type: "work_meeting", forecasts: mild).outerwear).to eq(jacket)
+
+    expect(suggest(closet, event_type: "date_night", forecasts: forecast.call(40)).outerwear).to be_nil
+    expect(suggest(closet, event_type: "gym", forecasts: forecast.call(40)).outerwear).to be_nil
+    expect(suggest(closet, event_type: "casual", forecasts: forecast.call(85)).outerwear).to be_nil
+    expect(suggest(closet, event_type: "date_night", forecasts: forecast.call(60)).outerwear).to be_nil
+    expect(suggest(closet, event_type: "casual", forecasts: forecast.call(80)).outerwear).to eq(jacket)
+  end
 end
