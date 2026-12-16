@@ -37,6 +37,10 @@ Then("the search results frame should be busy") do
   expect(page).to have_css(%(turbo-frame#garment_search_results[busy]), visible: :all)
 end
 
+Then("the search button should read {string} again") do |label|
+  within("#garment_search_form") { expect(page).to have_button(label, disabled: false) }
+end
+
 Then("the pending search status should show {string}") do |text|
   expect(page).to have_css(".search-pending", text:, visible: :visible)
 end
@@ -44,6 +48,11 @@ end
 Then("the pending search status should be hidden") do
   expect(page).to have_css(".search-pending", visible: :hidden)
 end
+
+Then("the {string} field should contain {string}") do |label, value|
+  expect(page).to have_field(label, with: value)
+end
+
 
 Given("image search is not configured") do
   ENV.delete("SERPAPI_KEY") # restored after the scenario (features/support/env_sandbox.rb)

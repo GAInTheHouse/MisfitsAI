@@ -18,6 +18,7 @@ module LoadingFeedback
     end
   end
 
+
   class << self
     def hold(name)
       gate = gate_for(name)
@@ -69,6 +70,7 @@ module LoadingFeedback
       singleton = Planner::WeekPlanner.singleton_class
       singleton.prepend(PauseGenerate) unless singleton.ancestors.include?(PauseGenerate)
     end
+
 
     private
 

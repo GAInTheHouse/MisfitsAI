@@ -147,7 +147,7 @@ RSpec.describe "Wardrobe searches", type: :request do
       stub_request(:get, endpoint).to_timeout
       post wardrobe_searches_path, params: { search: { keywords: "white shirt" } }, headers: frame
       expect(response).to have_http_status(:gateway_timeout)
-      expect(response.body).to include("Garment search request failed. Please retry.")
+      expect(response.body).to include("Search didn&#39;t respond. Your words are still here, so choose Search to try again.")
     end
 
     it "shows a missing key as not configured with 503" do

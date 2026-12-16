@@ -23,7 +23,7 @@ module Wardrobe
       MISSING_QUERY = "Enter a brand or keywords"
       NOT_CONFIGURED = "Garment search is not configured"
       PROVIDER_FAILED = "Garment search provider failed. Try again later."
-      REQUEST_FAILED = "Garment search request failed. Please retry."
+      REQUEST_FAILED = "Search didn't respond. Your words are still here, so choose Search to try again."
 
       def self.call(query:, color: nil, material: nil, kind: nil, gender: nil, limit: 8)
         new(query:, color:, material:, kind:, gender:, limit:).call
