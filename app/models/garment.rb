@@ -59,6 +59,24 @@ class Garment < ApplicationRecord
   def effective_wash_threshold = wash_threshold || DEFAULT_WASH_THRESHOLDS.fetch(category, 2)
   def clean? = laundry_status == "clean"
   def in_laundry? = laundry_status == "in_laundry"
+  def due_for_wash? = in_laundry? && wears_since_wash >= effective_wash_threshold
+
+  def wash_limit_phrase
+    "#{effective_wash_threshold} #{"wear".pluralize(effective_wash_threshold)}"
+  end
+
+  # Worn pieces at the limit get a reason. A short flag covers laundry that this wear did not cause,
+  # including an unworn plan that had to use an already-dirty piece (#9).
+  def timeline_laundry_label(worn:)
+    return "In laundry" if in_laundry? && (!worn || !due_for_wash?)
+    return unless worn
+
+    if due_for_wash?
+      "In laundry — ready to wash after #{wash_limit_phrase}."
+    else
+      "Clean · #{wears_since_wash}/#{effective_wash_threshold} wears."
+    end
+  end
 
   def record_wear!(worn_on: Date.current, outfit_recommendation: nil, source: "outfit_confirm")
     transaction do

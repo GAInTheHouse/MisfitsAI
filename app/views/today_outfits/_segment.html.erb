@@ -38,13 +38,21 @@
               <%= render "garments/thumb", garment: %>
             </div>
             <span class="text-[11px] leading-tight mt-1 line-clamp-2 text-balance"><%= garment.name %></span>
-            <% if garment.in_laundry? %>
-              <%# The engine only uses a piece from the laundry when nothing clean fits this slot (#9). %>
-              <span class="text-[10px] mt-0.5" style="color: var(--error);">In laundry</span>
+            <%# #9 keeps a short "In laundry" flag when the piece was already dirty, or the outfit is not worn yet. %>
+            <% label = garment.timeline_laundry_label(worn: outfit.worn?) %>
+            <% if label %>
+              <span class="text-[10px] leading-tight mt-0.5 break-words" style="color: <%= garment.in_laundry? ? "var(--error)" : "var(--muted)" %>;"><%= label %></span>
             <% end %>
           </li>
         <% end %>
       </ul>
+      <% due = garments.select { |garment| outfit.worn? && garment.due_for_wash? } %>
+      <% if due.any? %>
+        <p class="text-sm mb-3">
+          <%= due.map { |garment| "#{garment.name} is ready to wash after #{garment.wash_limit_phrase}" }.to_sentence %>
+          — mark <%= due.one? ? "it" : "them" %> washed in <%= link_to "Laundry & wear history", wear_history_path, class: "underline" %>.
+        </p>
+      <% end %>
     <% else %>
       <p class="text-sm text-[var(--muted)] mb-3">
         No item found. <%= link_to "Add more pieces to your wardrobe.", wardrobe_path, class: "underline" %>
