@@ -38,6 +38,7 @@ module Planner
     COLOR_TONE_BONUS    = 0.2
 
     STRUCTURED_TOP_RE = /\b(blazer|sport coat|suit jacket|suit coat|double-breasted|peacoat)\b/i
+    BLAZER_RE         = /\bblazer\b/i
     DRESS_SHOE_RE     = /\b(heel|pump|stiletto|oxford|loafer|wingtip|brogue)s?\b/i
     OUTERWEAR_EVENTS  = %w[work_meeting casual].to_set
     # Shared with LimitedWardrobeNote. Hotter than this clears a jacket.
@@ -141,7 +142,18 @@ module Planner
     end
 
     def top?(g)
-      g.category == "top" && !BOTTOM_SUBCATEGORIES.include?(normalize(g.sub_category))
+      g.category == "top" && !blazer?(g) && !BOTTOM_SUBCATEGORIES.include?(normalize(g.sub_category))
+    end
+
+    # A blazer is outerwear even when an older row still says category "top".
+    # Suit jackets stay tops: structured_jacket? also matches those, and a suit
+    # jacket is layered under a separate coat.
+    def blazer?(g)
+      normalize(g.sub_category) == "blazer" || BLAZER_RE.match?(g.name.to_s)
+    end
+
+    def outerwear_layer?(g)
+      g.category == "outerwear" || blazer?(g)
     end
 
     def bottom?(g)
@@ -291,7 +303,7 @@ module Planner
       return nil unless OUTERWEAR_EVENTS.include?(displayed)
       return nil if top && STRUCTURED_TOP_RE.match?(blob(top))
 
-      outer = pool.select { _1.category == "outerwear" }
+      outer = pool.select { outerwear_layer?(_1) }
       return nil if outer.empty?
       clean_outer = outer.select(&:clean?)
       outer = clean_outer if clean_outer.any?

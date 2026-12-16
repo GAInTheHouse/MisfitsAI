@@ -50,6 +50,11 @@ RSpec.describe Wardrobe::Search::AddResult do
       expect(add(title: "Item 42", kind: "Chelsea boots").category).to eq("shoes")
     end
 
+    it "saves a blazer kind or a blazer title as outerwear" do
+      expect(add(title: "Item 42", kind: "Blazer").category).to eq("outerwear")
+      expect(add(title: "Black Wool Blazer").category).to eq("outerwear")
+    end
+
     it "falls back to a garment noun in the title or keywords" do
       expect(add(title: "Uniqlo Oxford Shirt White").category).to eq("top")
       expect(add(title: "Item 42", keywords: "linen trousers").category).to eq("bottom")

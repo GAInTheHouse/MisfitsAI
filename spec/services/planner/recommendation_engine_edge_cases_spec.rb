@@ -174,6 +174,34 @@ RSpec.describe Planner::RecommendationEngine, "selection edge cases" do
     expect(outfit.outerwear).to eq(coat)
   end
 
+  it "wears a business shirt under the blazer on every work day" do
+    oxford = create(:garment, :top, user:, formality: "business", sub_category: "shirt", name: "White Oxford Shirt")
+    pants = create(:garment, :bottom, user:, formality: "business", name: "Black Dress Pants")
+    shoes = create(:garment, :shoes, user:, formality: "business", name: "Brown Loafers")
+    events = Array.new(3) { |i| Data.define(:date, :event_type).new(date: Date.current + i, event_type: "work_meeting") }
+
+    %w[outerwear top].each do |blazer_category|
+      blazer = create(:garment, user:, category: blazer_category, formality: "business", sub_category: "blazer",
+                      name: "Black Blazer")
+      outfits = described_class.call(
+        garments: [ oxford, blazer, pants, shoes ], events:, context: selection_context
+      )
+
+      expect(outfits.map(&:top)).to all(eq(oxford))
+      expect(outfits.map(&:outerwear)).to all(eq(blazer))
+    end
+  end
+
+  it "leaves the work top empty when the only shirt is a casual tee" do
+    tee = create(:garment, :top, user:, formality: "casual", sub_category: "t_shirt", name: "White T-shirt")
+    blazer = create(:garment, user:, category: "top", formality: "business", sub_category: "blazer", name: "Black Blazer")
+
+    outfit = suggest([ tee, blazer ], event_type: "work_meeting", context: selection_context)
+
+    expect(outfit.top).to be_nil
+    expect(outfit.outerwear).to eq(blazer)
+  end
+
   it "falls back to a dress when no top/bottom pair exists" do
     dress = create(:garment, user:, category: "dress", formality: "casual", name: "Sundress")
     shoes = create(:garment, :shoes, user:, formality: "casual")

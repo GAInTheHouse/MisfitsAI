@@ -47,4 +47,11 @@ RSpec.describe Wardrobe::StarterImport do
     all_items = Options.fetch(:starter_catalog).map { _1.slice(:name, :category, :color, :formality, :sub_category) }
     expect(described_class.call(user: user, items: all_items).size).to eq(21)
   end
+
+  it "saves the starter blazer as outerwear" do
+    item = catalog.fetch("cat-black-blazer").slice(:name, :category, :color, :formality, :sub_category)
+    garment = described_class.call(user: user, items: [ item ]).first
+
+    expect(garment).to have_attributes(category: "outerwear", sub_category: "blazer", source: "starter")
+  end
 end

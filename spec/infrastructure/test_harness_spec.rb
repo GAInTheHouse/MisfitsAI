@@ -37,6 +37,15 @@ RSpec.describe "Test harness" do
       expect(catalog.map { _1[:formality] }).to all(be_in(Garment::FORMALITIES))
     end
 
+    it "lists the starter blazer and the other coats as outerwear" do
+      catalog = Options.fetch(:starter_catalog).index_by { _1[:id] }
+
+      expect(catalog.fetch("cat-black-blazer")[:category]).to eq("outerwear")
+      %w[cat-denim-jacket cat-black-puffer cat-trench-coat].each do |id|
+        expect(catalog.fetch(id)[:category]).to eq("outerwear")
+      end
+    end
+
     it "has the search lists" do
       expect(Options.fetch(:search_brands).size).to eq(51)
       expect(Options.fetch(:search_materials).size).to eq(21)
