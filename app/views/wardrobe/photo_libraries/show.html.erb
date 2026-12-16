@@ -1,3 +1,4 @@
+<% content_for :title, "Photo AI" %>
 <%= turbo_frame_tag "photo_intake" do %>
   <%# Inside the frame so the job's wardrobe broadcasts still arrive after Turbo navigates here. %>
   <%= turbo_stream_from current_user, :wardrobe %>

@@ -13,12 +13,12 @@
     <div class="mb-4">
       <label class="block text-sm font-medium mb-1">Gender</label>
       <div class="flex gap-3">
-        <% UserProfile::GENDERS.each do |g| %>
+        <% Options.fetch(:genders).each do |option| %>
           <label class="flex items-center gap-1.5 text-sm cursor-pointer">
-            <input type="radio" name="user_profile[gender]" value="<%= g %>"
-              <%= "checked" if profile.gender == g %>
+            <input type="radio" name="user_profile[gender]" value="<%= option[:key] %>"
+              <%= "checked" if profile.gender == option[:key].to_s %>
               data-action="change->shared--dirty-form#changed" />
-            <%= g.humanize %>
+            <%= option[:label] %>
           </label>
         <% end %>
       </div>

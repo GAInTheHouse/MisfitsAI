@@ -9,7 +9,7 @@ Feature: Profile
   @javascript
   Scenario: Save personal section
     Given I visit "/profile"
-    When I choose gender "Female" in the personal section
+    When I choose gender "Women" in the personal section
     And I click "Save" in the personal section
     Then I should see "Saved"
 
@@ -91,7 +91,7 @@ Feature: Profile
   @javascript
   Scenario: Discard reverts changes
     Given I visit "/profile"
-    When I change the "Gender" field to "Male"
+    When I change the "Gender" field to "Men"
     Then I should see the Save bar
     When I click "Discard"
     Then the "Gender" field should be reverted

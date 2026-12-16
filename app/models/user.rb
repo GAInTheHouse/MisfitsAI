@@ -34,7 +34,10 @@ class User < ApplicationRecord
   end
 
   def gender_label
-    profile&.gender&.humanize
+    key = profile&.gender
+    return if key.blank?
+
+    Options.fetch(:genders).find { |option| option[:key].to_s == key }&.dig(:label)
   end
 
   private

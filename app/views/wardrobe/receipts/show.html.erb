@@ -1,3 +1,4 @@
+<% content_for :title, "Receipt" %>
 <%= turbo_frame_tag "receipt_intake" do %>
   <%# Inside the frame, so the subscription survives frame navigation (see photo_intakes/show). %>
   <%= turbo_stream_from current_user, :wardrobe %>

@@ -9,11 +9,11 @@
   <div>
     <label class="block text-sm font-medium mb-2">I dress for</label>
     <div class="flex gap-3">
-      <% [["female","Women's"], ["male","Men's"], ["other","Non-binary"]].each do |key, lbl| %>
+      <% Options.fetch(:genders).each do |option| %>
         <label class="pill cursor-pointer">
-          <input type="radio" name="user_profile[gender]" value="<%= key %>"
-            class="sr-only" <%= "checked" if profile.gender == key %> />
-          <span><%= lbl %></span>
+          <input type="radio" name="user_profile[gender]" value="<%= option[:key] %>"
+            class="sr-only" <%= "checked" if profile.gender == option[:key].to_s %> />
+          <span><%= option[:label] %></span>
         </label>
       <% end %>
     </div>

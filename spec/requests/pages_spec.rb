@@ -4,8 +4,16 @@ require "rails_helper"
 
 RSpec.describe "Public pages", type: :request do
   {
-    privacy: { heading: "Privacy Policy", title: "MisfitAI Privacy Policy" },
-    terms: { heading: "Terms of Service", title: "MisfitAI Terms of Service" }
+    privacy: {
+      heading: "Privacy Policy",
+      title: "Privacy Policy · misfitAI",
+      brand: "misfitAI (“we”, “us”) is an AI wardrobe planner."
+    },
+    terms: {
+      heading: "Terms of Service",
+      title: "Terms of Service · misfitAI",
+      brand: "By using misfitAI"
+    }
   }.each do |page, copy|
     describe "GET /#{page}" do
       let(:path) { public_send(:"#{page}_path") }
@@ -17,6 +25,8 @@ RSpec.describe "Public pages", type: :request do
         expect(response.body).to match(%r{<h1[^>]*>#{copy[:heading]}</h1>})
         expect(response.body).to include("misfitai2000@gmail.com")
         expect(response.body).to include("<title>#{copy[:title]}</title>")
+        expect(response.body).to include(copy[:brand])
+        expect(response.body).not_to include("MisfitAI")
         expect(response.body).to match(%r{<a[^>]*href="#{Regexp.escape(root_path)}"[^>]*>Back to Welcome</a>})
         expect(response.body).to match(%r{<a[^>]*href="#{Regexp.escape(new_user_session_path)}"[^>]*>Sign in</a>})
         expect(response.body).to include("stylesheet")

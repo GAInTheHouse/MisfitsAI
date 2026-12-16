@@ -1,3 +1,4 @@
+<% content_for :title, "Wardrobe" %>
 <div class="mb-4 flex flex-col items-start gap-1 rounded-xl border bg-slate-50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
   <span class="whitespace-nowrap"><strong><%= current_user.garments.in_laundry.count %></strong> in laundry · <strong><%= current_user.garments.clean.count %></strong> clean</span>
   <%= link_to "Laundry & Wear History →", wear_history_path, class: "whitespace-nowrap font-medium text-indigo-600" %>

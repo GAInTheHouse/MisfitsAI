@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+Then("I should see the heading {string}") do |text|
+  expect(page).to have_css("h1", exact_text: text)
+end
+
 Given("my week is:") do |table|
   raise "Sign in first" unless @user
 

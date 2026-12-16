@@ -8,7 +8,7 @@ Feature: Weekly Outfit Planning
 
   Scenario: Week plan page shows seven days
     When I visit "/week_plan"
-    Then I should see "Week Plan"
+    Then I should see the heading "Calendar"
     And I should see "Monday"
     And I should see "Sunday"
 
