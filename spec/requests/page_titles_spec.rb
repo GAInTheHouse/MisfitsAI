@@ -88,6 +88,8 @@ RSpec.describe "Page names and titles", type: :request do
 
     get new_user_session_path
     expect(title_text).to eq("Sign in · misfitAI")
+    expect(response.body).to include("Plan the week in clothes you already own.")
+    expect(response.body).to include("See the full introduction")
     expect(response.body).not_to include("misfitAI · misfitAI")
   end
 

@@ -43,8 +43,16 @@
         </header>
         <%= render "shared/stepper" if show_setup_stepper? %>
       <% else %>
-        <header class="px-4 py-6 text-center">
-          <p class="font-display text-3xl">misfitAI</p>
+        <header class="border-b px-4 py-3" style="border-color: var(--line); background: var(--panel-strong);">
+          <div class="mx-auto max-w-5xl flex items-center justify-between gap-4">
+            <%= link_to root_path, class: "font-display text-xl tracking-tight" do %>
+              misfit<span class="font-normal">AI</span>
+            <% end %>
+            <nav class="flex items-center gap-2 text-sm" aria-label="Account">
+              <%= link_to "Sign in", new_user_session_path, class: "btn-ghost py-1.5 px-3 text-xs" %>
+              <%= link_to "Create account", new_user_registration_path, class: "btn-primary py-1.5 px-3 text-xs" %>
+            </nav>
+          </div>
         </header>
       <% end %>
 
