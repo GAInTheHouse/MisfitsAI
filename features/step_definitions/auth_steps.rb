@@ -5,14 +5,14 @@ Given("I have just signed up with email {string}") do |email|
   fill_in "Email", with: email
   fill_in "Password", with: "password123"
   fill_in "Password confirmation", with: "password123"
-  click_button "Sign up"
+  click_button "Create account"
 end
 
 When("I sign in as {string} with password {string}") do |email, password|
   visit new_user_session_path
   fill_in "Email", with: email
   fill_in "Password", with: password
-  click_button "Log in"
+  click_button "Sign in"
 end
 
 Given("I am signed in as {string}") do |email|
