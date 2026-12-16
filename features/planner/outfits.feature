@@ -82,7 +82,9 @@ Feature: Weekly outfit recommendations
 @javascript
 Scenario: Switching day tabs shows that day's outfit
   When I generate outfits for my week
-  And I visit "/outfits?day=0"
+  # Wait for the redirect: one that lands after the next visit would reopen today's tab.
+  Then I should see "Outfits generated for your week."
+  When I visit "/outfits?day=0"
   Then the "Mon" day tab should be selected
   And the active outfit panel should show "White Oxford Shirt"
   When I click the "Wed" day tab
