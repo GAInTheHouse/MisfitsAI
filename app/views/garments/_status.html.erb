@@ -9,7 +9,13 @@
       <p id="wardrobe_count" class="text-sm text-[var(--muted)]"><%= pluralize(count, "item") %></p>
     </div>
     <% if ready %>
-      <%= link_to "Next: plan your week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <%# Current-week recommendations, not the stepper's onboarding check. %>
+      <% current_week_has_outfits = user.week_plans.joins(:outfit_recommendations).exists?(week_start: Planner::Week.current_start(user)) %>
+      <% if current_week_has_outfits %>
+        <%= link_to "See this week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <% else %>
+        <%= link_to "Next: plan your week", week_plan_path, class: "btn-primary whitespace-nowrap" %>
+      <% end %>
     <% end %>
   </div>
   <% unless ready %>

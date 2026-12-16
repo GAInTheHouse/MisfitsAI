@@ -32,7 +32,30 @@ RSpec.describe "Garments", type: :request do
       create(:garment, :bottom, user: user)
       get wardrobe_path
       expect(response.body).to include("Next: plan your week")
+      expect(response.body).not_to include("See this week")
       expect(response.body).not_to include("unlock outfit planning")
+    end
+
+    it "links to this week when the current week already has a recommendation" do
+      create(:garment, :top, user: user)
+      create(:garment, :bottom, user: user)
+      plan = create(:week_plan, user: user, week_start: Planner::Week.current_start(user))
+      create(:outfit_recommendation, week_plan: plan)
+      get wardrobe_path
+      expect(response.body).to include("See this week")
+      expect(response.body).to include(%(href="#{week_plan_path}"))
+      expect(response.body).not_to include("Next: plan your week")
+      expect(response.body).not_to include("unlock outfit planning")
+    end
+
+    it "keeps the plan-your-week link when the recommendation is for a previous week" do
+      create(:garment, :top, user: user)
+      create(:garment, :bottom, user: user)
+      plan = create(:week_plan, user: user, week_start: Planner::Week.current_start(user) - 7)
+      create(:outfit_recommendation, week_plan: plan)
+      get wardrobe_path
+      expect(response.body).to include("Next: plan your week")
+      expect(response.body).not_to include("See this week")
     end
 
     it "keeps the planning hint when the only bottom is hidden from outfits (design doc 6.7)" do
