@@ -1,8 +1,23 @@
 <%# locals: title %>
 <% content_for :title, title %>
-<div class="max-w-md mx-auto space-y-4">
-  <h1 class="font-display text-2xl"><%= title %></h1>
-  <div class="rounded-[var(--radius-lg)] border p-6 space-y-4" style="background: var(--panel-strong); border-color: var(--line);">
-    <%= yield %>
+<div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+  <div class="space-y-4">
+    <p class="font-display text-3xl leading-tight">Plan the week in clothes you already own.</p>
+    <p class="text-[var(--muted)]">
+      A wardrobe from photos, receipts, and search. Outfits for the week. Weather, laundry, and the pieces you still need.
+    </p>
+    <ul class="list-disc space-y-1 pl-5 text-sm text-[var(--ink-soft)]">
+      <li>Build a closet from a photo, a receipt, or a search</li>
+      <li>Wear what you own, then shop the gaps</li>
+      <li>See the weather and what is due for laundry</li>
+    </ul>
+    <%= link_to "See the full introduction", root_path, class: "inline-block text-sm underline underline-offset-2" %>
+  </div>
+
+  <div class="space-y-4">
+    <h1 class="font-display text-2xl"><%= title %></h1>
+    <div class="rounded-[var(--radius-lg)] border p-6 space-y-4" style="background: var(--panel-strong); border-color: var(--line);">
+      <%= yield %>
+    </div>
   </div>
 </div>

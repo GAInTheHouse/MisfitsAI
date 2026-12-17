@@ -1,18 +1,48 @@
 <% content_for :title, "Welcome" %>
-<div class="max-w-md mx-auto space-y-6">
-  <div class="text-center space-y-2">
-    <h1 class="font-display text-3xl">Welcome</h1>
-    <p class="text-[var(--muted)]">Plan your week in what you already own.</p>
+<% features = [
+  [ "Build your wardrobe", "Add a piece from a photo, a receipt, a search, or a short description." ],
+  [ "Dress the week", "Get a week of outfits from clothes you already own, then open today." ],
+  [ "Check the weather", "See the forecast beside the outfit, including when it is warm enough for shorts." ],
+  [ "Know what to wash", "After you wear something, see which pieces are due for laundry and why." ],
+  [ "Shop the gaps", "Find the pieces the closet is missing, matched to how you dress." ],
+  [ "Set your style", "Save the looks, colors, and sizes you want the recommendations to follow." ]
+] %>
+
+<section class="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+  <div class="space-y-5">
+    <p class="text-sm font-medium tracking-wide text-[var(--muted)]">Welcome</p>
+    <h1 class="font-display text-4xl sm:text-5xl leading-[1.1]">Plan the week in clothes you already own.</h1>
+    <p class="text-lg text-[var(--ink-soft)] max-w-xl">
+      misfitAI learns your closet, then dresses you for the days ahead. Start with what you have. Shop only for what is missing.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <%= link_to "Create account", new_user_registration_path, class: "btn-primary" %>
+      <%= link_to "Sign in", new_user_session_path, class: "btn-ghost" %>
+    </div>
   </div>
 
   <div class="rounded-[var(--radius-lg)] border p-6 space-y-4" style="background: var(--panel-strong); border-color: var(--line);">
-    <%= link_to "Sign in", new_user_session_path, class: "btn-primary w-full block text-center" %>
-    <%= link_to "Create account", new_user_registration_path, class: "btn-ghost w-full block text-center" %>
+    <p class="font-display text-2xl leading-snug">Try it with the closet you have now.</p>
+    <p class="text-sm text-[var(--muted)]">Create an account, or sign in if you already have one. Google works too.</p>
+    <%= link_to "Create account", new_user_registration_path, class: "btn-primary w-full block text-center" %>
+    <%= link_to "Sign in", new_user_session_path, class: "btn-ghost w-full block text-center" %>
     <div class="text-center text-xs text-[var(--muted)]">or continue with</div>
     <%= button_to "Continue with Google", user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false }, class: "btn-ghost w-full" %>
   </div>
+</section>
 
-  <p class="text-center text-xs text-[var(--muted)]">
-    <%= link_to "Privacy", privacy_path, class: "underline" %> · <%= link_to "Terms", terms_path, class: "underline" %>
-  </p>
-</div>
+<section class="mt-16" aria-labelledby="features-heading">
+  <h2 id="features-heading" class="font-display text-2xl mb-6">What you can do</h2>
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% features.each do |title, body| %>
+      <li class="rounded-[var(--radius-lg)] border p-5 space-y-2" style="background: var(--panel); border-color: var(--line);">
+        <h3 class="font-medium"><%= title %></h3>
+        <p class="text-sm text-[var(--muted)]"><%= body %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<p class="mt-10 text-center text-xs text-[var(--muted)]">
+  <%= link_to "Privacy", privacy_path, class: "underline" %> · <%= link_to "Terms", terms_path, class: "underline" %>
+</p>

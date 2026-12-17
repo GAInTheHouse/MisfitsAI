@@ -9,7 +9,7 @@ Feature: Email sign up
     When I fill in "Email" with "newuser@example.com"
     And I fill in "Password" with "password123"
     And I fill in "Password confirmation" with "password123"
-    And I click "Create account"
+    And I click the "Create account" button
     Then I should be on the wardrobe page
 
   Scenario: Password shorter than 8 characters is rejected
@@ -17,7 +17,7 @@ Feature: Email sign up
     When I fill in "Email" with "short@example.com"
     And I fill in "Password" with "short"
     And I fill in "Password confirmation" with "short"
-    And I click "Create account"
+    And I click the "Create account" button
     Then I should see "Password is too short (minimum is 8 characters)"
     And I should not see "minimum is 6"
 
@@ -27,7 +27,7 @@ Feature: Email sign up
     When I fill in "Email" with "taken@example.com"
     And I fill in "Password" with "password123"
     And I fill in "Password confirmation" with "password123"
-    And I click "Create account"
+    And I click the "Create account" button
     Then I should see "Email has already been taken"
 
   Scenario: Password confirmation mismatch
@@ -35,5 +35,5 @@ Feature: Email sign up
     When I fill in "Email" with "mismatch@example.com"
     And I fill in "Password" with "password123"
     And I fill in "Password confirmation" with "password124"
-    And I click "Create account"
+    And I click the "Create account" button
     Then I should see "Password confirmation doesn't match"
